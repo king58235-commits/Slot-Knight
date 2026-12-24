@@ -1,0 +1,684 @@
+{
+"k_idle": {
+"type": "knight",
+"file": "k_idle.png",
+"src": "n1",
+"x": 537,
+"scale": 0.555,
+"size": [
+960,
+1020
+]
+},
+"k_focus": {
+"type": "knight",
+"file": "k_focus.png",
+"src": "n2",
+"x": 525,
+"scale": 0.555,
+"size": [
+960,
+1020
+]
+},
+"k_low": {
+"type": "knight",
+"file": "k_low.png",
+"src": "w_low_v2（修掉胸甲凹痕）",
+"x": 537,
+"scale": 0.555,
+"size": [
+960,
+1020
+]
+},
+"k_attack": {
+"type": "knight",
+"file": "k_attack.png",
+"src": "atk_bash_v2",
+"x": 540,
+"scale": 0.555,
+"size": [
+960,
+1020
+]
+},
+"k_guard": {
+"type": "knight",
+"file": "k_guard.png",
+"src": "guard2_v2",
+"x": 535,
+"scale": 0.555,
+"size": [
+960,
+1020
+]
+},
+"k_hurt": {
+"type": "knight",
+"file": "k_hurt.png",
+"src": "hurt2",
+"x": 565,
+"scale": 0.555,
+"size": [
+960,
+1020
+]
+},
+"k_win": {
+"type": "knight",
+"file": "k_win.png",
+"src": "win2",
+"x": 537,
+"scale": 0.555,
+"size": [
+960,
+1020
+]
+},
+"k_over": {
+"type": "knight",
+"file": "k_over.png",
+"src": "over",
+"x": 518,
+"scale": 0.555,
+"size": [
+960,
+1020
+]
+},
+"k_down": {
+"type": "knight",
+"file": "k_down.png",
+"src": "dmgA",
+"x": 525,
+"scale": 0.495,
+"size": [
+960,
+1020
+]
+},
+"bg0": {
+"type": "bg",
+"file": "bg0.png",
+"src": "t_bg"
+},
+"bg1": {
+"type": "bg",
+"file": "bg1.png",
+"src": "t_bg1"
+},
+"bg2": {
+"type": "bg",
+"file": "bg2.png",
+"src": "t_bg2"
+},
+"m_slime": {
+"type": "fit",
+"file": "m_slime.png",
+"src": "slime",
+"size": [
+520,
+472
+]
+},
+"m_goblin": {
+"type": "fit",
+"file": "m_goblin.png",
+"src": "goblin",
+"size": [
+520,
+472
+]
+},
+"m_griffin": {
+"type": "fit",
+"file": "m_griffin.png",
+"src": "t_foe",
+"size": [
+520,
+472
+]
+},
+"m_mimic": {
+"type": "fit",
+"file": "m_mimic.png",
+"src": "mimic",
+"size": [
+520,
+472
+]
+},
+"m_bats": {
+"type": "fit",
+"file": "m_bats.png",
+"src": "bats",
+"size": [
+520,
+472
+]
+},
+"m_gargoyle": {
+"type": "fit",
+"file": "m_gargoyle.png",
+"src": "gargoyle",
+"size": [
+520,
+472
+]
+},
+"m_knight": {
+"type": "fit",
+"file": "m_knight.png",
+"src": "knight",
+"size": [
+520,
+472
+]
+},
+"m_boss": {
+"type": "fit",
+"file": "m_boss.png",
+"src": "t_boss",
+"size": [
+520,
+472
+]
+},
+"m_chest": {
+"type": "fit",
+"file": "m_chest.png",
+"src": "chest",
+"size": [
+520,
+472
+]
+},
+"m_bridge": {
+"type": "fit",
+"file": "m_bridge.png",
+"src": "bridge",
+"size": [
+520,
+472
+]
+},
+"m_traveler": {
+"type": "fit",
+"file": "m_traveler.png",
+"src": "traveler",
+"size": [
+520,
+472
+]
+},
+"m_statue": {
+"type": "fit",
+"file": "m_statue.png",
+"src": "statue",
+"size": [
+520,
+472
+]
+},
+"m_shop": {
+"type": "fit",
+"file": "m_shop.png",
+"src": "shop",
+"size": [
+520,
+472
+]
+},
+"m_rest": {
+"type": "fit",
+"file": "m_rest.png",
+"src": "rest",
+"size": [
+520,
+472
+]
+},
+"u_panel": {
+"type": "fit",
+"file": "u_panel.png",
+"src": "upanel",
+"size": [
+560,
+700
+],
+"tone": [
+0.42,
+-6
+],
+"keep": 120
+},
+"u_btn1": {
+"type": "fit",
+"file": "u_btn.png",
+"src": "ubtn",
+"size": [
+760,
+110
+],
+"row": 0,
+"tone": [
+0.5,
+0
+],
+"keep": 110
+},
+"u_btn2": {
+"type": "fit",
+"file": "u_btn.png",
+"src": "ubtn",
+"size": [
+760,
+110
+],
+"row": 1,
+"tone": [
+0.6,
+0
+],
+"keep": 110
+},
+"u_btn3": {
+"type": "fit",
+"file": "u_btn.png",
+"src": "ubtn",
+"size": [
+760,
+110
+],
+"row": 2,
+"tone": [
+0.72,
+-4
+],
+"keep": 200
+},
+"i_sword": {
+"type": "fit",
+"file": "i_sword.png",
+"src": "i_sword",
+"size": [
+224,
+224
+]
+},
+"i_shield": {
+"type": "fit",
+"file": "i_shield.png",
+"src": "i_shield",
+"size": [
+224,
+224
+]
+},
+"i_coin": {
+"type": "fit",
+"file": "i_coin.png",
+"src": "i_coin",
+"size": [
+224,
+224
+]
+},
+"i_heart": {
+"type": "fit",
+"file": "i_heart.png",
+"src": "i_heart",
+"size": [
+224,
+224
+]
+},
+"i_dagger": {
+"type": "fit",
+"file": "i_dagger.png",
+"src": "i_dagger",
+"size": [
+224,
+224
+]
+},
+"i_thorn": {
+"type": "fit",
+"file": "i_thorn.png",
+"src": "i_thorn",
+"size": [
+224,
+224
+]
+},
+"i_poison": {
+"type": "fit",
+"file": "i_poison.png",
+"src": "i_poison",
+"size": [
+224,
+224
+],
+"lo": 130
+},
+"i_bomb": {
+"type": "fit",
+"file": "i_bomb.png",
+"src": "i_bomb",
+"size": [
+224,
+224
+]
+},
+"i_battery": {
+"type": "fit",
+"file": "i_battery.png",
+"src": "i_battery",
+"size": [
+224,
+224
+]
+},
+"i_mirror": {
+"type": "fit",
+"file": "i_mirror.png",
+"src": "i_mirror",
+"size": [
+224,
+224
+]
+},
+"i_magnet": {
+"type": "fit",
+"file": "i_magnet.png",
+"src": "i_magnet",
+"size": [
+224,
+224
+]
+},
+"i_skull": {
+"type": "fit",
+"file": "i_skull.png",
+"src": "i_skull",
+"size": [
+224,
+224
+]
+},
+"i_diamond": {
+"type": "fit",
+"file": "i_diamond.png",
+"src": "i_diamond",
+"size": [
+224,
+224
+]
+},
+"i_wild": {
+"type": "fit",
+"file": "i_wild.png",
+"src": "i_wild",
+"size": [
+224,
+224
+]
+},
+"i_slime": {
+"type": "fit",
+"file": "i_slime.png",
+"src": "i_slime",
+"size": [
+224,
+224
+]
+},
+"i_stone": {
+"type": "fit",
+"file": "i_stone.png",
+"src": "i_stone",
+"size": [
+224,
+224
+]
+},
+"i_r_oil": {
+"type": "fit",
+"file": "i_r_oil.png",
+"src": "i_r_oil",
+"size": [
+224,
+224
+]
+},
+"i_r_fin": {
+"type": "fit",
+"file": "i_r_fin.png",
+"src": "i_r_fin",
+"size": [
+224,
+224
+]
+},
+"i_r_blood": {
+"type": "fit",
+"file": "i_r_blood.png",
+"src": "i_r_blood",
+"size": [
+224,
+224
+]
+},
+"i_r_medal": {
+"type": "fit",
+"file": "i_r_medal.png",
+"src": "i_r_medal",
+"size": [
+224,
+224
+]
+},
+"i_r_juggler": {
+"type": "fit",
+"file": "i_r_juggler.png",
+"src": "i_r_juggler",
+"size": [
+224,
+224
+]
+},
+"i_r_whet": {
+"type": "fit",
+"file": "i_r_whet.png",
+"src": "i_r_whet",
+"size": [
+224,
+224
+]
+},
+"i_r_plate": {
+"type": "fit",
+"file": "i_r_plate.png",
+"src": "i_r_plate",
+"size": [
+224,
+224
+]
+},
+"i_r_shell": {
+"type": "fit",
+"file": "i_r_shell.png",
+"src": "i_r_shell",
+"size": [
+224,
+224
+]
+},
+"i_r_piggy": {
+"type": "fit",
+"file": "i_r_piggy.png",
+"src": "i_r_piggy",
+"size": [
+224,
+224
+]
+},
+"i_r_fang": {
+"type": "fit",
+"file": "i_r_fang.png",
+"src": "i_r_fang",
+"size": [
+224,
+224
+]
+},
+"i_r_vamp": {
+"type": "fit",
+"file": "i_r_vamp.png",
+"src": "i_r_vamp",
+"size": [
+224,
+224
+]
+},
+"k_big": {
+"type": "knight",
+"file": "k_big.png",
+"src": "n3",
+"x": 525,
+"scale": 0.6,
+"size": [
+760,
+900
+]
+},
+"k_end": {
+"type": "knight",
+"file": "k_end.png",
+"src": "t_end_v2",
+"x": 525,
+"scale": 0.44,
+"size": [
+640,
+680
+],
+"lo": 60
+},
+"kw_focus": {
+"type": "knight",
+"file": "kw_focus.png",
+"src": "w_focus",
+"x": 525,
+"scale": 0.555,
+"size": [
+960,
+1020
+]
+},
+"kw_attack": {
+"type": "knight",
+"file": "kw_attack.png",
+"src": "w_attack",
+"x": 540,
+"scale": 0.555,
+"size": [
+960,
+1020
+]
+},
+"kw_guard": {
+"type": "knight",
+"file": "kw_guard.png",
+"src": "w_guard（手修胸甲裂痕）",
+"x": 535,
+"scale": 0.555,
+"size": [
+960,
+1020
+]
+},
+"kw_hurt": {
+"type": "knight",
+"file": "kw_hurt.png",
+"src": "w_hurt",
+"x": 565,
+"scale": 0.555,
+"size": [
+960,
+1020
+]
+},
+"kw_over": {
+"type": "knight",
+"file": "kw_over.png",
+"src": "w_over（手畫肩甲裂痕）",
+"x": 518,
+"scale": 0.555,
+"size": [
+960,
+1020
+]
+},
+"kw_win": {
+"type": "knight",
+"file": "kw_win.png",
+"src": "w_win",
+"x": 537,
+"scale": 0.555,
+"size": [
+960,
+1020
+]
+},
+"u_slot": {
+"type": "fit",
+"file": "u_slot.png",
+"src": "t_slot",
+"size": [
+270,
+400
+],
+"lo": 110
+},
+"l_n": {
+"type": "fit",
+"file": "l_n.png",
+"src": "t_you",
+"size": [
+260,
+320
+],
+"lo": 110
+},
+"l_l": {
+"type": "fit",
+"file": "l_l.png",
+"src": "t_laugh",
+"size": [
+260,
+320
+],
+"lo": 110
+},
+"l_d": {
+"type": "fit",
+"file": "l_d.png",
+"src": "t_drink",
+"size": [
+260,
+320
+],
+"lo": 110
+},
+"l_w": {
+"type": "fit",
+"file": "l_w.png",
+"src": "t_worry",
+"size": [
+260,
+320
+],
+"lo": 110
+}
+}

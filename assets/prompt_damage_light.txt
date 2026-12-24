@@ -1,0 +1,45 @@
+=== k_low（附 k_low_intact.png）===
+Portrait (vertical) 2:3 image. The attached image is an approved game sprite of ONE character. Redraw it as the same sprite: identical pose, expression, position and size in the frame, colours and drawing style. Only add the damage below.
+
+LIGHT BATTLE DAMAGE (clearly less than in a full defeat; mainstream all-ages mobile RPG look). Exactly these marks, nothing more:
+1. Teal cape: ragged torn lower edge and two or three small holes; still fastened on her shoulders.
+2. White sleeve on the viewer-left arm: torn open at the upper arm between pauldron and elbow armour, frayed edges, a patch of bare upper arm visible.
+3. High white collar: top clasp broken, collar slightly open at the throat, neck visible, no lower than the top of the breastplate.
+4. Breastplate: complete and unbroken in shape, covering the whole chest up to the collar, with one crack and a few scratches and dents.
+5. Pauldron: one crack and a small chipped corner.
+6. White coat-tails: frayed, torn hem with small scorch marks.
+7. Dark leggings: one small rip on the thigh on the viewer-left side.
+8. Shield: scratches and two notches in the rim, golden wing crest intact.
+9. A dirt smudge on the cheek on the viewer-left side and light dust on the armour. No blood, no open wounds.
+
+FACE: identical soft small rounded face, big round teal-green eyes wide open, tiny nose, wispy golden-blonde fringe, ahoge, low side ponytail with teal ribbon. She is an adult woman of 20, a newcomer knight; fresh and young-adult, not mature, not sultry. Heroic tone, not suggestive.
+
+ANATOMY (check before finishing): exactly ONE figure, full body, nothing cropped, margin on every side; two arms, two legs, five fingers per hand, one shield, no sword. Arms, hands, legs and feet stay exactly where they are in the first image.
+
+STYLE: exactly the first image: contemporary Japanese light-novel / Korean gacha character art, thin warm dark-brown lines, soft matte painterly cel shading, delicate warm rim light. No motion lines, no manga symbols.
+
+BACKGROUND: one perfectly flat solid pure magenta #FF00FF everywhere, also through the holes in the cloth; no shadow, no gradient, no debris, no particles. No magenta or pink on clothes or hair, no magenta-tinted light. No text, no watermark, no border.
+
+=== kw_*（附 k_<姿勢>.png 和 k_low.png；EXPRESSION 依姿勢改）===
+Portrait (vertical) 2:3 image. Two images are attached. The FIRST is an approved game sprite: keep its pose, expression, position and size in the frame exactly. The SECOND is the same character with the approved battle damage: copy the same damage in the same places onto the first image, so both look like one moment of the same fight. Do not copy the pose of the second image.
+
+LIGHT BATTLE DAMAGE (clearly less than in a full defeat; mainstream all-ages mobile RPG look). Exactly these marks, nothing more:
+1. Teal cape: ragged torn lower edge and two or three small holes; still fastened on her shoulders.
+2. White sleeve on the viewer-left arm: torn open at the upper arm between pauldron and elbow armour, frayed edges, a patch of bare upper arm visible.
+3. High white collar: top clasp broken, collar slightly open at the throat, neck visible, no lower than the top of the breastplate.
+4. Breastplate: complete and unbroken in shape, covering the whole chest up to the collar, with one thin crack on the upper viewer-right side and a few faint scratches; no dents, no round marks.
+5. Pauldron: one crack and a small chipped corner.
+6. White coat-tails: frayed, torn hem with small scorch marks.
+7. Dark leggings: one small rip on the thigh on the viewer-right side.
+8. Shield: scratches and two notches in the rim, golden wing crest intact.
+9. Light dust on the armour, face clean. No blood, no open wounds.
+
+EXPRESSION: spirited shout, as in the first image.
+
+FACE: identical soft small rounded face, big round teal-green eyes wide open, tiny nose, wispy golden-blonde fringe, ahoge, low side ponytail with teal ribbon. She is an adult woman of 20, a newcomer knight; fresh and young-adult, not mature, not sultry. Heroic tone, not suggestive.
+
+ANATOMY (check before finishing): exactly ONE figure, full body, nothing cropped, margin on every side; two arms, two legs, five fingers per hand, one shield, no sword. Arms, hands, legs and feet stay exactly where they are in the first image.
+
+STYLE: exactly the first image: contemporary Japanese light-novel / Korean gacha character art, thin warm dark-brown lines, soft matte painterly cel shading, delicate warm rim light. No motion lines, no manga symbols.
+
+BACKGROUND: one perfectly flat solid pure magenta #FF00FF everywhere, also through the holes in the cloth; no shadow, no gradient, no debris, no particles. No magenta or pink on clothes or hair, no magenta-tinted light. No text, no watermark, no border.

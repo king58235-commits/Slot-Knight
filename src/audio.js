@@ -1,0 +1,59 @@
+/* 合成音效：起音重、尾音短。沒有音檔、沒有 BGM。網址加 ?test 或 ?quiet 時完全不出聲 */
+const Snd = (() => {
+  let ac = null, out = null, noise = null, on = true, rise = null;
+  const silent = /[?&](test|quiet)\b/.test(location.search);
+  function init() {
+    if (silent || ac) { if (ac && ac.state === 'suspended') ac.resume(); return; }
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 6;
+      out = ac.createGain(); out.gain.value = 0.42; out.connect(comp); comp.connect(ac.destination);
+      noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { ac = null; }
+  }
+  const ok = () => ac && on;
+  function tone(f, { t = 0, d = .12, v = .3, type = 'triangle', to = 0, a = .003 } = {}) {
+    if (!ok()) return; const n = ac.currentTime + t, os = ac.createOscillator(), g = ac.createGain();
+    os.type = type; os.frequency.setValueAtTime(f, n); if (to) os.frequency.exponentialRampToValueAtTime(to, n + d);
+    g.gain.setValueAtTime(0.0001, n); g.gain.linearRampToValueAtTime(v, n + a); g.gain.exponentialRampToValueAtTime(0.0001, n + d);
+    os.connect(g); g.connect(out); os.start(n); os.stop(n + d + .02);
+  }
+  function hiss({ t = 0, d = .08, v = .3, f = 1800, q = 1, type = 'bandpass', to = 0 } = {}) {
+    if (!ok()) return; const n = ac.currentTime + t, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noise; fl.type = type; fl.frequency.setValueAtTime(f, n); if (to) fl.frequency.exponentialRampToValueAtTime(to, n + d); fl.Q.value = q;
+    g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(0.0001, n + d);
+    s.connect(fl); fl.connect(g); g.connect(out); s.start(n, Math.random() * .5); s.stop(n + d + .02);
+  }
+  const PENTA = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047];
+  const X = {
+    click: () => tone(520, { d: .05, v: .15, type: 'square' }),
+    hold: () => { tone(300, { d: .05, v: .25, type: 'square' }); hiss({ d: .03, f: 3500, v: .2 }); },
+    unhold: () => tone(220, { d: .06, v: .2, type: 'square' }),
+    lever: () => { hiss({ d: .1, f: 900, v: .35, to: 300 }); tone(150, { d: .1, v: .35, to: 80 }); tone(240, { t: .09, d: .06, v: .25, type: 'square' }); },
+    stop: k => { tone(120, { d: .09, v: .6, to: 60 }); hiss({ d: .04, f: 2400, v: .3 }); tone(PENTA[Math.min(k, 10)], { d: .1, v: .16 }); },
+    tick: () => hiss({ d: .02, f: 2600, v: .1, q: 4 }),
+    group: n => { for (let i = 0; i < n + 1; i++) tone(PENTA[Math.min(10, i * 2 + n - 2)] * 1.5, { t: i * .045, d: .14, v: .2, type: 'square' }); },
+    pop: k => tone(PENTA[Math.min(k, 10)] * 1.5, { d: .1, v: .22 }),
+    hit: p => { const s = Math.min(1, p / 40); tone(170 - s * 50, { d: .12 + s * .16, v: .55 + s * .35, to: 45 }); hiss({ d: .07 + s * .12, f: 1500 - s * 700, v: .45 + s * .3, q: .6 }); },
+    block: () => { tone(740, { d: .09, v: .2, type: 'square' }); tone(1110, { d: .13, v: .13 }); },
+    coin: () => { tone(1175, { d: .06, v: .18, type: 'square' }); tone(1568, { t: .05, d: .16, v: .18, type: 'square' }); },
+    heal: () => { tone(523, { d: .12, v: .2, type: 'sine' }); tone(784, { t: .07, d: .2, v: .2, type: 'sine' }); },
+    poison: () => { tone(210, { d: .2, v: .25, type: 'sawtooth', to: 90 }); tone(420, { t: .05, d: .12, v: .1, to: 170 }); },
+    hurt: () => { tone(110, { d: .24, v: .8, type: 'sawtooth', to: 40 }); hiss({ d: .16, f: 600, v: .6, q: .5 }); },
+    warn: () => { tone(330, { d: .1, v: .2, type: 'square' }); tone(247, { t: .1, d: .16, v: .2, type: 'square' }); },
+    brk: () => { hiss({ d: .22, f: 3000, v: .5, to: 500 }); [523, 659, 880].forEach((f, i) => tone(f, { t: i * .05, d: .16, v: .25, type: 'square' })); },
+    over: () => { tone(90, { d: .3, v: .5, type: 'sawtooth', to: 260 }); hiss({ d: .25, f: 500, v: .3, to: 3000 }); },
+    win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, { t: i * .08, d: .3, v: .24, type: 'square' })),
+    lose: () => [392, 330, 262, 165].forEach((f, i) => tone(f, { t: i * .13, d: .3, v: .28, type: 'triangle' })),
+    no: () => tone(140, { d: .1, v: .25, type: 'square' }),
+  };
+  function riser(len, dur) {
+    if (!ok()) return; stopRiser(); const n = ac.currentTime, os = ac.createOscillator(), g = ac.createGain();
+    os.type = 'sawtooth'; os.frequency.setValueAtTime(180, n); os.frequency.exponentialRampToValueAtTime(180 * (1.6 + len * .3), n + dur);
+    g.gain.setValueAtTime(.0001, n); g.gain.linearRampToValueAtTime(.09, n + dur); os.connect(g); g.connect(out); os.start(n); os.stop(n + dur + .3); rise = { os, g };
+  }
+  function stopRiser() { if (rise) { try { rise.g.gain.cancelScheduledValues(0); rise.g.gain.value = 0; rise.os.stop(); } catch (e) {} rise = null; } }
+  const api = { init, riser, stopRiser, set on(v) { on = v; }, get on() { return on; } };
+  for (const k in X) api[k] = (...a) => { if (ok()) X[k](...a); };
+  return api;
+})();
