@@ -80,7 +80,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #knight{position:absolute;left:-155px;top:-80px;width:754px;height:801px}#knight .kn{position:absolute;inset:0;visibility:hidden}svg.kn{visibility:visible!important}
 [data-f=n] .kp-n,[data-f=f] .kp-f,[data-f=l] .kp-l,[data-f=a] .kp-a,[data-f=g] .kp-g,[data-f=h] .kp-h,[data-f=w] .kp-w,[data-f=o] .kp-o,[data-f=d] .kp-d{visibility:visible!important}
 #knight .kp-d{top:-96px;bottom:96px}
-#kside .rl{position:absolute;left:12px;top:10px;right:8px;display:flex;gap:4px}
+#kside .rl{position:absolute;left:12px;top:10px;right:8px;display:flex;flex-wrap:wrap;gap:4px}
 #khud{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-direction:column;gap:8px}
 #coach{font-size:17px;font-weight:700;line-height:1.5;color:#fff;background:#0e1226e6;border-radius:8px;padding:9px 14px}#coach:empty{display:none}#coach b{color:var(--mus)}
 #me .bar{height:38px}#me .bar s{background:var(--ok)}#me .bar em{font-size:22px;line-height:32px}#me .bdg{justify-content:flex-start;margin:0 0 7px;min-height:0}

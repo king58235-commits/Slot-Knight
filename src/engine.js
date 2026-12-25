@@ -9,14 +9,18 @@ const E = (() => {
     overBase: 2,                      // 餵血代價：第 n 次 = overBase * n
     run: [0, 1, 1.5, 2, 3, 5],        // 相鄰同符號 n 連的倍率
     minPool: 8,                       // 盾裡收藏的下限（不能再移除）
-    hpPerStep: 0.15,                  // 敵人血量每層成長
-    atkPerStep: 0.6,                  // 敵人攻擊每層成長
+    hpBase: 1.35, hpGrow: [0.15, 0.024], // 一般敵人血量倍率 = hpBase + lv × 前者 + lv² × 後者
+    tired: 10,                        // 超過這個回合數，敵人每回合攻擊力 +1（避免無限拖下去）
+    atkMul: 0.85,                     // 一般敵人單下攻擊的整體倍率（至少 2）
+    atkPerStep: 0.35,                 // 敵人攻擊每級成長
     skipGold: 8,
     price: { 1: 12, 2: 18, 3: 26 },
     relicPrice: 38,
     removePrice: 14, removeStep: 8,
     healPrice: 12, healAmount: 14,
     restHeal: 0.4,
+    eliteHp: 1.3, eliteAtk: 0,        // 精英 = 一般敵人的強化版
+    clearHeal: 1, clearMax: 5,        // 打贏章節頭目：回復比例、生命上限
   };
 
   /* kind: atk 攻擊 / def 防禦 / res 資源 / sup 輔助 / risk 風險 / junk 廢符號；rar 0 = 不會出現在獎勵 */
@@ -52,6 +56,13 @@ const E = (() => {
     piggy:   { ch: '豬', name: '存錢筒',   desc: '每場勝利多拿 10 金幣。' },
     fang:    { ch: '牙', name: '毒牙',     desc: '每個毒瓶多上 1 層毒。' },
     vamp:    { ch: '血', name: '血酒杯',   desc: '湊出 4 連以上時回復 6 生命。' },
+    /* boon = 打贏章節頭目才會出現的「魔王之力」，不進一般道具池 */
+    pair:    { ch: '雙', name: '成雙',     boon: 1, desc: '2 連的倍率變成 ×2.5。' },
+    echo:    { ch: '迴', name: '迴響',     boon: 1, desc: '湊出 3 連以上時，其他格子的效果變 2 倍。' },
+    edge:    { ch: '刺', name: '盾擊',     boon: 1, desc: '盾和荊棘得到多少格擋，就同時造成多少傷害。' },
+    drunk:   { ch: '醉', name: '海量',     boon: 1, desc: '餵血不再越來越貴，每次固定扣 3 生命。' },
+    greed:   { ch: '貪', name: '守財',     boon: 1, desc: '身上每有 15 金幣，傷害 +10%（最多 +80%）。' },
+    first:   { ch: '先', name: '先聲奪人', boon: 1, desc: '每場戰鬥的第一回合，所有效果變 2 倍。' },
   };
 
   /* 敵人的招式會提早一回合預告。brk = 本回合傷害達標就能打斷整招 */
@@ -61,9 +72,16 @@ const E = (() => {
     griffin:  { name: '教會獅鷲', tier: 'n', hp: 46, moves: [{ atk: 6, heat: 1 }, { str: 2, brk: 18 }, { atk: 9 }], note: '聖歌會減少重丟次數' },
     mimic:    { name: '寶箱怪', tier: 'n', hp: 40, gold: 10, moves: [{ block: 8, atk: 4 }, { atk: 13, brk: 20 }, { atk: 6, block: 6 }], note: '皮很厚，但錢很多' },
     bats:     { name: '蝙蝠群', tier: 'n', hp: 42, moves: [{ atk: 2, n: 3 }, { atk: 3, n: 3 }, { atk: 2, n: 4 }], note: '一回合打很多下' },
-    gargoyle: { name: '石像鬼', tier: 'e', hp: 66, moves: [{ atk: 5, jam: 1, brk: 20 }, { atk: 12 }, { atk: 6, block: 10 }], note: '會把一格石化' },
-    knight:   { name: '鏡騎士學長', tier: 'e', hp: 60, moves: [{ atk: 7, reflect: 1 }, { atk: 13 }, { block: 8, str: 2, brk: 18 }], note: '會把大連線彈回來' },
-    boss:     { name: '初代勇者', tier: 'b', hp: 105, moves: [{ atk: 8, rule: 1 }, { atk: 6, n: 2, rule: 1 }, { slime: 2, atk: 4, brk: 24 }, { atk: 20, brk: 32, rule: 1 }], note: '封印是他設的，每回合都能改規則' },
+    /* 章節頭目（tier b）的數字是固定值，不隨站數成長。rage：血量剩一半時 str 加攻擊、add 併進之後每一招 */
+    knight:   { name: '鏡騎士學長', tier: 'b', hp: 120, moves: [{ atk: 7, reflect: 1 }, { atk: 13, brk: 26 }, { block: 10, str: 2, brk: 22 }, { atk: 6, n: 2 }], rage: { t: '學長擦亮了鏡盾', str: 1, add: { reflect: 1 } }, note: '會把大連線彈回來' },
+    gargoyle: { name: '石像鬼', tier: 'b', hp: 240, moves: [{ atk: 7, jam: 1, brk: 34 }, { atk: 15 }, { atk: 8, block: 16 }, { atk: 7, n: 2, jam: 1 }], rage: { t: '石像鬼睜開了眼', str: 2, add: { jam: 1 } }, note: '會把石板一格一格石化' },
+    boss:     { name: '初代勇者', tier: 'b', hp: 660, moves: [{ atk: 12, rule: 1 }, { atk: 8, n: 2, rule: 1 }, { slime: 2, atk: 8, brk: 45 }, { atk: 26, brk: 60, rule: 1 }], rage: { t: '勇者認真了', str: 3 }, note: '封印是他設的，每回合都能改規則' },
+  };
+  /* 精英的特性：每隻強化版敵人帶一種 */
+  const TRAIT = {
+    hard:  { name: '硬皮的', desc: '每回合開始時有格擋。' },
+    mad:   { name: '暴躁的', desc: '每回合攻擊力 +1。' },
+    quick: { name: '搶快的', desc: '她每回合少一次免費重丟。' },
   };
   const RULE = {
     nopair: { name: '兩連不算', desc: '2 連沒有加倍。' },
@@ -71,23 +89,27 @@ const E = (() => {
     tax:    { name: '重丟要奉獻', desc: '每次免費重丟要付 3 金幣；沒錢就扣 1 血。' },
     noblock:{ name: '盾認得舊主人', desc: '得到的格擋減半。' },
   };
-  /* 路線：d = 這層的門，lv = 敵人強度，z = 場景（0 往聖都的路、1 教會禁書庫、2 聖都大聖堂） */
+  /* 路線：每章 8 站，最後一站是頭目。d = 這站的門，lv = 敵人強度，z = 第幾章（也是場景） */
+  const P = (z, ...a) => a.map(([lv, ...d]) => ({ d, lv, z }));
   const PLAN = [
-    { d: ['first'], lv: 0, z: 0 }, { d: ['ev', 'ev'], lv: 0, z: 0 }, { d: ['n', 'n'], lv: 1, z: 0 }, { d: ['shop', 'rest'], lv: 2, z: 0 },
-    { d: ['n', 'e'], lv: 3, z: 1 }, { d: ['n', 'ev'], lv: 4, z: 1 }, { d: ['shop', 'rest'], lv: 5, z: 1 },
-    { d: ['n', 'e'], lv: 6, z: 2 }, { d: ['shop', 'rest', 'ev'], lv: 7, z: 2 }, { d: ['b'], lv: 8, z: 2 },
+    ...P(0, [0, 'first'], [0, 'ev', 'ev'], [1, 'n', 'n'], [1, 'shop', 'rest'], [2, 'n', 'e'], [3, 'n', 'ev'], [3, 'shop', 'rest'], [4, 'b:knight']),
+    ...P(1, [5, 'n', 'n'], [5, 'ev', 'ev'], [6, 'n', 'e'], [6, 'shop', 'rest'], [7, 'n', 'ev'], [8, 'n', 'e'], [8, 'shop', 'rest'], [9, 'b:gargoyle']),
+    ...P(2, [10, 'n', 'n'], [11, 'n', 'ev'], [11, 'shop', 'rest'], [12, 'n', 'e'], [12, 'ev', 'ev'], [13, 'n', 'e'], [13, 'shop', 'rest'], [14, 'b:boss']),
   ];
   const ZONE = ['往聖都的路', '教會禁書庫', '聖都大聖堂'];
   const level = S => PLAN[S.step].lv;
+  const grow = lv => CFG.hpBase + lv * CFG.hpGrow[0] + lv * lv * CFG.hpGrow[1];
+  /* 這一站在章節裡的位置：z 第幾章、i 章內第幾站、n 這章幾站（都從 0 算） */
+  const place = step => { const z = PLAN[step].z, a = PLAN.findIndex(p => p.z === z); return { z, i: step - a, a, n: PLAN.filter(p => p.z === z).length }; };
 
-  /* 事件：用同樣的五格判定。m 算出這個盤面的分數，達到 tiers 的 n 就拿那一級（只拿最高級）。
+  /* 事件：用同樣的五格判定。m 算出這個盤面的分數，達到 tiers 的 n 就拿那一級（只拿最高級）。z = 只在這幾章出現。
      get：gold 金幣、hp 生命、max 生命上限、sym 選少見以上收藏、relic 選道具、remove 移除、copy 複製 */
   const EVENT = {
     chest:    { name: '生鏽的寶箱', unit: '件攻擊收藏', desc: '鎖早就鏽死了，只能硬撬。', bad: '箱子突然咬人',
       m: e => e.filter(x => x && (SYM[x].kind === 'atk' || x === 'skull' || x === 'wild')).length, wild: () => ['sword'],
       tiers: [{ n: 3, lab: '20 金幣', get: { gold: 20 }, t: '撬開了！裡面有 20 金幣。' }, { n: 4, lab: '選一件少見收藏', get: { sym: 1 }, t: '夾層裡還藏著東西。' }, { n: 5, lab: '選一個道具', get: { relic: 1 }, t: '整個箱子被她砸成兩半，寶物滾了出來。' }],
       fail: { lab: '生命 −6', get: { hp: -6 }, t: '箱子咬了她一口，然後跑了。' } },
-    bridge:   { name: '斷掉的吊橋', unit: '連', desc: '橋斷了一半，助跑跳過去吧。', bad: '摔下去再爬上來',
+    bridge:   { name: '斷掉的吊橋', z: [0], unit: '連', desc: '橋斷了一半，助跑跳過去吧。', bad: '摔下去再爬上來',
       m: e => { let b = 0; for (let i = 0; i < 5;) { let j = i + 1; if (e[i] && !NORUN.has(e[i])) { while (j < 5 && e[j] === e[i]) j++; b = Math.max(b, j - i); } i = j; } return b; }, wild: e => { const a = [...new Set(e.filter(x => x && x !== 'wild' && !NORUN.has(x)))]; return a.length ? a : ['sword']; },
       tiers: [{ n: 2, lab: '勉強過關，生命 −3', get: { hp: -3 }, t: '手抓到了對岸，膝蓋撞到了石頭。' }, { n: 3, lab: '漂亮落地，15 金幣', get: { gold: 15 }, t: '穩穩落地，還在對岸撿到 15 金幣。' }, { n: 4, lab: '跳上高台，選一個道具', get: { relic: 1 }, t: '這一跳直接上了沒人到過的高台。' }],
       fail: { lab: '生命 −10', get: { hp: -10 }, t: '沒抓穩。她花了很久才爬上來。' } },
@@ -102,41 +124,55 @@ const E = (() => {
   };
 
   /* ===== 工具 ===== */
-  const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  /* 亂數狀態放在 S.rs，存檔才接得回去 */
+  const mulberry = S => () => { const a = S.rs = (S.rs | 0) + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const shuffle = (S, a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(S.rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const has = (S, r) => S.relics.includes(r);
   let uid = 1;
   const mk = id => ({ u: uid++, id });
 
   function newRun(seed, opt = {}) {
-    const S = { rng: mulberry(seed), seed, hp: CFG.maxHp, maxHp: CFG.maxHp, gold: CFG.startGold, pool: [], relics: [], step: 0, removed: 0,
-      tutorial: !!opt.tutorial, foughtE: [], lastN: ['slime'], seenEv: [], battle: null, stats: { bestRun: 0, maxHit: 0, turns: 0, overs: 0, breaks: 0, kills: 0 } };
+    const S = { rs: seed | 0, seed, hp: CFG.maxHp, maxHp: CFG.maxHp, gold: CFG.startGold, pool: [], relics: [], step: 0, removed: 0,
+      tutorial: !!opt.tutorial, met: {}, lastN: ['slime'], seenEv: [], lastT: '', battle: null, stats: { bestRun: 0, maxHit: 0, turns: 0, overs: 0, breaks: 0, kills: 0 } };
+    S.rng = mulberry(S);
     for (const k in CFG.startPool) for (let i = 0; i < CFG.startPool[k]; i++) S.pool.push(mk(k));
     return S;
+  }
+  /* 存檔只在站與站之間，所以不含戰鬥狀態。讀不懂的存檔一律回傳 null */
+  const SAVE = 1;
+  const save = S => JSON.stringify({ v: SAVE, ...S, rng: undefined, battle: undefined, pool: S.pool.map(c => c.id) });
+  function load(txt) {
+    try {
+      const { v, ...d } = JSON.parse(txt), num = [d.rs, d.hp, d.maxHp, d.gold, d.step, d.removed];
+      if (v !== SAVE || !num.every(Number.isFinite) || !PLAN[d.step] || d.hp <= 0 || d.pool.length < 5 || !d.pool.every(k => SYM[k]) || !d.relics.every(k => RELIC[k])) return null;
+      const S = { ...d, battle: null, pool: d.pool.map(mk) }; S.rng = mulberry(S); return S;
+    } catch (e) { return null; }
   }
 
   /* ===== 路線 ===== */
   function doors(S) {
-    const plan = PLAN[S.step].d;
-    let evs = shuffle(S, Object.keys(EVENT).filter(k => !S.seenEv.includes(k))); if (evs.length < 2) evs = [...shuffle(S, Object.keys(EVENT).filter(k => !evs.includes(k))), ...evs];
+    const { d: plan, z } = PLAN[S.step], okEv = Object.keys(EVENT).filter(k => !EVENT[k].z || EVENT[k].z.includes(z));
+    /* 從最後面拿：沒遇過的優先，再來是最久沒遇到的 */
+    const evs = shuffle(S, okEv).sort((a, b) => S.seenEv.lastIndexOf(b) - S.seenEv.lastIndexOf(a));
     const normals = shuffle(S, Object.keys(ENEMY).filter(k => ENEMY[k].tier === 'n' && !S.lastN.includes(k)));
     return plan.map(p => {
       if (p === 'first') return { type: 'fight', key: 'slime' };
       if (p === 'n') return { type: 'fight', key: normals.pop() };
-      if (p === 'e') { const es = Object.keys(ENEMY).filter(k => ENEMY[k].tier === 'e'); return { type: 'fight', elite: true, key: es.find(k => !S.foughtE.includes(k)) || es[0] }; }
-      if (p === 'b') return { type: 'fight', boss: true, key: 'boss' };
+      if (p === 'e') return { type: 'fight', elite: true, key: normals.pop(), trait: shuffle(S, Object.keys(TRAIT).filter(k => k !== S.lastT))[0] };
+      if (p[0] === 'b') return { type: 'fight', boss: true, key: p.slice(2) };
       if (p === 'ev') return { type: 'event', key: evs.pop() };
       return { type: p };
     });
   }
 
   /* ===== 戰鬥 ===== */
-  function startBattle(S, key) {
+  function startBattle(S, key, trait = '') {
     const d = ENEMY[key];
-    const hp = Math.round(d.hp * (1 + CFG.hpPerStep * level(S)));
-    if (d.tier === 'e') S.foughtE.push(key);
+    const hp = Math.round(d.hp * (d.tier === 'b' ? 1 : grow(level(S))) * (trait ? CFG.eliteHp : 1));
+    if (trait) S.lastT = trait;
+    S.met[key] = (S.met[key] || 0) + 1;
     if (d.tier === 'n') S.lastN = [...S.lastN, key].slice(-2);
-    S.battle = { key, enemy: { name: d.name, tier: d.tier, hp, max: hp, block: 0, poison: 0, str: 0, idx: 0, angry: false },
+    S.battle = { key, trait, enemy: { name: (trait ? TRAIT[trait].name : '') + d.name, tier: trait ? 'e' : d.tier, hp, max: hp, block: 0, poison: 0, str: trait ? CFG.eliteAtk : 0, idx: 0, angry: false },
       bag: S.pool.slice(), stolen: [], cells: [null, null, null, null, null], jam: -1, jamNext: -1, turn: 0, phase: 'ready',
       free: 0, over: 0, bonusFree: 0, block: 0, thorns: 0, intent: null, lastRule: '', pulls: 0 };
     nextTurn(S);
@@ -144,16 +180,20 @@ const E = (() => {
   }
 
   function nextTurn(S) {
-    const B = S.battle, e = B.enemy, d = ENEMY[B.key];
+    const B = S.battle, e = B.enemy, d = ENEMY[B.key], lv = d.tier === 'b' ? 0 : level(S);
     B.turn++; S.stats.turns++;
-    const m = { ...d.moves[e.idx++ % d.moves.length] };
-    if (m.atk) m.atk += Math.floor(level(S) * CFG.atkPerStep / (m.n || 1)) + e.str;
-    if (m.brk) m.brk = Math.round(m.brk * (d.tier === 'b' ? 1 : 1 + CFG.hpPerStep * level(S) * 0.7));
+    if (B.trait === 'mad' && B.turn > 1) e.str++;
+    if (B.turn > CFG.tired) e.str++;
+    if (B.trait === 'hard') e.block += 5 + lv;
+    const m = { ...d.moves[e.idx++ % d.moves.length], ...(e.angry && d.rage ? d.rage.add : {}) };
+    if (m.atk && d.tier === 'n') m.atk = Math.max(2, Math.round(m.atk * CFG.atkMul));
+    if (m.atk) m.atk += Math.floor(lv * CFG.atkPerStep / (m.n || 1)) + Math.ceil(e.str / (m.n || 1));
+    if (m.brk) m.brk = Math.round(m.brk * (d.tier === 'b' ? 1 : 0.2 + 0.75 * grow(lv)));
     if (m.jam) m.jamReel = Math.floor(S.rng() * 5);
     if (m.rule) { const rs = Object.keys(RULE).filter(r => r !== B.lastRule); m.rule = rs[Math.floor(S.rng() * rs.length)]; B.lastRule = m.rule; }
     B.intent = m;
     B.jam = B.jamNext; B.jamNext = -1;
-    B.free = Math.max(0, CFG.freeRespin + (has(S, 'oil') ? 1 : 0) + B.bonusFree - (m.heat ? 1 : 0));
+    B.free = Math.max(0, CFG.freeRespin + (has(S, 'oil') ? 1 : 0) + B.bonusFree - (m.heat ? 1 : 0) - (B.trait === 'quick' ? 1 : 0));
     B.bonusFree = 0; B.over = 0; B.thorns = 0;
     B.block = has(S, 'shell') ? 4 : 0;
     B.phase = 'ready';
@@ -177,7 +217,7 @@ const E = (() => {
     B.phase = 'choose'; B.pulls = 1;
     return idx;
   }
-  const overCost = S => { const c = CFG.overBase * (S.battle.over + 1); return has(S, 'fin') ? Math.ceil(c / 2) : c; };
+  const overCost = S => { const c = has(S, 'drunk') ? 3 : CFG.overBase * (S.battle.over + 1); return has(S, 'fin') ? Math.ceil(c / 2) : c; };
   const canOver = S => S.battle.phase === 'choose' && S.battle.free <= 0 && S.hp > overCost(S);
 
   /* held：布林陣列，true 的格子不動。over = true 才允許扣血重轉 */
@@ -217,28 +257,30 @@ const E = (() => {
     rec(0, ids);
     return best;
   }
+  const runMult = (S, n) => n === 2 && has(S, 'pair') ? 2.5 : CFG.run[n] + (n >= 3 && has(S, 'medal') ? 0.5 : 0);
   function calc(S, ids, src, rule) {
     const eff = ids.slice();
     for (let i = 0; i < 5; i++) if (eff[i] === 'mirror' && i > 0 && eff[i - 1] && !NORUN.has(eff[i - 1])) eff[i] = eff[i - 1];
     const count = id => eff.filter(x => x === id).length;
     const allDiff = eff.every(x => x && x !== 'slime') && new Set(eff).size === 5;
     const jug = allDiff && has(S, 'juggler') ? 2 : 1;
-    const rage = 1 + (has(S, 'blood') ? 0.3 * S.battle.over : 0);
+    const rage = 1 + (has(S, 'blood') ? 0.3 * S.battle.over : 0) + (has(S, 'greed') ? Math.min(0.8, Math.floor(S.gold / 15) * 0.1) : 0);
+    const all = jug * (has(S, 'first') && S.battle.turn === 1 ? 2 : 1), long = has(S, 'echo') && [0, 1, 2].some(i => eff[i] && !NORUN.has(eff[i]) && eff[i] === eff[i + 1] && eff[i] === eff[i + 2]);
     const R = { cells: [], groups: [], dmg: 0, block: 0, gold: 0, heal: 0, poison: 0, thorn: 0, respin: 0, self: 0, best: 0, runDmg: 0, jug: jug > 1 };
     for (let i = 0; i < 5;) {
       let j = i + 1; const id = eff[i];
       if (id && !NORUN.has(id)) while (j < 5 && eff[j] === id) j++;
       const len = j - i;
-      let mult = CFG.run[len];
+      let mult = runMult(S, len);
       if (len === 2 && rule === 'nopair') mult = 1;
-      if (len >= 3 && has(S, 'medal')) mult += 0.5;
+      if (long && len < 3) mult *= 2;
       const g = { start: i, len, id, mult, cells: [], dmg: 0 };
       for (let k = i; k < j; k++) {
         const c = { i: k, id, src: src[k], m: mult, dmg: 0, block: 0, gold: 0, heal: 0, poison: 0, thorn: 0, respin: 0, self: 0 };
         if (id) {
           if (eff[k - 1] === 'diamond') c.m *= 2;
           if (eff[k + 1] === 'diamond') c.m *= 2;
-          c.m *= jug;
+          c.m *= all;
           let v = SYM[id].v;
           if (ATTACK.has(id)) v += 3 * ((eff[k - 1] === 'bomb') + (eff[k + 1] === 'bomb'));
           if (has(S, 'whet') && (id === 'sword' || id === 'dagger')) v += 2;
@@ -254,6 +296,7 @@ const E = (() => {
           else if (id === 'heart') c.heal = q;
           else if (id === 'poison') c.poison = Math.round((v + (has(S, 'fang') ? 1 : 0)) * c.m);
           else if (id === 'battery') c.respin = Math.round(c.m);
+          if (c.block && has(S, 'edge')) c.dmg = Math.round(c.block * rage);
         }
         for (const p of ['dmg', 'block', 'gold', 'heal', 'poison', 'thorn', 'respin', 'self']) R[p] += c[p];
         g.dmg += c.dmg; g.cells.push(c); R.cells.push(c);
@@ -322,7 +365,7 @@ const E = (() => {
       }
       if (it.jam) { B.jamNext = it.jamReel; push('jam', { reel: it.jamReel }); }
     }
-    if (e.tier === 'b' && !e.angry && e.hp <= e.max / 2) { e.angry = true; e.str += 2; push('angry'); }
+    const rg = ENEMY[B.key].rage; if (rg && !e.angry && e.hp <= e.max / 2) { e.angry = true; e.str += rg.str; push('angry', { text: rg.t }); }
     nextTurn(S);
     push('turn');
     return { log, r, end: '' };
@@ -359,7 +402,8 @@ const E = (() => {
     if (g.max) S.maxHp += g.max;
     if (g.hp) S.hp = Math.max(1, Math.min(S.maxHp, S.hp + g.hp));        // 事件不會致死
     if (g.gold) S.gold = Math.max(0, S.gold + g.gold);
-    return { v, tier, get: g, t: o.t, syms: g.sym ? pickSym(S, 3, 2) : [], relics: g.relic ? pickRelic(S, 3) : [] };
+    const relics = g.relic ? pickRelic(S, 3) : [];                        // 道具拿光了就改給少見收藏
+    return { v, tier, get: g, t: o.t, syms: g.sym || g.relic && !relics.length ? pickSym(S, 3, 2) : [], relics };
   }
 
   /* ===== 戰後、商店、休息 ===== */
@@ -371,12 +415,18 @@ const E = (() => {
     }
     return out;
   }
-  const pickRelic = (S, n) => shuffle(S, Object.keys(RELIC).filter(r => !has(S, r))).slice(0, n);
+  const pickRelic = (S, n) => shuffle(S, Object.keys(RELIC).filter(r => !RELIC[r].boon && !has(S, r))).slice(0, n);
+  const pickBoon = (S, n) => shuffle(S, Object.keys(RELIC).filter(r => RELIC[r].boon && !has(S, r))).slice(0, n);
   function reward(S) {
-    const B = S.battle, d = ENEMY[B.key];
-    const gold = (d.tier === 'e' ? 24 : 12) + level(S) * 2 + (d.gold || 0) + (has(S, 'piggy') ? 10 : 0);
+    const B = S.battle, elite = !!B.trait;
+    const gold = (elite ? 24 : 12) + level(S) + (ENEMY[B.key].gold || 0) + (has(S, 'piggy') ? 10 : 0);
     S.gold += gold;
-    return { gold, syms: pickSym(S, 3), relics: d.tier === 'e' ? pickRelic(S, 3) : [] };
+    return { gold, syms: pickSym(S, 3), relics: elite ? pickRelic(S, 3) : [] };
+  }
+  /* 打贏章節頭目：回血、加上限、選一個魔王之力 */
+  function clear(S) {
+    const gold = 40 + (has(S, 'piggy') ? 10 : 0), hp0 = S.hp; S.gold += gold; S.maxHp += CFG.clearMax; S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * CFG.clearHeal));
+    return { gold, heal: S.hp - hp0, boons: pickBoon(S, 3) };
   }
   const addSym = (S, id) => { S.pool.push(mk(id)); };
   const canRemove = S => S.pool.length > CFG.minPool;
@@ -384,6 +434,6 @@ const E = (() => {
   const removePrice = S => CFG.removePrice + CFG.removeStep * S.removed;
   const shop = S => ({ syms: pickSym(S, 4).map(id => ({ id, price: CFG.price[SYM[id].rar] })), relics: pickRelic(S, 2).map(id => ({ id, price: CFG.relicPrice })), healed: false, removed: false });
 
-  return { CFG, SYM, RELIC, ENEMY, RULE, PLAN, ZONE, EVENT, startEvent, evScore, evReach, finishEvent, newRun, doors, startBattle, pull, respin, overCost, canOver, resolve, reach, settle, reward, addSym, removeSym, canRemove, removePrice, shop, has, snap };
+  return { CFG, SYM, RELIC, ENEMY, TRAIT, RULE, PLAN, ZONE, EVENT, place, save, load, clear, runMult, startEvent, evScore, evReach, finishEvent, newRun, doors, startBattle, pull, respin, overCost, canOver, resolve, reach, settle, reward, addSym, removeSym, canRemove, removePrice, shop, has, snap };
 })();
 if (typeof module !== 'undefined') module.exports = E;

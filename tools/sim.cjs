@@ -1,4 +1,4 @@
-// 平衡模擬：node tools/sim.cjs [局數] [smart|casual|mash]（分開指定模式可以同時跑）
+// 平衡模擬：node tools/sim.cjs [局數] [smart|casual|mash] [起始編號]（分開指定模式和編號可以同時跑）
 // smart = 會算期望值的玩家；casual = 只會鎖「目前最多的攻擊／防禦符號」的玩家；mash = 不鎖不選，拉了就打
 const E = require('../src/engine.js');
 const N = +process.argv[2] || 300;
@@ -66,11 +66,12 @@ function run(seed, mode, st) {
     const ds = E.doors(S); let d = rnd(ds);
     if (mode === 'smart') { if (ds.some(x => x.type === 'shop')) d = ds.find(x => x.type === (S.hp < 28 ? 'rest' : 'shop')); else if (ds.some(x => x.elite)) d = ds.find(x => !!x.elite === S.hp > 32); }
     if (d.type === 'fight') {
-      const hp0 = S.hp; E.startBattle(S, d.key); let out, t = 0;
+      const hp0 = S.hp; E.startBattle(S, d.key, d.trait); let out, t = 0;
       do { out = playTurn(S, mode); t++; } while (!out.end && t < 60);
-      const k = st.en[d.key] ||= { n: 0, t: 0, loss: 0, dead: 0 }; k.n++; k.t += t; k.loss += hp0 - S.hp; if (out.end !== 'win') k.dead++;
+      const k = st.en[d.boss ? '王 ' + E.ENEMY[d.key].name : `${E.PLAN[S.step].z + 1}章 ${d.elite ? '精英' : '一般'}`] ||= { n: 0, t: 0, loss: 0, dead: 0, mx: 0 }; st.f++; k.mx = Math.max(k.mx, t); k.n++; k.t += t; k.loss += hp0 - S.hp; if (out.end !== 'win') k.dead++;
       if (out.end !== 'win') { st.die[S.step] = (st.die[S.step] || 0) + 1; return { S, win: false }; }
-      if (d.boss) return { S, win: true };
+      if (S.step === E.PLAN.length - 1) return { S, win: true };
+      if (d.boss) { const c = E.clear(S); S.relics.push(rnd(c.boons)); S.step++; continue; }
       const w = E.reward(S); let pick = rnd(w.syms);
       if (mode === 'smart' && S.rng() < 0.6) pick = pref.smart.find(x => w.syms.includes(x)) || pick;
       E.addSym(S, pick); if (w.relics.length) S.relics.push(rnd(w.relics));
@@ -88,15 +89,16 @@ function run(seed, mode, st) {
   return { S, win: true };
 }
 for (const mode of process.argv[3] ? [process.argv[3]] : ['smart', 'casual', 'mash']) {
-  const n = mode === 'smart' ? N : N * 5, st = { en: {}, die: {} }, by = {}; let wins = 0, turns = 0, overs = 0, brk = 0, run5 = 0, mx = 0;
+  const n = mode === 'smart' ? N : N * 5, st = { en: {}, die: {}, f: 0 }, by = {}; let wins = 0, turns = 0, overs = 0, brk = 0, run5 = 0, mx = 0;
   const t0 = Date.now();
   for (let i = 0; i < n; i++) {
-    const { S, win } = run(i * 7919 + 13, mode, st); wins += win; turns += S.stats.turns; overs += S.stats.overs; brk += S.stats.breaks; run5 += S.stats.bestRun === 5; mx = Math.max(mx, S.stats.maxHit);
+    const { S, win } = run((i + (+process.argv[4] || 0)) * 7919 + 13, mode, st); st.pool = (st.pool || 0) + S.pool.length; st.rel = (st.rel || 0) + S.relics.length; st.gold = (st.gold || 0) + S.gold; wins += win; turns += S.stats.turns; overs += S.stats.overs; brk += S.stats.breaks; run5 += S.stats.bestRun === 5; mx = Math.max(mx, S.stats.maxHit);
     for (const k of new Set([...S.pool.map(c => c.id), ...S.relics.map(r => '*' + r)])) { const b = by[k] ||= [0, 0]; b[0]++; b[1] += win; }
   }
   console.log(`\n== ${mode}  勝率 ${(wins / n * 100).toFixed(1)}%  平均回合 ${(turns / n).toFixed(1)}  過載/局 ${(overs / n).toFixed(1)}  打斷/局 ${(brk / n).toFixed(1)}  出過5連 ${(run5 / n * 100).toFixed(0)}%  最高單次 ${mx}  (${n} 局 ${Date.now() - t0}ms)`);
-  console.log('死在第幾層', JSON.stringify(st.die));
-  for (const k in st.en) { const x = st.en[k]; console.log(`  ${E.ENEMY[k].name.padEnd(6, '　')} 場次 ${x.n}  回合 ${(x.t / x.n).toFixed(1)}  平均扣血 ${(x.loss / x.n).toFixed(1)}  致死率 ${(x.dead / x.n * 100).toFixed(1)}%`); }
+  console.log(`每局戰鬥 ${(st.f / n).toFixed(1)} 場，結束時收藏 ${(st.pool / n).toFixed(1)}、道具 ${(st.rel / n).toFixed(1)}、金幣 ${(st.gold / n).toFixed(0)}`);
+  console.log('死在第幾站（從 0 算）', JSON.stringify(st.die));
+  for (const k in st.en) { const x = st.en[k]; console.log(`  ${k.padEnd(8, '　')} 場次 ${x.n}  回合 ${(x.t / x.n).toFixed(1)}（最長 ${x.mx}）  平均扣血 ${(x.loss / x.n).toFixed(1)}  致死率 ${(x.dead / x.n * 100).toFixed(1)}%`); }
   for (const k in st.ev) { const a = st.ev[k], t = a.reduce((x, y) => x + y); console.log(`  [事件] ${E.EVENT[k].name}  失敗 ${(a[0] / t * 100).toFixed(0)}%  一級 ${(a[1] / t * 100).toFixed(0)}%  二級 ${(a[2] / t * 100).toFixed(0)}%  三級 ${(a[3] / t * 100).toFixed(0)}%`); }
   if (mode === 'smart') console.log('  持有時勝率：' + Object.entries(by).filter(x => x[1][0] > n * 0.04).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0]).map(([k, [a, b]]) => `${k[0] === '*' ? E.RELIC[k.slice(1)].name : E.SYM[k].name} ${(b / a * 100).toFixed(0)}%`).join('、'));
 }

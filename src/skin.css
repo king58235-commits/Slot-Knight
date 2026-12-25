@@ -55,3 +55,6 @@
 .pic .wire{border-color:#8d63f2}.pic .wire b{background:#7a4fe0}
 .z2 #wall .bgi{filter:brightness(.62) saturate(1.15)}.z1 #wall .bgi{filter:brightness(.88)}.z2 #body .en{filter:drop-shadow(0 0 10px #ffe9b8aa)}.z2 #body.flash .en{filter:brightness(0) invert(1)}
 .pic #stage.z2 #kside{background-image:linear-gradient(#17142e55 0,#17142e55 62%,#17142ee0 94%),var(--pz2)}
+/* 章節、存檔、精英 */
+#path b{color:#e6bd62;font-size:16px;margin-right:6px;white-space:nowrap}#ov p.sv{font-size:15px;color:#b9c1dd}
+.elite #body{transform:scale(1.06)}.elite #body .en{filter:drop-shadow(0 0 5px #ff5a4a) drop-shadow(0 0 14px #ff3a2a)}.elite #body.flash .en{filter:brightness(0) invert(1)}.elite #fname h2{color:#ffc2b8}

@@ -2,7 +2,9 @@
 (() => {
   const TEST = /[?&]test\b/.test(location.search);           // ?test：不出聲、不等待、不寫入設定
   const QUIET = TEST || /[?&]quiet\b/.test(location.search);  // ?quiet：不出聲、不寫入設定，但照常演出
-  const $ = s => document.querySelector(s), { SYM, RELIC, ENEMY, RULE, EVENT } = E;
+  const $ = s => document.querySelector(s), { SYM, RELIC, ENEMY, TRAIT, RULE, EVENT } = E;
+  const mem = {};                                                      // 測試模式的存檔只放在記憶體，不讀也不寫玩家的紀錄
+  const saved = { get: () => QUIET ? mem.run : store.get('run'), set: v => { mem.run = v; store.set('run', v); } };
   const store = { get: k => { try { return localStorage.getItem('slot3_' + k); } catch (e) { return null; } }, set: (k, v) => { if (!QUIET) try { localStorage.setItem('slot3_' + k, v); } catch (e) {} } };
   const opt = { spd: +(store.get('spd') || 1), shake: store.get('shake') !== '0' };
   Snd.on = store.get('snd') !== '0';
@@ -74,12 +76,15 @@
   const road = n => { hush(); $('#ksay').innerHTML = (TALK.road[n] || []).map(([w, t]) => `<p class="${w}">${t}</p>`).join(''); };
   const mood = f => { $('#lord').dataset.f = f; };                 // n 平常、l 得意、d 喝血、w 擔心
 
+  const CHAP = z => `第${['一', '二', '三'][z]}章`;
+
   /* ===== 畫面更新 ===== */
   const bar = (el, v, m, txt) => { const p = Math.max(0, v / m); el.querySelector('s').style.transform = el.querySelector('u').style.transform = `scaleX(${p})`; el.querySelector('em').textContent = txt; el.classList.toggle('low', p <= .3); };
   const symCell = c => { const B = S.battle; if (!c) return `<div class="cell empty"></div>`; if (c === 'stone') return `<div class="cell stone">${ART.icon('stone')}<u>石化</u></div>`; const id = B.intent.rule === 'coin' && c.id === 'coin' ? 'skull' : c.id; return `<div class="cell ${SYM[id].kind}">${ART.icon(id)}<u>${SYM[id].name}</u></div>`; };
   function top() {
-    $('#path').innerHTML = E.PLAN.map((p, i) => `<i class="${i < S.step ? 'done' : i === S.step ? 'now' : ''} ${p.d[0] === 'b' ? 'boss' : ''}">${p.d[0] === 'b' ? '王' : i + 1}</i>`).join('');
-    const z = E.PLAN[S.step].z; if ($('#stage').className !== 'z' + z) { $('#stage').className = 'z' + z; $('#wall').innerHTML = ART.scene(z); }
+    const at = E.place(S.step), z = at.z;
+    $('#path').innerHTML = `<b>${CHAP(z)}</b>` + E.PLAN.slice(at.a, at.a + at.n).map((p, i) => { const b = p.d[0][0] === 'b'; return `<i class="${i < at.i ? 'done' : i === at.i ? 'now' : ''} ${b ? 'boss' : ''}">${b ? '王' : i + 1}</i>`; }).join('');
+    if ($('#stage').className !== 'z' + z) { $('#stage').className = 'z' + z; $('#wall').innerHTML = ART.scene(z); }
     $('#gold').innerHTML = ART.icon('coin') + S.gold; opts();
   }
   function opts() { $('#tSpd').textContent = `速度 ×${opt.spd}`; $('#tSnd').classList.toggle('off', !Snd.on); $('#tShk').classList.toggle('off', !opt.shake); }
@@ -90,7 +95,7 @@
     $('#pn').textContent = bag.length;
     $('#pl').className = 'plist' + (ids.length > 12 ? ' many' : ''); $('#pl').innerHTML = ids.map(k => `<div class="pi ${c[k] ? '' : 'gone'}" data-tip="s:${k}">${ART.icon(k)}<i>×</i>${c[k] || 0}</div>`).join('');
     $('#rl').innerHTML = S.relics.map(r => `<div class="seal" data-tip="r:${r}">${ART.seal(r, RELIC[r].ch)}</div>`).join('') ;
-    const m = E.has(S, 'medal') ? .5 : 0; $('#od').innerHTML = [2, 3, 4, 5].map(n => `<tr data-n="${n}"><td>${n} 連</td><td>×${E.CFG.run[n] + (n > 2 ? m : 0)}</td></tr>`).join('');
+    $('#od').innerHTML = [2, 3, 4, 5].map(n => `<tr data-n="${n}"><td>${n} 連</td><td>×${E.runMult(S, n)}</td></tr>`).join('');
   }
   function mine(s) { worn(s.hp, scene === 'battle');
     bar($('#me .bar'), s.hp, S.maxHp, `生命 ${s.hp} / ${S.maxHp}`); $('#gold').innerHTML = ART.icon('coin') + s.gold;
@@ -111,6 +116,7 @@
     if (it.block) L.push(`獲得 ${it.block} 格擋`); if (it.str) L.push(`攻擊力永久 +${it.str}`);
     if (it.slime) L.push(`往盾裡塞 ${it.slime} 團黏液`); if (it.steal) L.push('偷走盾裡一件收藏（打贏歸還）'); if (it.jam) L.push(`把第 ${it.jamReel + 1} 格石化一回合`);
     if (it.heat) L.push('聖歌：這回合重丟少 1 次'); if (it.reflect) L.push('鏡反：3 連以上的傷害，一半彈回給她');
+    const B = S.battle; if (B.trait) L.push(`${TRAIT[B.trait].name}：${TRAIT[B.trait].desc}`); if (B.turn > E.CFG.tired) L.push('拖太久了：牠每回合攻擊力 +1');
     const p = it.brk ? Math.min(1, done / it.brk) : 0;
     const main = it.atk ? `即將攻擊 <b>${it.atk}${it.n > 1 ? ` × ${it.n}` : ''}</b>` : L.shift() || '沒有動作';                // 頭頂只放最重要的一件事，其餘放右上說明
     $('#intent').innerHTML = `<span>${main}</span>${it.brk ? `<div id="brk" class="${p >= 1 ? 'ok' : ''}"><s style="transform:scaleX(${p})"></s><em>${p >= 1 ? '會打斷！' : `打斷 ${done} / ${it.brk}`}</em></div>` : ''}`;
@@ -246,8 +252,8 @@
         else if (ev.t === 'slime') { Snd.poison(); fly(850, 660, `黏液 +${ev.v}`, '#c4ea84', 32); side(); await wait(380); }
         else if (ev.t === 'steal') { Snd.warn(); fly(850, 660, `${SYM[ev.id].name}被偷走`, '#ff8a7d', 30); side(); await wait(420); }
         else if (ev.t === 'jam') { Snd.warn(); setReel(ev.reel, 'stone'); shake(5); await wait(320); }
-        else if (ev.t === 'angry') { Snd.warn(); shake(10); await banner('勇者認真了', 900, '#ff8a7d'); }
-        else if (ev.t === 'win') { vitals(ev.s); say(TALK.win, 'l', 5000); const b = $('#body'); b.classList.add('flash'); Snd.hit(60); shake(20, 420); await wait(260); burst(FOE.x, FOE.y, 50, ['#fff', '#ffc928', '#ff5a4a', '#6fe3ff'], 17); Snd.win(); face('w'); anim(b, [{ transform: 'scale(1.1)', opacity: 1 }, { transform: 'scale(1.5,.05)', opacity: 0 }], { duration: 260, fill: 'forwards' }); await banner(S.battle.key === 'boss' ? '勇者倒下了！' : '擊破！', 800); }
+        else if (ev.t === 'angry') { Snd.warn(); shake(10); await banner(ev.text, 900, '#ff8a7d'); }
+        else if (ev.t === 'win') { vitals(ev.s); say(TALK.win, 'l', 5000); const b = $('#body'); b.classList.add('flash'); Snd.hit(60); shake(20, 420); await wait(260); burst(FOE.x, FOE.y, 50, ['#fff', '#ffc928', '#ff5a4a', '#6fe3ff'], 17); Snd.win(); face('w'); anim(b, [{ transform: 'scale(1.1)', opacity: 1 }, { transform: 'scale(1.5,.05)', opacity: 0 }], { duration: 260, fill: 'forwards' }); await banner(S.battle.enemy.tier === 'b' ? `${S.battle.enemy.name}倒下了！` : '擊破！', 800); }
         else if (ev.t === 'lose') { Snd.lose(); hush(); mood('w'); face('d'); await wait(900); }
       }
       if (out.end) { scene = 'after'; setTimeout(() => out.end === 'win' ? won() : over(false), 0); return; }
@@ -285,35 +291,43 @@
   /* ===== 場景 ===== */
   const ov = (html, full) => { const o = $('#ov'); if (html && !full) { side(); mine({ hp: S.hp, gold: S.gold }); coach(''); } o.innerHTML = html; o.className = html ? 'on' + (full ? ' ' + full : '') : ''; hideTip(); document.querySelectorAll('.fly').forEach(e => e.remove()); };
   const symCard = (id, i, extra = '', cls = '') => `<button class="card pick ${cls}" data-v="${id}"><span class="num">${i + 1}</span><span class="tag r${SYM[id].rar}">${['', '普通', '少見', '稀有'][SYM[id].rar]}</span>${ART.icon(id)}<h4>${SYM[id].name}</h4><div class="d">${SYM[id].desc}</div>${extra}</button>`;
-  const relCard = (id, i, extra = '', cls = '') => `<button class="card pick ${cls}" data-v="${id}"><span class="num">${i + 1}</span><span class="tag">道具</span><div class="seal">${ART.seal(id, RELIC[id].ch)}</div><h4>${RELIC[id].name}</h4><div class="d">${RELIC[id].desc}</div>${extra}</button>`;
+  const relCard = (id, i, extra = '', cls = '') => `<button class="card pick ${cls}" data-v="${id}"><span class="num">${i + 1}</span><span class="tag ${RELIC[id].boon ? 'r3' : ''}">${RELIC[id].boon ? '魔王之力' : '道具'}</span><div class="seal">${ART.seal(id, RELIC[id].ch)}</div><h4>${RELIC[id].name}</h4><div class="d">${RELIC[id].desc}</div>${extra}</button>`;
   const price = n => `<div class="price">${ART.icon('coin')}${n}</div>`;
   const onPick = f => document.querySelectorAll('#ov .pick').forEach((b, i) => b.onclick = () => { if (!b.disabled) { Snd.click(); f(b.dataset.v, i, b); } });
 
   function title() {
-    scene = 'title'; $('#stage').className = ''; hush(); ov(`<div class="hero big" data-f="a">${ART.knight('t')}</div><div class="txt"><div class="tl">${ART.lord('l')}</div><h1>盾裡住著魔王</h1><p>見習騎士領到一面沒人要的舊盾，裡面封印著魔王。<br>魔王就是你。陪她走到聖都，把契約解掉。</p><button class="btn pick" style="height:62px;font-size:26px;padding:0 44px;color:var(--ink)">開始 <kbd>空白</kbd></button></div>`, 'full split');
-    onPick(() => start());
+    const old = E.load(saved.get() || ''), at = old && E.place(old.step);
+    scene = 'title'; $('#stage').className = ''; hush(); ov(`<div class="hero big" data-f="a">${ART.knight('t')}</div><div class="txt"><div class="tl">${ART.lord('l')}</div><h1>盾裡住著魔王</h1><p>見習騎士領到一面沒人要的舊盾，裡面封印著魔王。<br>魔王就是你。陪她走到聖都，把契約解掉。</p><button class="btn pick" style="height:62px;font-size:26px;padding:0 44px;color:var(--ink)">${old ? `繼續　${CHAP(at.z)}第 ${at.i + 1} 站` : '開始'} <kbd>空白</kbd></button>${old ? '<button class="btn" id="bNew" style="height:44px;font-size:18px;color:var(--ink)">從頭開始</button>' : ''}</div>`, 'full split');
+    onPick(() => old ? resume(old) : start()); if (old) $('#bNew').onclick = () => { Snd.click(); start(); };
   }
+  function resume(o) { seq++; busy = false; S = o; top(); doorsUI(); }
   function start() { seq++; busy = false; const first = !store.get('seen'); S = E.newRun(TEST ? 7 : (Date.now() ^ Math.random() * 1e9) >>> 0, { tutorial: first }); enter(E.doors(S)[0]); }
   function stand() { worn(S.hp); calm(); const b = $('#body'); b.className = 'idle'; b.getAnimations().forEach(a => a.cancel()); }
   function enter(d) { hush(); mood('n');
     if (d.type === 'event') { E.startEvent(S, d.key); held = held.map(() => false); scene = 'battle'; ov(''); $('#foe').className = 'ev'; stand(); $('#body').className = ''; $('#body').innerHTML = ART.enemy(d.key); $('#fname h2').textContent = EVENT[d.key].name; for (let i = 0; i < 5; i++) setReel(i, rnd(S.battle.bag)); return battleAll(); }
     if (d.type === 'shop') return shop(E.shop(S)); if (d.type === 'rest') return rest();
-    E.startBattle(S, d.key); held = held.map(() => false); scene = 'battle'; ov('');
-    $('#foe').className = ['boss', 'knight', 'goblin', 'griffin'].includes(d.key) ? 'tall' : ''; stand(); const b = $('#body'); b.innerHTML = ART.enemy(d.key); $('#fname h2').textContent = ENEMY[d.key].name;
-    for (let i = 0; i < 5; i++) setReel(i, rnd(S.battle.bag)); battleAll(); say(TALK.start[d.key], 0, 5200); anim(b, [{ transform: 'translateY(-260px)' }, { transform: 'none', offset: .6 }, { transform: 'scale(1.12,.86)', offset: .75 }, { transform: 'none' }], { duration: 420 });
+    E.startBattle(S, d.key, d.trait); held = held.map(() => false); scene = 'battle'; ov('');
+    $('#foe').className = (['boss', 'knight', 'goblin', 'griffin'].includes(d.key) ? 'tall' : '') + (d.trait ? ' elite' : ''); stand(); const b = $('#body'); b.innerHTML = ART.enemy(d.key); $('#fname h2').textContent = S.battle.enemy.name;
+    for (let i = 0; i < 5; i++) setReel(i, rnd(S.battle.bag)); battleAll(); { const L = TALK.start[d.key]; say(d.trait ? TALK.elite[d.trait] : [L[Math.min(S.met[d.key], L.length) - 1]], 0, 5200); }   // 第二次遇到才說「又是你」 anim(b, [{ transform: 'translateY(-260px)' }, { transform: 'none', offset: .6 }, { transform: 'scale(1.12,.86)', offset: .75 }, { transform: 'none' }], { duration: 420 });
   }
-  function next() { S.battle = null; S.step++; top(); doorsUI(); }
+  function next() { S.battle = null; S.step++; saved.set(E.save(S)); top(); doorsUI(); }      // 每到一站就存檔，中途關掉會回到這一站的選路
   function doorsUI() {
     scene = 'doors'; calm(); mood('n'); road(S.step); const ds = E.doors(S);
-    const info = { shop: ['商店', '買收藏和道具，或花錢移除收藏。'], rest: ['營火', '回血、移除或複製一件收藏。'] }, nm = d => d.type === 'event' ? [EVENT[d.key].name, EVENT[d.key].desc] : d.key ? [ENEMY[d.key].name, ENEMY[d.key].note + (d.elite ? '<br>打贏可以選一個道具' : '')] : info[d.type], tag = d => d.elite ? '精英' : d.boss ? '最終戰' : '';
-    ov(`<h2 class="dh">${ds.length > 1 ? `${E.ZONE[E.PLAN[S.step].z]}　第 ${S.step + 1} 站` : '聖都大聖堂　最後一站'}</h2><div class="row doors">${ds.map((d, i) => `<button class="card pick" style="width:248px;min-height:330px"><span class="num">${i + 1}</span>${tag(d) ? `<span class="tag el">${tag(d)}</span>` : d.type === 'event' ? '<span class="tag r2">事件</span>' : ''}<div style="height:22px"></div>${ART.enemy(d.key || d.type)}<h4>${nm(d)[0]}</h4><div class="d">${nm(d)[1]}</div></button>`).join('')}</div>`);
+    const info = { shop: ['商店', '買收藏和道具，或花錢移除收藏。'], rest: ['營火', '回血、移除或複製一件收藏。'] }, nm = d => d.type === 'event' ? [EVENT[d.key].name, EVENT[d.key].desc] : d.key ? [(d.elite ? TRAIT[d.trait].name : '') + ENEMY[d.key].name, d.elite ? `${TRAIT[d.trait].desc}<br>打贏可以選一個道具` : ENEMY[d.key].note] : info[d.type], tag = d => d.elite ? '精英' : d.boss ? '頭目' : '', at = E.place(S.step);
+    ov(`<h2 class="dh">${CHAP(at.z)}　${E.ZONE[at.z]}　${at.i < at.n - 1 ? `第 ${at.i + 1} 站` : '最後一站'}</h2><div class="row doors">${ds.map((d, i) => `<button class="card pick" style="width:248px;min-height:330px"><span class="num">${i + 1}</span>${tag(d) ? `<span class="tag el">${tag(d)}</span>` : d.type === 'event' ? '<span class="tag r2">事件</span>' : ''}<div style="height:22px"></div>${ART.enemy(d.key || d.type)}<h4>${nm(d)[0]}</h4><div class="d">${nm(d)[1]}</div></button>`).join('')}</div><p class="sv">已自動存檔，關掉也能從這一站繼續</p>`);
     onPick((v, i) => enter(ds[i]));
   }
   function won() {
-    store.set('seen', 1); if (S.battle.key === 'boss') return over(true);
+    store.set('seen', 1); if (S.step === E.PLAN.length - 1) return over(true); if (S.battle.enemy.tier === 'b') return cleared();
     const w = E.reward(S); top(); scene = 'reward';
     const syms = () => { ov(`<h2>獲得 ${w.gold} 金幣　選一件收藏放進盾裡</h2><div class="row">${w.syms.map((x, i) => symCard(x, i)).join('')}</div><button class="btn skip" style="color:var(--ink)">不拿，改領 ${E.CFG.skipGold} 金幣 <kbd>Esc</kbd></button>`); onPick(id => { E.addSym(S, id); next(); }); $('.skip').onclick = () => { S.gold += E.CFG.skipGold; Snd.coin(); next(); }; };
     if (w.relics.length) { ov(`<h2>打贏精英！選一個道具</h2><div class="row">${w.relics.map((x, i) => relCard(x, i)).join('')}</div>`); onPick(id => { S.relics.push(id); syms(); }); } else syms();
+  }
+  /* 章節過關：先看一眼劇情，再選一個魔王之力 */
+  function cleared() {
+    const z = E.PLAN[S.step].z, c = TALK.clear[S.battle.key], w = E.clear(S); hush(); mood('l'); top(); scene = 'clear'; face('w'); Snd.win();
+    ov(`<div style="width:220px;height:202px">${ART.enemy(S.battle.key)}</div><h2>${CHAP(z)} 結束　${c.t}</h2><p>${c.p}</p><p class="sv">她好好睡了一覺：生命上限 +${E.CFG.clearMax}，回復 ${w.heal} 生命。獲得 ${w.gold} 金幣。</p><button class="btn pick" style="height:56px;font-size:22px;color:var(--ink)">封印鬆動了 <kbd>空白</kbd></button>`);
+    onPick(() => { ov(`<h2>你想起了一種力量　選一個</h2><div class="row">${w.boons.map((x, i) => relCard(x, i)).join('')}</div>`); onPick(id => { S.relics.push(id); next(); }); });
   }
   function choose(titleTxt, ok, back, bt = '返回') {
     const c = {}; S.pool.forEach(x => c[x.id] = (c[x.id] || 0) + 1);
@@ -337,8 +351,8 @@
     $('.skip').onclick = next;
   }
   function over(win) {
-    scene = 'over'; hush(); const s = S.stats, k = S.battle.key;
-    ov(`<div class="hero" data-f="${win ? 'w' : 'h'}" id="endk">${ART.knight(win ? 'e' : 'd')}</div><div class="txt"><h1 style="font-size:60px">${win ? '契約解開了' : '她倒下了'}</h1><p>${win ? '盾牌空了，輕得有點不習慣。<br>「……你怎麼還在？」「本王行李多，搬家要時間。」' : `倒在第 ${S.step + 1} 站，${ENEMY[k].name}面前。<br>「喂，起來。本王可沒說要換人。」`}</p><div class="stats"><div><b>${s.maxHit}</b>最高單次傷害</div><div><b>${s.bestRun} 連</b>最長連線</div><div><b>${s.breaks}</b>打斷次數</div><div><b>${s.overs}</b>餵血次數</div></div><div class="row" style="gap:6px;max-width:800px">${S.pool.map(c => `<span data-tip="s:${c.id}" class="chip">${ART.icon(c.id, 'ics')}</span>`).join('')}</div><button class="btn pick" style="height:58px;font-size:24px;color:var(--ink)">${win ? '再走一趟' : '再站起來'} <kbd>空白</kbd></button></div>`, 'full split'); onPick(start);
+    scene = 'over'; saved.set(''); hush(); const at = E.place(S.step), s = S.stats, k = S.battle.key;
+    ov(`<div class="hero" data-f="${win ? 'w' : 'h'}" id="endk">${ART.knight(win ? 'e' : 'd')}</div><div class="txt"><h1 style="font-size:60px">${win ? '契約解開了' : '她倒下了'}</h1><p>${win ? '盾牌空了，輕得有點不習慣。<br>「……你怎麼還在？」「本王行李多，搬家要時間。」' : `倒在${CHAP(at.z)}第 ${at.i + 1} 站，${S.battle.enemy.name}面前。<br>「喂，起來。本王可沒說要換人。」`}</p><div class="stats"><div><b>${s.maxHit}</b>最高單次傷害</div><div><b>${s.bestRun} 連</b>最長連線</div><div><b>${s.breaks}</b>打斷次數</div><div><b>${s.overs}</b>餵血次數</div></div><div class="row" style="gap:6px;max-width:800px">${S.pool.map(c => `<span data-tip="s:${c.id}" class="chip">${ART.icon(c.id, 'ics')}</span>`).join('')}</div><button class="btn pick" style="height:58px;font-size:24px;color:var(--ink)">${win ? '再走一趟' : '再站起來'} <kbd>空白</kbd></button></div>`, 'full split'); onPick(start);
   }
 
   /* ===== 輸入 ===== */
@@ -364,6 +378,6 @@
     tip.style.left = Math.min(1280 - 262, Math.max(8, x)) + 'px'; tip.style.top = (y > 130 ? y - tip.offsetHeight - 8 : y + q.height / scale + 8) + 'px';
   });
 
-  if (QUIET) window.T = { get S() { return S; }, get scene() { return scene; }, get busy() { return busy; }, get held() { return held; }, start, enter, over, won, shop, rest, doorsUI, battleAll, setS: s => S = s };
+  if (QUIET) window.T = { get S() { return S; }, get scene() { return scene; }, get busy() { return busy; }, get held() { return held; }, start, title, resume, cleared, mem, enter, over, won, shop, rest, doorsUI, battleAll, setS: s => S = s };
   title();
 })();
