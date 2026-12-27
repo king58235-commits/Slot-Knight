@@ -18,7 +18,7 @@
 .drop{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50% 50% 50% 4px;rotate:135deg;background:#e8344a;border:2px solid #4b0f1a;z-index:41;pointer-events:none}
 #stage.allin #wall{filter:brightness(.4) saturate(.6)}#wall{transition:filter .4s}#stage.allin::after{content:"";position:absolute;inset:50px 0 0;box-shadow:inset 0 0 130px #c0182c;pointer-events:none;z-index:29;animation:beat .7s ease-in-out infinite alternate}@keyframes beat{from{opacity:.45}}
 .pk{display:flex;gap:14px;justify-content:center;margin-top:14px}.pk .ic{width:74px;height:74px}.pk b{display:block;font:700 22px var(--num);color:#e6bd62}.pic #ov .card div.d p{margin-top:8px;font-size:15px;line-height:1.5;color:#e6bd62}
-#ov{bottom:0}.tt{color:#e6bd62;font-size:24px}#path b{color:#e6bd62;font-size:16px;margin-right:6px}#red{background:#d3182f}
+#ov{bottom:0}#path b{color:#e6bd62;font-size:16px;margin-right:6px}#red{background:#d3182f}
 #ov .up{margin:-6px 0 14px;font-size:20px;color:#fff}#ov .up b{color:#ffd45a;font-family:var(--num);font-size:26px}
 
 /* ===== 三章版：背包、寶物、事件 ===== */

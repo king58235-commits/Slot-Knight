@@ -309,7 +309,7 @@
   const relCard = (id, i, extra = '', cls = '') => `<button class="card pick ${cls}">${num(i)}<span class="tag r3">${RELIC[id].boon ? '魔王之力' : '寶物'}</span><div class="seal">${ART.seal(id, RELIC[id].ch)}</div><h4>${RELIC[id].name}</h4><div class="d">${RELIC[id].desc}</div>${extra}</button>`;
   function title() {
     const old = G.load(saved.get() || ''), at = old && G.place(old.step); scene = 'title'; opts(); hush();
-    ov(`<div class="hero big" data-f="a">${ART.knight('t')}</div><div class="txt"><div class="tl">${ART.lord('l')}</div><h1>盾裡住著魔王</h1><p><b class="tt">下注三章版</b><br>魔王要喝血才有力量。每回合先決定餵多少，<br>連線越長，打得越重；沒連線，只剩擦傷。<br>陪她走到聖都，把契約解掉。</p><button class="btn pick" style="height:62px;font-size:26px;padding:0 44px">${old ? `繼續　${CHAP(at.z)}第 ${at.i + 1} 站` : '開始'} <kbd>空白</kbd></button>${old ? '<button class="btn" id="bNew" style="height:44px;font-size:18px">從頭開始</button>' : ''}</div>`, 1);
+    ov(`<div class="hero big" data-f="a">${ART.knight('t')}</div><div class="txt"><div class="tl">${ART.lord('l')}</div><h1>盾裡住著魔王</h1><p>魔王要喝血才有力量。每回合先決定餵多少，<br>連線越長，打得越重；沒連線，只剩擦傷。<br>陪她走到聖都，把契約解掉。</p><button class="btn pick" style="height:62px;font-size:26px;padding:0 44px">${old ? `繼續　${CHAP(at.z)}第 ${at.i + 1} 站` : '開始'} <kbd>空白</kbd></button>${old ? '<button class="btn" id="bNew" style="height:44px;font-size:18px">從頭開始</button>' : ''}</div>`, 1);
     onPick(() => old ? resume(old) : begin()); if (old) $('#bNew').onclick = () => { Snd.click(); begin(); };
   }
   function resume(o) { seq++; busy = false; S = o; doorsUI(); }

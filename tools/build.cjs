@@ -7,7 +7,7 @@ const page = (out, title, js, css) => {
   fs.writeFileSync(path.join(__dirname, '..', out), html); console.log(out, (html.length / 1024).toFixed(0) + ' KB，圖片 ' + Object.keys(img).length + ' 張');
 };
 const css = ['style.css', ...(Object.keys(img).length ? ['skin.css'] : [])];
-page('classic.html', '盾裡住著魔王｜五格舊版', ['engine.js', 'talk.js', 'art.js', 'audio.js', 'ui.js'], css);
+page('classic.html', '盾裡住著魔王', ['engine.js', 'talk.js', 'art.js', 'audio.js', 'ui.js'], css);
 page('index.html', '盾裡住著魔王', ['bet/engine.js', 'talk.js', 'art.js', 'audio.js', 'bet/ui.js'], [...css, 'bet/style.css']);   // 公開網頁的首頁
 // 下注版以前叫 bet.html，留轉址讓舊連結還能用
 fs.writeFileSync(path.join(__dirname, '../bet.html'), `<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<title>盾裡住著魔王</title>\n<script>location.replace('index.html' + location.search + location.hash)</script>\n</head>\n<body><a href="index.html">前往遊戲</a></body>\n</html>\n`);
