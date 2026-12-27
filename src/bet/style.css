@@ -4,6 +4,7 @@
 #pay th{font:700 12px/20px "Microsoft JhengHei";color:#b9c1dd;padding-top:3px}#pay td{text-align:center;height:27px;color:#e6bd62;border-top:1px solid #d8b36a33;padding:0 2px}#pay td:first-child{color:#f3ecdc;text-align:left;padding-left:8px;white-space:nowrap}#pay .ic{width:24px;height:24px;object-fit:contain;vertical-align:-7px;margin-right:4px}#pay td.on{background:#e6bd62;color:#17142e}#pay td.w{font:700 13px "Microsoft JhengHei";color:#d9ccff}
 #body{left:680px;top:100px;width:300px;height:146px}#foe.tall #body{top:60px;height:186px;left:660px;width:260px}#ehp{top:248px}#fname{top:248px}
 #intent i{font-style:normal;font-weight:900;padding:2px 10px;border-radius:6px;color:#fff}#intent .wk{background:#c0392b}#intent .gd{background:#39608f}
+#ehp .gts{position:absolute;inset:0}#ehp .gts i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#ffe9a8;box-shadow:0 0 0 1px #120f26}#ehp .b-gate{background:#7a5a1e;color:#ffe9a8}
 #foe.tall #intent{left:890px}#foe.tall #note{top:112px}
 #pre{top:283px;height:34px;left:430px;width:850px}#pre span{white-space:nowrap}
 #mach{top:322px;height:312px}#reels{top:10px;height:258px}.pic .reel::before{inset:-8px -5px -8px}.pic .win{inset:0 6px;border-radius:10px}.pic .reel.hot::before{filter:brightness(1.35) drop-shadow(0 0 10px #ff6a5a)}

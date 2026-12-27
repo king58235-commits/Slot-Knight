@@ -29,7 +29,7 @@
 
   /* ===== 骨架 ===== */
   $('#stage').innerHTML = `<div id="shake"><div id="wall"></div>
-    <div id="foe"><div id="fname"><h2></h2></div><div id="ehp"><div class="bar"><u></u><s></s><em></em></div><div class="bdg"></div></div><div id="body" class="idle"></div><div id="intent"></div><div id="note"></div></div>
+    <div id="foe"><div id="fname"><h2></h2></div><div id="ehp"><div class="bar"><u></u><s></s><div class="gts"></div><em></em></div><div class="bdg"></div></div><div id="body" class="idle"></div><div id="intent"></div><div id="note"></div></div>
     <table id="pay"></table><div id="pre"></div><div id="tally"></div>
     <div id="mach"><div id="reels">${COLS.map(i => `<div class="reel" data-i="${i}"><div class="win"><div class="strip"></div></div></div>`).join('')}</div><svg id="wires" viewBox="0 0 680 312"></svg>
       <div class="holds">${COLS.map(i => `<button class="hold" data-i="${i}">${i + 1} 留著</button>`).join('')}</div></div>
@@ -110,7 +110,7 @@
     worn(hp); bar($('#me .bar'), hp, S.maxHp, `血 ${hp} / ${S.maxHp}`); const B = scene === 'battle' && S.B, g = [];
     if (B && B.guard) g.push(`<span class="b-block">格擋 ${B.guard}</span>`); if (B && B.calm && S.relics.includes('calm')) g.push(`<span class="b-str">深呼吸　賠率 ${x(G.WAY.calm)}</span>`); if (B && B.mirror) g.push('<span class="b-block">鏡子</span>'); if (B && B.freeUp) g.push('<span class="b-thorn">下次加注免費</span>'); if (hp <= S.maxHp * CFG.danger) g.push(`<span class="b-str">殘血　賠率 ${x(CFG.dangerMul)}</span>`); $('#me .bdg').innerHTML = g.join('');
   }
-  function foe(hp = S.B.hp) { bar($('#ehp .bar'), hp, S.B.max, `${hp} / ${S.B.max}`); $('#ehp .bdg').innerHTML = S.B.armor ? `<span class="b-block">護甲 ${S.B.armor}</span>` : ''; }
+  function foe(hp = S.B.hp) { bar($('#ehp .bar'), hp, S.B.max, `${hp} / ${S.B.max}`); const g = S.B.gates; $('#ehp .gts').innerHTML = g.map(v => `<i style="left:${v / S.B.max * 100}%"></i>`).join(''); $('#ehp .bdg').innerHTML = (g.length ? `<span class="b-gate">還有 ${g.length + 1} 段血</span>` : '') + (S.B.armor ? `<span class="b-block">護甲 ${S.B.armor}</span>` : ''); }
   /* 背包：Q W E */
   const KEY = ['Q', 'W', 'E'];
   function bag() {
@@ -124,7 +124,7 @@
   function intent() {
     const B = S.B, it = B.intent, atk = G.foeAtk(S), n = []; $('#intent').innerHTML = `<span>${B.mirror ? '攻擊會彈回去' : '即將攻擊'} <b>${atk}</b></span>${it.over ? '<i class="ov">越拖越兇</i>' : ''}${it.weak ? '<i class="wk">破綻　傷害 ×2</i>' : it.guard ? '<i class="gd">防備　傷害減半</i>' : ''}`;
     if (it.rule) n.push(`<b>${RULE[it.rule].name}</b>：${RULE[it.rule].desc}`); if (it.sip) n.push('<b>貪喝</b>：沒連線的話，你押的血會變成牠的血'); if (it.goo) n.push(`<b>黏液</b>：這回合會塞 ${it.goo} 坨黏液進盾裡`); if (it.cap) n.push(`<b>聖歌</b>：這回合最多加注 ${it.cap} 次`);
-    if (it.grab) n.push(`<b>咬住不放</b>：每加注一次，攻擊 +${it.grab}`); if (it.drain) n.push('<b>吸血</b>：打掉多少血，牠就回多少'); if (it.reflect) n.push(`<b>鏡盾</b>：受到的傷害彈回 ${Math.round(it.reflect * 100)}%（最多 12）`); if (it.jam) n.push('<b>石化</b>：最旁邊那一欄不能用'); if (B.trait && B.turn === 1) n.push(`<b>${TRAIT[B.trait].name}</b>：${TRAIT[B.trait].desc}`);
+    if (it.grab) n.push(`<b>咬住不放</b>：每加注一次，攻擊 +${it.grab}`); if (it.drain) n.push('<b>吸血</b>：打掉多少血，牠就回多少'); if (it.reflect) n.push(`<b>鏡盾</b>：受到的傷害彈回 ${Math.round(it.reflect * 100)}%（最多 12）`); if (it.jam) n.push('<b>石化</b>：最旁邊那一欄不能用'); if (B.gates.length && B.turn === 1) n.push(`<b>${B.gates.length + 1} 段血</b>：一次最多打掉一段，打破會拿回押掉的 ${Math.round(CFG.refund * 10)} 成`); if (B.trait && B.turn === 1) n.push(`<b>${TRAIT[B.trait].name}</b>：${TRAIT[B.trait].desc}`);
     $('#note').innerHTML = n.map(t => `<div class="ln">${t}</div>`).join('');
   }
   function wires(ls, only = -1) {
@@ -147,7 +147,7 @@
     lit(S.B.phase === 'choose' ? G.resolve(S) : null); const B = S.B, el = $('#pre'); if (B.phase !== 'choose') { el.innerHTML = ''; wires([]); pay(); return; }
     const r = G.resolve(S), out = [], add = (v, n, c) => { if (v) out.push(`<span style="background:${c}"><small>${n}</small>${v}</span>`); }; wires(r.lines); pay(r.lines);
     if (r.lines.length) out.push(`<span class="hint">押 ${B.bet} × 賠率 <b>${+r.odds.toFixed(2)}</b>${r.chip ? `　擦傷 ${r.chip}` : ''}</span>`); else out.push(`<span class="hint">沒有連線${r.chip ? '，只有擦傷' : '，押的血會白流'}</span>`);
-    add(r.net, r.net >= B.hp ? '打倒！傷害' : '傷害', r.net >= B.hp ? '#ffd45a' : '#ffb9b0'); add(r.block, '格擋', '#bfe0ff'); add(r.heal, '回血', '#c9f0cf'); add(r.hurt, '反噬', '#d3d6e2');
+    add(r.net, r.kill ? '打倒！傷害' : r.stop ? '打破一段！傷害' : '傷害', r.kill || r.stop ? '#ffd45a' : '#ffb9b0'); add(r.block, '格擋', '#bfe0ff'); add(r.heal, '回血', '#c9f0cf'); add(r.hurt, '反噬', '#d3d6e2');
     const open = COLS.filter(i => !held[i] && i !== B.jam); if (open.length === 1 && G.canRaise(S)) { const q = G.reach(S, B.cells, held, open[0], 600); if (q) out.push(`<span class="hint re">重丟第 ${open[0] + 1} 欄，<b>${pc(q.p)}</b>${SYM[q.id].name} ${q.len} 連</span>`); }
     el.innerHTML = out.join('');
   }
@@ -263,6 +263,7 @@
         else if (ev.t === 'reflect') { Snd.hurt(); mine(ev.hp); face('h'); shake(8); fly(KN.x, KN.y - 40, `彈回 ${ev.v}`, '#ff8a7d', 38); await wait(360); }
         else if (ev.t === 'goo') { Snd.poison(); fly(800, 420, `黏液 ×${ev.v}`, '#c5e58a', 38); await wait(360); }
         else if (ev.t === 'mirror') { Snd.block(); foe(ev.ehp); fly(FOE.x, FOE.y - 40, '彈回去！', '#8cc8ff', 40); await hitFoe(ev.v); await wait(160); }
+        else if (ev.t === 'gate') { Snd.block(); shake(12, 260); burst(FOE.x, FOE.y, 22, ['#fff', '#ffd45a', '#ff8a7d'], 12); fly(FOE.x, FOE.y + 50, `打破一段！還有 ${ev.left} 段`, '#ffd45a', 40); if (ev.got) { blood(ev.got, 1); await wait(260); mine(ev.hp); fly(KN.x, KN.y - 60, `拿回 ${ev.got}`, '#8df09a', 42); } await wait(420); }
         else if (ev.t === 'angry') { Snd.warn(); shake(14, 420); await banner(ev.text, 1000, '#ff6a5a'); }
         else if (ev.t === 'attack') {
           anim($('#body'), [{ transform: 'none' }, { transform: 'translateX(26px) scale(1.06)', offset: .3 }, { transform: 'translateX(-104px) scale(1.1)', offset: .55 }, { transform: 'none' }], { duration: 330 }); await wait(170); mine(ev.hp);

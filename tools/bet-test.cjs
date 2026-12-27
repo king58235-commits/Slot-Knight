@@ -9,9 +9,9 @@ t('橫線、斜線、空格切斷、百搭、黏液不算', () => {
   A.equal(L(['sss..', E, E]), 's3'); A.equal(L(['ss.ss', E, E]), ''); A.equal(L(['s....', '.s...', '..s..']), 's3'); A.equal(L(['..s..', '.s...', 's....']), 's3');
   A.equal(L(['swsws', E, E]), 's5'); A.equal(L(['www..', E, E]), ''); A.equal(L(['sswhh', E, E]).length, 2); A.equal(L(['s....', 's....', 's....']), ''); A.equal(L(['xxx..', E, E]), '');
 });
-t('賠率：帶越多越低；武器每站 +10%，盾和紅心只長三成', () => {
+t('賠率：帶越多越低；武器每站 +8%，盾和紅心只長三成', () => {
   const S = S0(); S.pool = []; G.add(S, { sword: 4, heart: 4 }); A.equal(G.odds(S, 'sword', 3), 1.5); A.equal(G.odds(S, 'sword', 5), 25); let p = 1e9; for (let k = 1; k < 30; k++) { const o = G.odds(S, 'sword', 5, k); A(o <= p && o >= .5); p = o; }
-  const h = G.odds(S, 'heart', 5); S.step = 10; A.equal(G.odds(S, 'sword', 5), 50); A.equal(G.odds(S, 'heart', 5), Math.round(h / .75 / 25 * 18.75 * 1.3 * 2) / 2);
+  const h = G.odds(S, 'heart', 5); S.step = 10; A.equal(G.odds(S, 'sword', 5), 45); A.equal(G.odds(S, 'heart', 5), Math.round(h / .75 / 25 * 18.75 * 1.24 * 2) / 2);
 });
 t('傷害＝押 × 賠率 × 加注 × 殘血 × 破綻，再扣護甲', () => {
   const S = S0(); S.pool = []; G.add(S, { sword: 4 }); const R = ['ssss.', E, E]; A.equal(D(S, R).dmg, 60); A.equal(D(S, R, { raises: 2 }).dmg, 120); A.equal(D(S, R, { raises: 0, intent: { atk: 1, weak: 1 } }).dmg, 120); A.equal(D(S, R, { intent: { atk: 1, guard: 1 } }).dmg, 30);
@@ -32,6 +32,13 @@ t('敵人特性：貪喝、黏液、聖歌、咬住、吸血、彈回、石化�
   S = put(S0({ key: 'knight' }), ['ssss.', E, E], { intent: { atk: 0, reflect: .15 } }); S.B.hp = 999; G.strike(S); A(S.hp < 70 && S.hp >= 58);
   S = S0({ trait: 'quick' }); A.equal(G.maxRaise(S), 2); S = S0(); S.B.jam = 0; G.bet(S, 2); A(S.B.cells.slice(0, 3).every(c => !c)); A.equal(G.raise(S, [0, 1, 1, 1, 1]), false);
   S = S0(); for (let i = 0; i < 4; i++) { S.hp = 70; put(S, [E, E, E]); S.B.max = S.B.hp = 999; G.strike(S); } A.equal(S.B.turn, 5); A(S.B.intent.over);
+});
+t('血分段：一次最多打掉一段、打破拿回四成、頭目每破一段更兇、最後一段才會死', () => {
+  const R = ['sssss', E, E]; let S = S0({ key: 'boss' }), B = S.B, seen = []; A.deepEqual(B.gates, [348, 172]); A.equal(B.calmFor, G.CFG.tired + 2);
+  for (const [hp, left] of [[348, 2], [172, 1], [0, 0]]) { S.hp = 40; S.maxHp = 100; put(S, R, { bet: 10, paid: 10, spent: 20, armor: 0, intent: { atk: 0 } }); S.power = 99; const r = G.resolve(S); A.equal(r.kill, !left); A.equal(r.stop, !!left); const o = G.strike(S); S.power = 0; A.equal(B.hp, hp); const g = o.log.find(e => e.t === 'gate'); if (left) { A.equal(g.left, left); A.equal(g.got, 8); A.equal(S.hp, 48); A.equal(o.end, ''); seen.push(o.log.find(e => e.t === 'angry').text); A.equal(B.broke, 3 - left); } else { A.equal(g, undefined); A.equal(o.end, 'win'); } }
+  A.deepEqual(seen, G.ENEMY.boss.rage.t); S = S0({ key: 'boss' }); S.B.turn = 0; S.B.broke = 2; S.B.gates = [172]; put(S, [E, E, E], { intent: { atk: 0 } }); G.strike(S); A.equal(S.B.intent.atk, G.ENEMY.boss.moves[0].atk + 16);
+  A.equal(S0({ trait: 'mad' }).B.gates.length, 0); A.equal(S0({ trait: 'mad', step: 12 }).B.gates.length, 1); A.equal(S0({ step: 8 }).B.gates.length, 0); A.equal(S0({ step: 16 }).B.gates.length, 1);
+  S = S0({ step: 16 }); put(S, [E, E, E], { hp: S.B.gates[0] + 5, mirror: true, intent: { atk: 50 } }); const g = S.B.gates[0]; G.strike(S); A.equal(S.B.hp, g); A.equal(S.B.gates.length, 0);
 });
 t('勇者的規則：斜的不算、三連不算、紅心無效、加注兩倍', () => {
   const r = rule => ({ intent: { atk: 1, rule } }), G1 = ['s....', '.s...', '..s..']; A.equal(L(G1, S0(), r('nodiag')), ''); A.equal(L(['sss..', E, 'dddd.'], S0(), r('no3')), 'd4'); A.equal(L(['eee..', E, E], S0(), r('noheal')), ''); A.equal(G.raiseCost(put(S0(), G1, r('tax'))), 20);

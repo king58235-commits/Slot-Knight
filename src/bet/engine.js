@@ -7,15 +7,17 @@ const G = (() => {
     pay: { 3: 1.5, 4: 6, 5: 25 },     // 連線的基本賠率
     normal: 4, slope: 1,              // 同一種帶 normal 件時賠率不變；件數比 = (normal/件數)^slope
     minRate: 0.2, maxRate: 2,
-    grow: 0.1, soft: 0.3,             // 每走一站，武器賠率 +10%；盾和紅心只長三成（不然後面一條紅心就補滿）
+    grow: 0.08, soft: 0.3,             // 每走一站，武器賠率 +8%；盾和紅心只長三成（不然後面一條紅心就補滿）
     chip: [1, 2, 3],                  // 擦傷：沒連線的武器每件固定打幾點，和押多少無關（盾、紅心不算，不然押最小就能慢慢磨贏）
     raise: 0.5, maxRaise: 3,          // 每次加注：再付一次同樣的血、重丟、整盤賠率 +50%
     danger: 0.3, dangerMul: 1.5,      // 生命在三成以下：賠率 ×1.5
     refund: 0.4, spill: 0.25, spillMax: [10, 12, 14],   // 打倒敵人：拿回這場押掉的四成；打超過的傷害四分之一變成血（有上限）
-    rest: [12, 12, 12],               // 每場打完的休息
-    tired: 4, tiredAtk: [2, 3, 4],    // 超過 4 回合，敵人每回合攻擊再加這麼多（押最小慢慢磨會被打死）
-    hpGrow: [0.3, 0.04], atkGrow: 0.2,     // 一般敵人：血 × (1 + lv×前 + lv²×後)，攻擊 × (1 + lv×0.2)
-    eliteHp: 1.35, armor: [6, 14, 26],     // 精英的血；硬皮的護甲
+    rest: [13, 20, 30],               // 每場打完的休息
+    tired: 4, tiredAtk: [2, 3, 4],    // 超過 4 回合（血每多一段多給 1 回合），敵人每回合攻擊再加這麼多（押最小慢慢磨會被打死）
+    hpGrow: [0.3, 0.03], atkGrow: [0.2, 0.006], // 一般敵人的血、攻擊 × (1 + lv×前 + lv²×後)
+    gateN: [[], [], [0.5]], gateE: [[], [0.5], [0.5]],   // 血分段（一般、精英；頭目寫在 ENEMY 的 gate）：一次最多打掉一段，打破一段先拿回押掉的四成
+    hpZ: [1, 1, 0.75],                // 一般敵人的血，各章再乘這個（第三章分兩段，總量就少一點）
+    eliteHp: 1, armor: [6, 14, 26],     // 精英的血（難在分段和特性，不加量）；硬皮的護甲
     clearMax: 15,                     // 打贏章節頭目：生命上限 +15，血補滿
     start: { sword: 3, shield: 3, heart: 3 },
     slots: 3, minPool: 8,             // 背包格數；收藏下限
@@ -75,7 +77,7 @@ const G = (() => {
     first:   { ch: '先', name: '先聲奪人',   boon: 1, desc: '每場戰鬥的第一回合，整盤賠率 ×1.5。' },
   };
   const WAY = { hollow: .1, nail: .12, calm: 1.5, ladder: 1.4, core: 2, feast: 1.4, kinds: 5 };      // 上面那些寶物的數值，改了要連說明一起改
-  /* weak 破綻：傷害 ×2；guard 防備：傷害減半；sip：沒中的話，牠喝掉押的血；goo：塞黏液進盾裡；
+  /* gate：血分段的位置（佔總血量的比例），每打破一段攻擊加 rage.atk。weak 破綻：傷害 ×2；guard 防備：傷害減半；sip：沒中的話，牠喝掉押的血；goo：塞黏液進盾裡；
      cap：這回合最多加注幾次；grab：每加注一次攻擊加多少；drain：打掉多少血牠就回多少；
      reflect：受到的傷害彈回來的比例；jam：封住最左或最右一欄；rule：換一條規則 */
   const ENEMY = {
@@ -84,9 +86,9 @@ const G = (() => {
     griffin:  { name: '教會獅鷲',   hp: 44, moves: [{ atk: 5, cap: 1 }, { atk: 8 }, { atk: 4, weak: 1, cap: 1 }], note: '唱聖歌時，最多加注一次' },
     mimic:    { name: '寶箱怪',     hp: 46, gold: 1, moves: [{ atk: 3, grab: 2 }, { atk: 6, guard: 1 }, { atk: 3, weak: 1, grab: 3 }], note: '越加注咬越痛，但會多掉 1 金幣' },
     bats:     { name: '蝙蝠群',     hp: 40, moves: [{ atk: 6, drain: 1 }, { atk: 4, weak: 1 }, { atk: 8, drain: 1 }], note: '打中就會吸血，擋住就沒事' },
-    knight:   { name: '鏡騎士學長', boss: 1, hp: 135, moves: [{ atk: 6 }, { atk: 6, reflect: 0.15 }, { atk: 12 }, { atk: 5, weak: 1 }], rage: { t: '學長擦亮了鏡盾', atk: 2 }, note: '會把一部分傷害彈回來' },
-    gargoyle: { name: '石像鬼',     boss: 1, hp: 380, moves: [{ atk: 9, jam: 1 }, { atk: 12, guard: 1 }, { atk: 18 }, { atk: 8, weak: 1, jam: 1 }], rage: { t: '石像鬼睜開了眼', atk: 4 }, note: '會把最旁邊的一欄石化' },
-    boss:     { name: '初代勇者',   boss: 1, hp: 1200, moves: [{ atk: 13, rule: 1 }, { atk: 16, rule: 1 }, { atk: 10, weak: 1 }, { atk: 26, rule: 1 }, { atk: 14, guard: 1 }], rage: { t: '勇者認真了', atk: 6 }, note: '封印是他設的，每回合都能改規則' },
+    knight:   { name: '鏡騎士學長', boss: 1, hp: 100, gate: [0.5], moves: [{ atk: 6 }, { atk: 6, reflect: 0.15 }, { atk: 12 }, { atk: 5, weak: 1 }], rage: { t: '學長擦亮了鏡盾', atk: 2 }, note: '會把一部分傷害彈回來' },
+    gargoyle: { name: '石像鬼',     boss: 1, hp: 210, gate: [0.5], moves: [{ atk: 10, jam: 1 }, { atk: 13, guard: 1 }, { atk: 20 }, { atk: 9, weak: 1, jam: 1 }], rage: { t: '石像鬼睜開了眼', atk: 4 }, note: '會把最旁邊的一欄石化' },
+    boss:     { name: '初代勇者',   boss: 1, hp: 520, gate: [0.67, 0.33], moves: [{ atk: 17, rule: 1 }, { atk: 21, rule: 1 }, { atk: 13, weak: 1 }, { atk: 34, rule: 1 }, { atk: 18, guard: 1 }], rage: { t: ['勇者認真了', '勇者拔出了聖劍'], atk: 8 }, note: '封印是他設的，每回合都能改規則' },
   };
   const TRAIT = {
     hard:  { name: '硬皮的', desc: '每回合都有護甲，先扣掉才會受傷。' },
@@ -219,21 +221,24 @@ const G = (() => {
 
   /* ===== 戰鬥 ===== */
   function startFight(S, key = 'slime', trait = '') {
-    const d = ENEMY[key], lv = level(S), hp = Math.round(d.hp * (d.boss ? 1 : 1 + lv * CFG.hpGrow[0] + lv * lv * CFG.hpGrow[1]) * (trait ? CFG.eliteHp : 1));
+    const d = ENEMY[key], lv = level(S), hp = Math.round(d.hp * (d.boss ? 1 : (1 + lv * CFG.hpGrow[0] + lv * lv * CFG.hpGrow[1]) * CFG.hpZ[zone(S)]) * (trait ? CFG.eliteHp : 1));
     S.met[key] = (S.met[key] || 0) + 1; if (trait) S.lastT = trait; if (!d.boss) S.lastN = [...S.lastN, key].slice(-2);
-    S.B = { key, trait, z: zone(S), name: (trait ? TRAIT[trait].name : '') + d.name, hp, max: hp, armor: 0, angry: false, turn: 0, bag: S.pool.slice(), cells: Array(N).fill(null), phase: 'bet', bet: 0, all: false, paid: 0, spent: 0, raises: 0, jam: -1, freeUp: false, oil: has(S, 'oil'), mirror: false, guard: 0, lastRule: '', intent: null, kept: 0, last: 0, calm: false };
-    nextTurn(S); return S.B;
+    S.B = { key, trait, z: zone(S), name: (trait ? TRAIT[trait].name : '') + d.name, hp, max: hp, gates: (d.gate || CFG[trait ? 'gateE' : 'gateN'][zone(S)]).map(g => Math.round(hp * g)), broke: 0, calmFor: 0, armor: 0, turn: 0, bag: S.pool.slice(), cells: Array(N).fill(null), phase: 'bet', bet: 0, all: false, paid: 0, spent: 0, raises: 0, jam: -1, freeUp: false, oil: has(S, 'oil'), mirror: false, guard: 0, lastRule: '', intent: null, kept: 0, last: 0, calm: false };
+    S.B.calmFor = CFG.tired + S.B.gates.length; nextTurn(S); return S.B;
   }
   function nextTurn(S) {
-    const B = S.B, d = ENEMY[B.key], it = { ...d.moves[B.turn % d.moves.length] }, lv = level(S); B.last = B.turn ? B.bet : 0; B.calm = B.turn > 0 && !B.raises; B.turn++; S.stats.turns++;
-    const over = Math.max(0, B.turn - CFG.tired) * CFG.tiredAtk[B.z];
-    it.atk = Math.round(it.atk * (d.boss ? 1 : 1 + lv * CFG.atkGrow)) + over + (B.angry ? d.rage.atk : 0) + (B.trait === 'mad' ? (B.turn - 1) * CFG.tiredAtk[B.z] : 0); it.over = over > 0;
-    if (it.grab) it.grab = Math.round(it.grab * (1 + lv * CFG.atkGrow));
+    const B = S.B, d = ENEMY[B.key], it = { ...d.moves[B.turn % d.moves.length] }, lv = level(S), up = 1 + lv * CFG.atkGrow[0] + lv * lv * CFG.atkGrow[1]; B.last = B.turn ? B.bet : 0; B.calm = B.turn > 0 && !B.raises; B.turn++; S.stats.turns++;
+    const over = Math.max(0, B.turn - B.calmFor) * CFG.tiredAtk[B.z];
+    it.atk = Math.round(it.atk * (d.boss ? 1 : up)) + over + (d.rage ? d.rage.atk * B.broke : 0) + (B.trait === 'mad' ? (B.turn - 1) * CFG.tiredAtk[B.z] : 0); it.over = over > 0;
+    if (it.grab) it.grab = Math.round(it.grab * up);
     if (has(S, 'shell')) { it.atk = Math.ceil(it.atk * .75); if (it.grab) it.grab = Math.ceil(it.grab * .75); }
     if (it.rule) { const rs = Object.keys(RULE).filter(r => r !== B.lastRule); it.rule = B.lastRule = rs[Math.floor(S.rng() * rs.length)]; }
     B.jam = it.jam ? (S.rng() < .5 ? 0 : 4) : -1; B.armor = B.trait === 'hard' ? CFG.armor[B.z] : 0;
     B.intent = it; B.bet = B.paid = B.raises = B.guard = B.kept = 0; B.all = B.freeUp = B.mirror = false; B.phase = 'bet';
   }
+  /* 血分段：打到段落就停住，多的傷害不算。回傳這一下有沒有打破一段 */
+  const room = B => B.hp - (B.gates[0] || 0);
+  function wound(B, v) { const stop = B.gates.length > 0 && v >= room(B); B.hp = stop ? B.gates.shift() : Math.max(0, B.hp - v); B.broke += stop; return stop; }
   const foeAtk = S => S.B.intent.atk + (S.B.intent.grab || 0) * S.B.raises;
 
   /* 可以押多少：最少要留 1 滴。只剩 1 滴時免費丟一把 */
@@ -277,15 +282,15 @@ const G = (() => {
     const B = S.B, ls = lines(S, cells), m = mults(S, ls, cells), all = m.reduce((a, x) => a * x[1], 1), k = B.bet * all, foe = B.intent.weak ? 2 : B.intent.guard ? .5 : 1, sum = { dmg: 0, block: 0, heal: 0 }; let hurt = 0, top = 0;
     for (const l of ls) { sum[SYM[l.id].t] += l.odds; hurt += Math.ceil(B.bet * (SYM[l.id].hurt || 0)); top = Math.max(top, l.len); }
     const on = new Set(ls.flatMap(l => l.at)), off = t => [...cells.keys()].filter(i => cells[i] && !on.has(i) && SYM[cells[i].id].t === t), loose = off('dmg'), each = CFG.chip[B.z] * (has(S, 'whet') ? 2 : 1), chip = loose.length * each;
-    const block = Math.round(sum.block * k) + B.guard + (has(S, 'plate') ? off('block').length * CFG.chip[B.z] : 0), dmg = Math.round((sum.dmg * k + chip + (has(S, 'edge') ? block : 0) + (has(S, 'ember') ? sum.heal * k : 0)) * foe);
-    return { lines: ls, m, sum, loose, each, chip, top, hurt, all, odds: (sum.dmg + sum.block + sum.heal) * all, dmg, net: Math.max(0, dmg - B.armor), block, heal: Math.round(sum.heal * k) };
+    const block = Math.round(sum.block * k) + B.guard + (has(S, 'plate') ? off('block').length * CFG.chip[B.z] : 0), dmg = Math.round((sum.dmg * k + chip + (has(S, 'edge') ? block : 0) + (has(S, 'ember') ? sum.heal * k : 0)) * foe), net = Math.max(0, dmg - B.armor);
+    return { lines: ls, m, sum, loose, each, chip, top, hurt, all, odds: (sum.dmg + sum.block + sum.heal) * all, dmg, net, kill: !B.gates.length && net >= B.hp, stop: B.gates.length > 0 && net >= room(B), block, heal: Math.round(sum.heal * k) };
   }
 
   /* 出招，順便記下最近三回合，給結束畫面回顧 */
   function strike(S) {
     const B = S.B; if (B.phase !== 'choose') return null; const { turn, bet, raises, paid, all, name } = B, o = act(S), sum = (t, k = 'v') => o.log.reduce((a, e) => a + (e.t === t ? e[k] || 0 : 0), 0), i = o.log.findIndex(e => e.t === 'attack'), st = S.stats;
-    const h = { turn, name, bet, raises, paid, all, top: o.r.top, dmg: o.r.net, block: o.r.block, heal: o.r.heal, back: sum('back'), lost: sum('attack', 'd') + sum('hurt') + sum('reflect'), hp: S.hp, over: o.end === 'lose' ? o.log[i].d - (i ? o.log[i - 1].hp : S.hp0) + 1 : 0 };
-    st.took += h.lost - Math.max(0, h.over - 1); st.back += Math.min(h.heal, S.maxHp) + sum('back') + sum('win', 'got'); S.hist = [...S.hist, h].slice(-3); delete S.hp0; return o;
+    const h = { turn, name, bet, raises, paid, all, top: o.r.top, dmg: o.r.net, block: o.r.block, heal: o.r.heal, back: sum('back') + sum('gate', 'got'), lost: sum('attack', 'd') + sum('hurt') + sum('reflect'), hp: S.hp, over: o.end === 'lose' ? o.log[i].d - (i ? o.log[i - 1].hp : S.hp0) + 1 : 0 };
+    st.took += h.lost - Math.max(0, h.over - 1); st.back += Math.min(h.heal, S.maxHp) + h.back + sum('win', 'got'); S.hist = [...S.hist, h].slice(-3); delete S.hp0; return o;
   }
   /* 輸了之後給一句建議：只講從紀錄看得出來的事 */
   function advice(S) {
@@ -293,7 +298,7 @@ const G = (() => {
     if (S.items.includes('mirror')) return '背包裡的<b>鏡子</b>沒用到。它可以把最後那一擊整個彈回去。';
     if (S.items.includes('potion')) return '背包裡還有<b>魔女藥水</b>。喝藥水不花回合，血少的時候先喝再押。';
     if (!h.block && !h.heal && !h.back && h.paid - h.over >= CFG.bets[S.B.z][0]) return `最後一回合只要少付 <b>${h.over}</b> 滴血，就能撐過那一下。`;
-    if (h.turn > CFG.tired + 1) return `這場拖到第 <b>${h.turn}</b> 回合。超過 ${CFG.tired} 回合敵人會越打越痛，要趁牠露出破綻時押大。`;
+    if (h.turn > S.B.calmFor + 1) return `這場拖到第 <b>${h.turn}</b> 回合。超過 ${S.B.calmFor} 回合敵人會越打越痛，要趁牠露出破綻時押大。`;
     if (up > sum('lost')) return `最後 ${a.length} 回合光是加注就花了 <b>${up}</b> 滴血，比被打掉的還多。`;
     return sum('block') ? '盾有擋到，但血還是不夠。血少時先押小的，等牠露出破綻再押大。' : `最後 ${a.length} 回合都沒有湊到盾。多留意牠「即將攻擊」的數字，血少時先求擋住。`;
   }
@@ -307,16 +312,17 @@ const G = (() => {
     if (r.hurt) { S.hp = Math.max(1, S.hp - r.hurt); push('hurt', { v: r.hurt }); }
     if (r.heal) { heal(r.heal); push('heal', { v: r.heal }); }
     if (r.block) push('block', { v: r.block });
-    if (r.dmg) { const over = Math.max(0, r.net - B.hp); B.hp = Math.max(0, B.hp - r.net); push('hit', { v: r.net, armor: r.dmg - r.net }); if (!B.hp) return win(over); }
+    const b0 = B.broke; if (r.dmg) { const over = Math.max(0, r.net - B.hp); wound(B, r.net); push('hit', { v: r.net, armor: r.dmg - r.net }); if (!B.hp) return win(over); }
     if (it.reflect && r.net) { const v = Math.min(S.hp - 1, Math.round(r.net * it.reflect), 12); if (v > 0) { S.hp -= v; push('reflect', { v }); } }
     if (it.sip && !r.lines.length && B.paid) { const v = Math.min(B.paid, B.max - B.hp); B.hp += v; if (v) push('sip', { v }); }
     if (it.goo) { for (let i = 0; i < it.goo; i++) B.bag.push(mk('slime')); push('goo', { v: it.goo }); }
-    if (B.mirror) { B.hp = Math.max(0, B.hp - atk); push('mirror', { v: atk }); if (!B.hp) return win(0); }
+    if (B.broke > b0) { const got = heal(Math.floor(B.spent * CFG.refund)); B.spent = 0; push('gate', { got, left: B.gates.length + 1 }); }
+    if (B.mirror) { wound(B, atk); push('mirror', { v: atk }); if (!B.hp) return win(0); }
     else if (atk) {
       const b = Math.min(r.block, atk), d = atk - b; S.hp = Math.max(0, S.hp - d); push('attack', { b, d }); if (!S.hp) { B.phase = 'lost'; push('lose'); return { r, log, end: 'lose' }; }
       if (it.drain && d) { const v = Math.min(d, B.max - B.hp); B.hp += v; if (v) push('sip', { v, drain: 1 }); }
     }
-    const rg = ENEMY[B.key].rage; if (rg && !B.angry && B.hp <= B.max / 2) { B.angry = true; push('angry', { text: rg.t }); }
+    const rg = ENEMY[B.key].rage; if (rg && B.broke > b0) push('angry', { text: [].concat(rg.t)[b0] || [].concat(rg.t)[0] });
     nextTurn(S); push('turn'); return { r, log, end: '' };
   }
 
@@ -376,6 +382,6 @@ const G = (() => {
     let n = 0; for (const k in by) n += by[k].n; return { len: top, id: by[top].id, p: by[top].n / tries, any: n / tries };
   }
 
-  return { CFG, SYM, ITEM, RELIC, ENEMY, TRAIT, RULE, PLAN, ZONE, PACK, CORE, TWIST, EVENT, LINES, N, itemDesc, place, zone, level, power, has, newRun, save, load, starts, begin, add, count, odds, rate, doors, startFight, foeAtk, bets, canBet, allIn, bet, maxRaise, raiseMul, raiseCost, canRaise, raise, kept, WAY, advice, roll, lines, resolve, strike, full, cantUse, use, drop, reward, offer, canAgain, removePrice, canRemove, removeSym, shop, pickItem, pickRelic, evHp, choose, reach };
+  return { CFG, SYM, ITEM, RELIC, ENEMY, TRAIT, RULE, PLAN, ZONE, PACK, CORE, TWIST, EVENT, LINES, N, itemDesc, place, zone, level, power, has, newRun, save, load, starts, begin, add, count, odds, rate, doors, startFight, foeAtk, room, bets, canBet, allIn, bet, maxRaise, raiseMul, raiseCost, canRaise, raise, kept, WAY, advice, roll, lines, resolve, strike, full, cantUse, use, drop, reward, offer, canAgain, removePrice, canRemove, removeSym, shop, pickItem, pickRelic, evHp, choose, reach };
 })();
 if (typeof module !== 'undefined') module.exports = G;
