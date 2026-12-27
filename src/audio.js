@@ -45,6 +45,17 @@ const Snd = (() => {
     over: () => { tone(90, { d: .3, v: .5, type: 'sawtooth', to: 260 }); hiss({ d: .25, f: 500, v: .3, to: 3000 }); },
     win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, { t: i * .08, d: .3, v: .24, type: 'square' })),
     lose: () => [392, 330, 262, 165].forEach((f, i) => tone(f, { t: i * .13, d: .3, v: .28, type: 'triangle' })),
+    /* 下注版的戰鬥音：施法、斬擊、爆炸、詛咒……不用旋律，避免像拉霸機 */
+    set: () => { tone(110, { d: .08, v: .5, to: 55 }); hiss({ d: .04, f: 1500, v: .25 }); },
+    link: n => { const f = [0, 0, 0, 294, 233, 175][n], d = [0, 0, 0, .35, .55, 1][n]; [[1, .15], [2.76, .06], [5.4, .02]].forEach(([m, v]) => tone(f * m, { d: d / Math.sqrt(m), v, type: 'sine', a: .012 })); tone(70, { d: .1 + n * .04, v: .2 + n * .06, to: 42, type: 'sine' }); },
+    cast: n => { hiss({ d: .24 + n * .03, f: 400, v: .12 + n * .02, to: 3600, q: 1.2 }); tone(65 + n * 4, { d: .26 + n * .03, v: .28, to: 140, type: 'sine', a: .06 }); },
+    slash: () => { hiss({ d: .13, f: 6500, v: .5, to: 900, q: .9 }); tone(2100, { d: .16, v: .05, to: 1500, type: 'sine' }); },
+    stab: () => hiss({ d: .06, f: 7500, v: .42, to: 2500, q: 1.4 }),
+    boom: () => { hiss({ d: .5, f: 900, v: .8, to: 90, q: .4, type: 'lowpass' }); tone(95, { d: .42, v: .8, to: 28, type: 'sine' }); },
+    curse: () => { [92, 97, 138].forEach(f => tone(f, { d: .42, v: .16, type: 'sawtooth', to: f * .55, a: .03 })); hiss({ d: .4, f: 300, v: .25, to: 1100, q: 3 }); },
+    crystal: () => { [1480, 2217, 3136, 3951].forEach((f, i) => tone(f, { t: i * .022, d: .22, v: .07, type: 'sine' })); hiss({ d: .1, f: 7000, v: .3, type: 'highpass' }); tone(160, { d: .1, v: .4, to: 70 }); },
+    ward: () => { [220, 330, 441].forEach(f => tone(f, { d: .5, v: .11, type: 'sine', a: .03 })); tone(90, { d: .14, v: .4, to: 60 }); },
+    cure: () => [392, 494, 587].forEach((f, i) => tone(f, { t: i * .06, d: .55, v: .09, type: 'sine', a: .05 })),
     no: () => tone(140, { d: .1, v: .25, type: 'square' }),
   };
   function riser(len, dur) {
