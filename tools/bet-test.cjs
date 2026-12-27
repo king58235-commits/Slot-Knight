@@ -40,6 +40,12 @@ t('血分段：一次最多打掉一段、打破拿回四成、頭目每破一�
   A.equal(S0({ trait: 'mad' }).B.gates.length, 0); A.equal(S0({ trait: 'mad', step: 12 }).B.gates.length, 1); A.equal(S0({ step: 8 }).B.gates.length, 0); A.equal(S0({ step: 16 }).B.gates.length, 1);
   S = S0({ step: 16 }); put(S, [E, E, E], { hp: S.B.gates[0] + 5, mirror: true, intent: { atk: 50 } }); const g = S.B.gates[0]; G.strike(S); A.equal(S.B.hp, g); A.equal(S.B.gates.length, 0);
 });
+t('拆成一下一下：每條線各一下、由小到大、加起來等於總傷害、護甲從前面扣', () => {
+  let S = S0(); S.pool = []; G.add(S, { sword: 4, dagger: 4 }); const R = ['sss.b', 'dddd.', E], h = (o, rel = [], rows = R) => { S.relics = rel; put(S, rows, { armor: 0, ...o }); S.B.hp = S.B.max = 1e6; S.hp = 60; const q = G.strike(S), r = { ...q.r, hits: q.hits }; A.equal(r.hits.reduce((a, x) => a + x.v, 0), r.net); A(r.hits.every(x => x.v >= 0)); return r.hits; };
+  A.deepEqual(h().map(x => x.v), [1, 15, 60]); A.deepEqual(h({ armor: 10 }).map(x => x.v), [0, 6, 60]); A.deepEqual(h({ intent: { atk: 0, weak: 1 } }).map(x => x.v), [2, 30, 120]); A.deepEqual(h({}, [], [E, E, E]), []);
+  A.equal(h({}, ['edge'], ['hhh..', 'sss..', E]).length, 2); A.equal(h({}, ['ember'], ['eee..', 'sss..', E]).length, 2); A.equal(h({}, [], ['eee..', 'sss..', E]).length, 1);
+  for (let k = 0; k < 2000; k++) { const S = G.newRun(k), rl = Object.keys(G.RELIC); S.relics = [rl[k % rl.length], rl[k * 7 % rl.length]]; G.add(S, { sword: k % 9, dagger: 4, wild: 2 }); S.step = 16; G.startFight(S, 'slime', k % 2 ? 'hard' : ''); G.bet(S, 10); if (k % 3) G.raise(S, [1, 0, 0, 0, 0]); const o = G.strike(S), r = { ...o.r, hits: o.hits }; A.equal(r.hits.reduce((a, x) => a + x.v, 0), r.net); const v = r.hits.filter(x => x.id && x.v).map(x => x.v); A(r.hits.every(x => x.v >= 0)); if (!(k % 2)) A(v.every((x, i) => !i || x >= v[i - 1] - 1)); }
+});
 t('勇者的規則：斜的不算、三連不算、紅心無效、加注兩倍', () => {
   const r = rule => ({ intent: { atk: 1, rule } }), G1 = ['s....', '.s...', '..s..']; A.equal(L(G1, S0(), r('nodiag')), ''); A.equal(L(['sss..', E, 'dddd.'], S0(), r('no3')), 'd4'); A.equal(L(['eee..', E, E], S0(), r('noheal')), ''); A.equal(G.raiseCost(put(S0(), G1, r('tax'))), 20);
 });

@@ -680,5 +680,23 @@
 320
 ],
 "lo": 110
+},
+"fx_boom": {
+"type": "sheet",
+"file": "fx_boom.png",
+"src": "日系爆炸第二版",
+"size": [
+1080,
+1080
+]
+},
+"fx_hurt": {
+"type": "sheet",
+"file": "fx_hurt.png",
+"src": "日系扣血衝擊",
+"size": [
+1080,
+1080
+]
 }
 }

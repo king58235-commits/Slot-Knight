@@ -286,11 +286,17 @@ const G = (() => {
     return { lines: ls, m, sum, loose, each, chip, top, hurt, all, odds: (sum.dmg + sum.block + sum.heal) * all, dmg, net, kill: !B.gates.length && net >= B.hp, stop: B.gates.length > 0 && net >= room(B), block, heal: Math.round(sum.heal * k) };
   }
 
+  /* 把總傷害拆成一下一下，給演出用：每條線各一下，由小到大，加起來剛好等於 r.net。擦傷排最前面，護甲從前面開始扣 */
+  function hits(S, r) {
+    const B = S.B, k = B.bet * r.all, foe = B.intent.weak ? 2 : B.intent.guard ? .5 : 1, a = r.lines.filter(l => SYM[l.id].t === 'dmg' || SYM[l.id].t === 'heal' && has(S, 'ember')).map(l => ({ id: l.id, len: l.len, at: l.at, raw: l.odds * k * foe }));
+    if (r.block && has(S, 'edge')) a.push({ id: 'shield', len: 3, at: [], raw: r.block * foe }); a.sort((x, y) => x.raw - y.raw); if (r.chip) a.unshift({ id: '', len: 0, at: r.loose, raw: r.chip * foe });
+    let sum = 0, done = 0, arm = r.dmg - r.net; return a.map((h, i) => { sum += h.raw; let v = (i === a.length - 1 ? r.dmg : Math.min(r.dmg, Math.round(sum))) - done; done += v; const c = Math.min(arm, v); arm -= c; return { id: h.id, len: h.len, at: h.at, v: v - c }; });
+  }
   /* 出招，順便記下最近三回合，給結束畫面回顧 */
   function strike(S) {
-    const B = S.B; if (B.phase !== 'choose') return null; const { turn, bet, raises, paid, all, name } = B, o = act(S), sum = (t, k = 'v') => o.log.reduce((a, e) => a + (e.t === t ? e[k] || 0 : 0), 0), i = o.log.findIndex(e => e.t === 'attack'), st = S.stats;
+    const B = S.B; if (B.phase !== 'choose') return null; const { turn, bet, raises, paid, all, name } = B, hs = hits(S, resolve(S)), o = act(S), sum = (t, k = 'v') => o.log.reduce((a, e) => a + (e.t === t ? e[k] || 0 : 0), 0), i = o.log.findIndex(e => e.t === 'attack'), st = S.stats;
     const h = { turn, name, bet, raises, paid, all, top: o.r.top, dmg: o.r.net, block: o.r.block, heal: o.r.heal, back: sum('back') + sum('gate', 'got'), lost: sum('attack', 'd') + sum('hurt') + sum('reflect'), hp: S.hp, over: o.end === 'lose' ? o.log[i].d - (i ? o.log[i - 1].hp : S.hp0) + 1 : 0 };
-    st.took += h.lost - Math.max(0, h.over - 1); st.back += Math.min(h.heal, S.maxHp) + h.back + sum('win', 'got'); S.hist = [...S.hist, h].slice(-3); delete S.hp0; return o;
+    st.took += h.lost - Math.max(0, h.over - 1); st.back += Math.min(h.heal, S.maxHp) + h.back + sum('win', 'got'); S.hist = [...S.hist, h].slice(-3); delete S.hp0; o.hits = hs; return o;
   }
   /* 輸了之後給一句建議：只講從紀錄看得出來的事 */
   function advice(S) {

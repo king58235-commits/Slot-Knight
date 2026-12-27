@@ -1,0 +1,49 @@
+# 特效分格圖提示詞。綠底，去背並把每格中心對齊後存成 assets/raw/fx_*.png
+
+## fx_boom（附 k_idle.png 當參考圖）
+
+Square 1:1 image. A sprite sheet of ONE explosion effect animation, as 9 key drawings in a strict 3 columns x 3 rows grid of equal cells. Read left to right, top to bottom. No grid lines, no numbers, no labels.
+
+STYLE (most important): Japanese anime battle effect, as in a modern Japanese gacha RPG skill animation or a high-end TV anime "sakuga" explosion. NO OUTLINES AT ALL: shapes are defined only by flat, razor-sharp areas of light and colour. Blinding white-hot core, then pale gold, vivid orange, crimson, with small accents of deep violet. Elegant, thin, tapering, sharp-pointed shapes: blade-like flame tongues swept along a clear spiral motion, thin crescent light arcs, long needle streaks shooting outward, fine angular glittering light shards of different sizes. Asymmetric and dynamic, with strong direction and speed, stretched along a diagonal from lower left to upper right. Smoke is thin, dark violet-indigo, torn into sharp ribbon-like wisps with crimson lit edges.
+The attached reference image only shows the refined Japanese light-novel illustration look of the game this belongs to; do NOT draw that character or any of her things.
+STRICTLY AVOID: western cartoon or comic look, brown or black outlines, round puffy cloud lobes, flower or star-badge shapes, "boom" comic bubble, brown smoke, mobile casual game clip-art, symmetrical petals, realistic photo fire.
+
+It is the SAME explosion in every cell, bursting in mid-air, its centre exactly at the centre of its cell. Each drawing stays fully inside its cell with a wide empty margin (the biggest fills at most 80% of the cell); nothing touches or crosses into a neighbouring cell. Each drawing follows from the one before: the same shapes grow, thin out, tear and scatter in the same directions.
+
+The 9 drawings in time order:
+1. A thin, sharp white cross-shaped glint with one long diagonal needle of light, about 35% of the cell.
+2. White flash core with a thin crescent shock arc and long needle streaks, first crimson tips, about 60%.
+3. White-gold core bursting into swept blade-like flame tongues, orange to crimson at the tips, shards flying, about 72%.
+4. Peak: the widest, brightest, most dynamic drawing, big spiralling sharp flames, white core, broken crescent shock arc around it, many light shards, about 80%.
+5. Core cooling to orange-crimson, the flames thinning and tearing, first violet smoke ribbons between them, about 80%.
+6. The middle is EMPTY background; torn crimson flame ribbons and violet smoke wisps swirl around the hole, shards further out.
+7. Only thin torn violet ribbons with crimson lit edges, drifting outward and up, large empty middle, few shards.
+8. A few thin violet wisps and small gold shards, mostly empty.
+9. Four or five last tiny gold and crimson glints and one thin wisp, almost gone.
+
+BACKGROUND: one perfectly flat solid pure green #00FF00 everywhere, including every hole and gap. No glow or haze on the background, no soft halo, no gradient, no ground, no scenery. All shapes fully opaque with crisp edges. No green in the effect. No text, no watermark, no border.
+
+## fx_hurt（附爆炸分格圖當參考圖）
+
+Square 1:1 image. A sprite sheet of ONE "taking a hit" impact effect animation, as 9 key drawings in a strict 3 columns x 3 rows grid of equal cells. Read left to right, top to bottom. No grid lines, no numbers, no labels. Effect only: no character, no body, no weapon, no claws, no blood drops, no wound.
+
+STYLE (most important): exactly the same hand as the attached reference effect sheet: Japanese anime battle effect of a modern Japanese gacha RPG. NO OUTLINES: only flat, razor-sharp areas of light and colour, thin tapering blade-like shapes, crescent arcs, needle streaks, angular light shards. Do NOT copy the reference's explosion, its fire or its orange and yellow colours.
+COLOURS: white-hot core, pale rose, vivid crimson, deep wine red, dark violet-indigo. No orange, no yellow, no gold.
+STRICTLY AVOID: western cartoon or comic look, outlines, star-badge "POW" shapes, puffy clouds, symmetrical flower shapes, realistic liquid.
+
+WHAT IT SHOWS: a heavy, sudden blow arriving from the UPPER RIGHT and driving to the LOWER LEFT. Main shape: one strong tapering slash of force along that diagonal, crossed by one shorter, thinner slash, with a cracked burst of sharp shards thrown out toward the lower left. Asymmetric, fast, painful, elegant.
+
+It is the SAME impact in every cell, its centre exactly at the centre of its cell. Each drawing stays fully inside its cell with a wide empty margin (the biggest fills at most 80% of the cell); nothing touches or crosses into a neighbouring cell. Each drawing follows from the one before: the same shapes grow, thin out, tear and scatter in the same directions.
+
+The 9 drawings in time order:
+1. A single hair-thin white needle of light along the diagonal, coming in from the upper right, about 45% of the cell.
+2. Contact: sharp white flash core at the centre, the main slash opening, pale rose edges, about 60%.
+3. Peak: the main slash at full width, white core with crimson and wine-red edges, the short cross slash through it, a broken thin crescent shock arc, shards bursting to the lower left, about 80%.
+4. The slash splits along its length, crimson with dark violet inside edges, shards flying further, core smaller, about 80%.
+5. The core is gone: the centre is EMPTY background; two torn crimson ribbons on either side of the gap, violet shreds, shards further out.
+6. Thinner torn crimson and violet ribbons, drifting to the lower left, larger empty middle.
+7. Few thin violet and crimson slivers, mostly empty.
+8. Four or five tiny slivers and shards.
+9. Two or three last tiny crimson glints, almost gone.
+
+BACKGROUND: one perfectly flat solid pure green #00FF00 everywhere, including every hole and gap. No glow or haze on the background, no soft halo, no gradient. All shapes fully opaque with crisp edges. No green in the effect. No text, no watermark, no border.

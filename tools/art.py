@@ -2,7 +2,8 @@
 原圖是洋紅 #FF00FF 底（背景圖除外）。設定在 tools/art.json：
   knight 各姿勢共用同一個比例，腳底對齊，切換時才不會忽大忽小
   fit    去背、裁掉空白、縮到框內（怪物、事件、UI）
-  bg     不去背，裁成 16:9"""
+  bg     不去背，裁成 16:9
+  sheet  已去背、對齊好的 3×3 特效分格圖，只縮小"""
 import sys, pathlib, json
 import numpy as np
 from PIL import Image
@@ -37,6 +38,8 @@ def main():
         if c['type'] == 'bg':
             im = Image.open(f).convert('RGB'); h = round(im.width * 9 / 16); t = round((im.height - h) * c.get('top', .5))
             im = im.crop((0, max(t, 0), im.width, max(t, 0) + min(h, im.height))).resize((1280, 720), Image.LANCZOS); q = 80
+        elif c['type'] == 'sheet':
+            im = Image.open(f).convert('RGBa').resize(c['size'], Image.LANCZOS).convert('RGBA'); q = 88
         else:
             im = key(f, c.get('lo', 28)); bb = box(im); q = 88
             if c.get('flip'): im = im.transpose(Image.FLIP_LEFT_RIGHT); bb = box(im)

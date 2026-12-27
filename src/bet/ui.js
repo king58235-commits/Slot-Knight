@@ -34,7 +34,7 @@
     <div id="mach"><div id="reels">${COLS.map(i => `<div class="reel" data-i="${i}"><div class="win"><div class="strip"></div></div></div>`).join('')}</div><svg id="wires" viewBox="0 0 680 312"></svg>
       <div class="holds">${COLS.map(i => `<button class="hold" data-i="${i}">${i + 1} 留著</button>`).join('')}</div></div>
     <div id="lord" data-f="n"><div class="lf">${ART.lord()}</div><i>魔王（你）</i><div id="pot"></div><div id="lsay"></div></div><div id="act"></div></div>
-    <div id="kside"><div class="rl" id="rl"></div><div id="knight" class="idle" data-f="n"></div><div id="khud"><div id="ksay"></div><div id="coach"></div><div id="bag"></div><div id="me"><div class="bdg"></div><div class="bar"><u></u><s></s><em></em></div></div></div></div>
+    <div id="kside"><div class="rl" id="rl"></div><div id="knight" class="idle" data-f="n"></div><div id="ouch"></div><div id="khud"><div id="ksay"></div><div id="coach"></div><div id="bag"></div><div id="me"><div class="bdg"></div><div class="bar"><u></u><s></s><em></em></div></div></div></div>
     <div id="top"><b>盾裡住著魔王</b><div id="path"></div><div id="pow"></div><div id="gold"></div><button class="tbtn" id="tSpd"></button><button class="tbtn" id="tShk">震動</button><button class="tbtn" id="tSnd">音效</button></div>
     <div id="ov"></div><div id="red"></div><div id="ban"></div><canvas id="fx" width="1280" height="720"></canvas><div id="tip"></div>`;
   const reels = [...document.querySelectorAll('.reel')], holds = [...document.querySelectorAll('.hold')], strip = i => reels[i].querySelector('.strip');
@@ -45,7 +45,7 @@
   const cx = $('#fx').getContext('2d'); let P = [], A = [], raf = 0, last = 0;
   function burst(x, y, n, col, sp = 9) { if (TEST) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = sp * (.4 + Math.random()); P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, r: 4 + Math.random() * 8, l: 1, c: col[i % col.length] }); } if (!raf) raf = requestAnimationFrame(tickFx); }
   function tickFx(t) {
-    const k = Math.max(0, Math.min(3, (t - (last || t)) / 16.7 || 1)); last = t; cx.clearRect(0, 0, 1280, 720); A = A.filter(o => (o.t += 16.7 * k) < o.dur); for (const o of A) if (o.t >= 0) { cx.save(); cx.beginPath(); cx.rect(0, 50, 1280, 670); cx.clip(); o.f(o.t / o.dur); cx.restore(); } P = P.filter(p => (p.l -= .03 * k) > 0);
+    const dt = last ? Math.min(250, Math.max(0, t - last)) : 16.7, k = Math.min(3, dt / 16.7); last = t; cx.clearRect(0, 0, 1280, 720); A = A.filter(o => (o.t += dt) < o.dur); for (const o of A) if (o.t >= 0) { cx.save(); cx.beginPath(); cx.rect(0, 50, 1280, 670); cx.clip(); o.f(o.t / o.dur); cx.restore(); } P = P.filter(p => (p.l -= .03 * k) > 0);
     for (const p of P) { p.x += p.vx * k; p.y += p.vy * k; p.vy += .5 * k; const w = p.r * .55 * Math.min(1, p.l * 1.6); cx.lineCap = 'round'; for (const [c, q] of [['#17142e88', w + 3], [p.c, w]]) { cx.strokeStyle = c; cx.lineWidth = q; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - p.vx * 1.8, p.y - p.vy * 1.8); cx.stroke(); } }
     if (P.length || A.length) raf = requestAnimationFrame(tickFx); else { raf = 0; last = 0; }
   }
@@ -59,19 +59,35 @@
       for (const [col, q, g] of [['#17142ecc', 1.12, 4], [c, 1, 0], ['#fff', .55, 0]]) { cx.fillStyle = col; cx.shadowColor = c; cx.shadowBlur = g ? 0 : 16; cx.beginPath(); cx.moveTo(x0 - g, 0); cx.quadraticCurveTo((x0 + x1) / 2, -R * .5 - th * q / 2, x1 + g, 0); cx.quadraticCurveTo((x0 + x1) / 2, -R * .5 + th * q, x0 - g, 0); cx.fill(); }
     }, delay);
   }
-  function blast(x, y, R) {                                              // 爆炸：閃光 → 火球 → 黑煙
-    const b = Array.from({ length: 34 }, (_, i) => { const a = Math.random() * 6.28, d = Math.sqrt(i / 34) * R * 1.05; return [Math.cos(a) * d, Math.sin(a) * d * .8, R * (.62 - i * .01), Math.random() * .3]; }).reverse();
-    fx(680, e => {
-      const g = out3(e * 2.4); for (const [a, d, r0, s] of b) { const q = Math.min(1, e + s), r = r0 * g * (1 + e * .35), px = x + a * g * 1.15, py = y + d * g * 1.1 - e * e * R * .8; if (r < 1) continue; const c = q < .28 ? ['#fffbe0', '#ffc545', '#ff7a1f'] : q < .5 ? ['#ffd768', '#f0641f', '#8c2414'] : q < .7 ? ['#e0552a', '#6b2a2a', '#33222f'] : ['#5a4a5c', '#3a3040', '#241d2c'], f = cx.createRadialGradient(px - r * .25, py - r * .3, r * .05, px, py, r); f.addColorStop(0, c[0] + 'e6'); f.addColorStop(.35, c[1] + 'c8'); f.addColorStop(.7, c[2] + '70'); f.addColorStop(1, c[2] + '00'); cx.globalAlpha = q > .7 ? Math.max(0, (1 - e) / .45) : 1; cx.fillStyle = f; cx.beginPath(); cx.arc(px, py, r, 0, 6.3); cx.fill(); }
-      if (e < .14) { cx.globalAlpha = 1 - e / .14 * .4; const f = cx.createRadialGradient(x, y, 0, x, y, R * 1.5); f.addColorStop(0, '#fff'); f.addColorStop(.5, '#fff6c8'); f.addColorStop(1, '#ffd76800'); cx.fillStyle = f; cx.beginPath(); cx.arc(x, y, R * 1.5, 0, 6.3); cx.fill(); }
+  const pics = {}, img = k => { if (!pics[k] && IMG[k]) { pics[k] = new Image(); pics[k].src = IMG[k]; } return pics[k]; }; ['i_skull', 'fx_boom', 'fx_hurt', ...Object.keys(SYM).map(k => 'i_' + k)].forEach(k => { const p = img(k); if (p && !TEST) p.decode().then(() => { cx.save(); cx.globalAlpha = .01; for (const v of k.startsWith('fx_') ? cel(k.slice(3)) || [] : [p]) cx.drawImage(v, 0, 0, 1, 1); cx.restore(); }, () => {}); });
+  /* 手繪特效：一張圖 3×3 共九格。ms：每格停多久，hot：前幾格是亮的（外光用 c[0]，之後用 c[1]），drift：後段飄走的方向 */
+  const SHEET = {
+    boom: { ms: [35, 40, 50, 85, 90, 100, 105, 95, 80], hot: 5, c: ['#ff4a12', '#b01e5a'], drift: [0, -2] },
+    hurt: { ms: [25, 35, 65, 60, 65, 60, 55, 45, 40], hot: 4, c: ['#ff1f4e', '#7a2496'], drift: [-3, 3] },
+  };
+  /* 九格連同外光先畫好存起來，播放時只貼圖（每格現算外光會掉幀） */
+  const PAD = 40, cels = {};
+  function cel(id) {
+    if (cels[id]) return cels[id]; const p = img('fx_' + id), { hot, c } = SHEET[id]; if (!p || !p.complete || !p.naturalWidth) return null; const w = p.naturalWidth / 3;
+    return cels[id] = Array.from({ length: 9 }, (_, i) => { const v = document.createElement('canvas'), g = v.getContext('2d'), put = () => g.drawImage(p, i % 3 * w, Math.floor(i / 3) * w, w, w, PAD, PAD, w, w); v.width = v.height = w + PAD * 2; g.shadowColor = c[i < hot ? 0 : 1]; g.shadowBlur = i < hot ? 20 : 9; put(); g.shadowBlur = i < hot ? 6 : 0; put(); return v; });
+  }
+  function sheet(id, x, y, size, rot = 0, flip = 1) {
+    const { ms, hot, drift } = SHEET[id], sum = ms.reduce((a, b) => a + b);
+    fx(sum, e => {
+      const a = cel(id); if (!a) return; let t = e * sum, i = 0; while (i < 8 && t >= ms[i]) t -= ms[i++];
+      const q = t / ms[i], v = a[i], z = size * (.98 + .04 * q) * v.width / (v.width - PAD * 2), k = Math.max(0, i - hot + q);
+      cx.translate(x + drift[0] * k, y + drift[1] * k); cx.rotate(rot); cx.scale(flip, 1); if (i === 8) cx.globalAlpha = 1 - q * .8; cx.drawImage(v, -z / 2, -z / 2, z, z);
     });
   }
-  const pics = {}, img = k => { if (!pics[k] && IMG['i_' + k]) { pics[k] = new Image(); pics[k].src = IMG['i_' + k]; } return pics[k]; }; img('skull');
+  const blast = (x, y, R) => sheet('boom', x, y, R * 2.5, (Math.random() - .5) * .7, Math.random() < .5 ? -1 : 1);   // 爆炸：每次轉一點、左右隨機翻，免得看膩
+  /* 她挨打：斬擊從怪物那側劈向左下，傷害越高越大。比扣血早 PRE 毫秒開始，白光先到。只紅左欄邊緣，臉和血條要看得清楚 */
+  const PRE = 60, slam = d => sheet('hurt', KN.x, KN.y + 10, 440 + Math.min(d, 25) * 5, (Math.random() - .5) * .3);
+  function ouch(d) { anim($('#ouch'), [{ opacity: .75 }, { opacity: 0 }], { duration: 420 }); fly(KN.x + 72, KN.y + 128, `−${d}`, '#fff', 60 + Math.min(d, 25) * 1.1, 'ouch'); }
   function vortex(x, y, R) {                                             // 詛咒：暗霧往內收，骷髏浮上來
     fx(600, e => {
       cx.globalAlpha = fade(e, .12, .72); cx.translate(x, y); const g = cx.createRadialGradient(0, 0, 0, 0, 0, R * 1.15); g.addColorStop(0, '#0b0616f5'); g.addColorStop(.55, '#33105ccc'); g.addColorStop(1, '#3b146600'); cx.fillStyle = g; cx.beginPath(); cx.arc(0, 0, R * 1.15, 0, 6.3); cx.fill(); cx.lineCap = 'round';
       cx.save(); cx.rotate(e * 4.5); for (let i = 0; i < 12; i++) { const a0 = i * .5236, q0 = R * (1 - e * .7) * (.75 + (i * 7 % 5) / 14); glow(2 + i % 3, i % 3 ? '#a855f7' : '#7ef0a0', () => cx.arc(0, 0, q0, a0, a0 + .55 + (i % 4) * .12)); } cx.restore();
-      const p = img('skull'), s = R * (.7 + e * .55); if (p && p.complete) { cx.globalAlpha *= .92; cx.shadowColor = '#a855f7'; cx.shadowBlur = 26; cx.drawImage(p, -s / 2, -s / 2 - e * 14, s, s); }
+      const p = img('i_skull'), s = R * (.7 + e * .55); if (p && p.complete) { cx.globalAlpha *= .92; cx.shadowColor = '#a855f7'; cx.shadowBlur = 26; cx.drawImage(p, -s / 2, -s / 2 - e * 14, s, s); }
     });
   }
   function shards(x, y, R, n) {                                          // 水晶：從腳下一根根刺出來
@@ -89,7 +105,7 @@
     fx(900, e => { cx.globalAlpha = fade(e, .2, .5) * .5; const g = cx.createLinearGradient(x - 130, 0, x + 130, 0); g.addColorStop(0, '#b8ffc800'); g.addColorStop(.5, '#e9ffd8'); g.addColorStop(1, '#b8ffc800'); cx.fillStyle = g; cx.fillRect(x - 130, 50, 260, 670); cx.shadowColor = '#6dff9a'; cx.shadowBlur = 12; for (const [a, b, r, v, s] of m) { const q = (e - s) / .7; if (q <= 0 || q >= 1) continue; cx.globalAlpha = Math.sin(q * 3.14); cx.fillStyle = '#f2ffe2'; cx.beginPath(); cx.arc(a + Math.sin(q * 5 + a) * 8, b - q * v, r, 0, 6.3); cx.fill(); } });
   }
   function shake(a, d = 260) { if (!opt.shake || a < 1) return; const kf = [{ transform: 'none' }]; for (let i = 0; i < 7; i++) { const m = a * (1 - i / 7) * (i % 2 ? -1 : 1); kf.push({ transform: `translate(${m}px,${(Math.random() - .5) * a * (1 - i / 7)}px)` }); } kf.push({ transform: 'none' }); anim($('#shake'), kf, { duration: d }); }
-  function fly(x, y, txt, col, size = 34) { if (TEST) return; const e = document.createElement('div'); e.className = 'fly'; e.textContent = txt; e.style.cssText = `left:${x}px;top:${y}px;color:${col};font-size:${size}px`; $('#stage').append(e); const a = e.animate([{ transform: 'translate(-50%,-50%) scale(1.7)' }, { transform: 'translate(-50%,-50%) scale(1)', offset: .15 }, { transform: 'translate(-50%,-90%) scale(1)', offset: .65 }, { transform: 'translate(-50%,-150%) scale(.9)', opacity: 0 }], { duration: 950 / Math.min(3, rate()) }); a.onfinish = () => e.remove(); }
+  function fly(x, y, txt, col, size = 34, cls = '') { if (TEST) return; const e = document.createElement('div'); e.className = 'fly ' + cls; e.textContent = e.dataset.t = txt; e.style.cssText = `left:${x}px;top:${y}px;color:${col};font-size:${size}px`; $('#stage').append(e); const a = e.animate([{ transform: 'translate(-50%,-50%) scale(1.7)' }, { transform: 'translate(-50%,-50%) scale(1)', offset: .15 }, { transform: 'translate(-50%,-90%) scale(1)', offset: .65 }, { transform: 'translate(-50%,-150%) scale(.9)', opacity: 0 }], { duration: 950 / Math.min(3, rate()) }); a.onfinish = () => e.remove(); return e; }
   async function banner(txt, ms = 620, col = 'var(--mus)') { const b = $('#ban'); b.textContent = txt; b.style.color = col; anim(b, [{ opacity: 1, transform: 'scale(2)' }, { opacity: 1, transform: 'scale(1)', offset: .18 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(1)' }], { duration: ms }); await wait(ms * .7); }
   /* 血滴在她和魔王之間飛；back = 贏回來 */
   function blood(n, back) { if (TEST) return; const c = Math.min(16, 3 + Math.round(n / 2)); for (let i = 0; i < c; i++) { const e = document.createElement('div'); e.className = 'drop'; $('#stage').append(e); const a = [KN.x + 40 + Math.random() * 60, KN.y - 40 + Math.random() * 120], b = [1206, 440], [p, q] = back ? [b, a] : [a, b]; e.animate([{ transform: `translate(${p[0]}px,${p[1]}px) scale(.6)`, opacity: 0 }, { opacity: 1, offset: .15 }, { transform: `translate(${(p[0] + q[0]) / 2}px,${Math.min(p[1], q[1]) - 90 - Math.random() * 80}px) scale(1.2)`, offset: .5 }, { transform: `translate(${q[0]}px,${q[1]}px) scale(.7)` }], { duration: (380 + i * 22) / rate(), easing: 'ease-in' }).onfinish = () => e.remove(); } }
@@ -110,7 +126,7 @@
     worn(hp); bar($('#me .bar'), hp, S.maxHp, `血 ${hp} / ${S.maxHp}`); const B = scene === 'battle' && S.B, g = [];
     if (B && B.guard) g.push(`<span class="b-block">格擋 ${B.guard}</span>`); if (B && B.calm && S.relics.includes('calm')) g.push(`<span class="b-str">深呼吸　賠率 ${x(G.WAY.calm)}</span>`); if (B && B.mirror) g.push('<span class="b-block">鏡子</span>'); if (B && B.freeUp) g.push('<span class="b-thorn">下次加注免費</span>'); if (hp <= S.maxHp * CFG.danger) g.push(`<span class="b-str">殘血　賠率 ${x(CFG.dangerMul)}</span>`); $('#me .bdg').innerHTML = g.join('');
   }
-  function foe(hp = S.B.hp) { bar($('#ehp .bar'), hp, S.B.max, `${hp} / ${S.B.max}`); const g = S.B.gates; $('#ehp .gts').innerHTML = g.map(v => `<i style="left:${v / S.B.max * 100}%"></i>`).join(''); $('#ehp .bdg').innerHTML = (g.length ? `<span class="b-gate">還有 ${g.length + 1} 段血</span>` : '') + (S.B.armor ? `<span class="b-block">護甲 ${S.B.armor}</span>` : ''); }
+  function foe(hp = S.B.hp, g = S.B.gates) { bar($('#ehp .bar'), hp, S.B.max, `${hp} / ${S.B.max}`); $('#ehp .gts').innerHTML = g.map(v => `<i style="left:${v / S.B.max * 100}%"></i>`).join(''); $('#ehp .bdg').innerHTML = (g.length ? `<span class="b-gate">還有 ${g.length + 1} 段血</span>` : '') + (S.B.armor ? `<span class="b-block">護甲 ${S.B.armor}</span>` : ''); }
   /* 背包：Q W E */
   const KEY = ['Q', 'W', 'E'];
   function bag() {
@@ -145,9 +161,9 @@
   }
   function preview() {
     lit(S.B.phase === 'choose' ? G.resolve(S) : null); const B = S.B, el = $('#pre'); if (B.phase !== 'choose') { el.innerHTML = ''; wires([]); pay(); return; }
-    const r = G.resolve(S), out = [], add = (v, n, c) => { if (v) out.push(`<span style="background:${c}"><small>${n}</small>${v}</span>`); }; wires(r.lines); pay(r.lines);
+    const r = G.resolve(S), out = [], add = (v, n, c, k = '') => { if (v) out.push(`<span class="${k}" style="background:${c}"><small>${n}</small><i>${v}</i></span>`); }; wires(r.lines); pay(r.lines);
     if (r.lines.length) out.push(`<span class="hint">押 ${B.bet} × 賠率 <b>${+r.odds.toFixed(2)}</b>${r.chip ? `　擦傷 ${r.chip}` : ''}</span>`); else out.push(`<span class="hint">沒有連線${r.chip ? '，只有擦傷' : '，押的血會白流'}</span>`);
-    add(r.net, r.kill ? '打倒！傷害' : r.stop ? '打破一段！傷害' : '傷害', r.kill || r.stop ? '#ffd45a' : '#ffb9b0'); add(r.block, '格擋', '#bfe0ff'); add(r.heal, '回血', '#c9f0cf'); add(r.hurt, '反噬', '#d3d6e2');
+    add(r.net, r.kill ? '打倒！傷害' : r.stop ? '打破一段！傷害' : '傷害', r.kill || r.stop ? '#ffd45a' : '#ffb9b0', 'dm'); add(r.block, '格擋', '#bfe0ff'); add(r.heal, '回血', '#c9f0cf'); add(r.hurt, '反噬', '#d3d6e2');
     const open = COLS.filter(i => !held[i] && i !== B.jam); if (open.length === 1 && G.canRaise(S)) { const q = G.reach(S, B.cells, held, open[0], 600); if (q) out.push(`<span class="hint re">重丟第 ${open[0] + 1} 欄，<b>${pc(q.p)}</b>${SYM[q.id].name} ${q.len} 連</span>`); }
     el.innerHTML = out.join('');
   }
@@ -225,39 +241,109 @@
   }
   function toggle(i) { if (busy || S.B.phase !== 'choose' || i === S.B.jam) return; held[i] = !held[i]; held[i] ? Snd.hold() : Snd.unhold(); anim(reels[i], [{ transform: 'scale(.96)' }, { transform: 'none' }], { duration: 110 }); preview(); controls(); }
 
+  /* 連線上的東西從盤面飛出去打敵人。at：哪幾格，(tx,ty)：打在哪，ms：飛多久，z：大小 */
+  const TINT = { sword: '#a9d4ff', dagger: '#ffd9a0', bomb: '#ff8a3a', skull: '#b066ff', diamond: '#7fe0ff', heart: '#ff7a96', shield: '#7fc0ff' };
+  function bolt(id, at, tx, ty, ms, z = 60) {
+    const from = at.length ? at.map(i => [cellX(Math.floor(i / 3)), cellY(i % 3)]) : [[KN.x + 90, KN.y]], c = TINT[id], p = img('i_' + id), m = (from.length - 1) / 2;
+    from.forEach(([x0, y0], i) => { const bx = (i - m) * 46, pos = q => { const u = q * q, v = 1 - u; return [v * v * x0 + 2 * v * u * (x0 + tx + bx * 3) / 2 + u * u * tx, v * v * y0 + 2 * v * u * (y0 - 70) + u * u * ty]; };
+      fx(ms, e => { const [x, y] = pos(e), [a, b] = pos(Math.max(0, e - .3)), ang = Math.atan2(y - b, x - a); cx.lineCap = 'round'; const g = cx.createLinearGradient(a, b, x, y); g.addColorStop(0, c + '00'); g.addColorStop(1, c); for (const [col, w, o] of [[g, z * .8, .35], [g, z * .42, 1], ['#ffffff', z * .12, .7]]) { cx.globalAlpha = o; cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath(); cx.moveTo(a, b); cx.lineTo(x, y); cx.stroke(); }
+        cx.globalAlpha = 1; if (p && p.complete && p.naturalWidth) { cx.translate(x, y); cx.rotate(id === 'sword' || id === 'dagger' ? ang + Math.PI / 4 : e * 5); cx.drawImage(p, -z / 2, -z / 2, z, z); } }); });
+    at.forEach(i => { const e = strip(Math.floor(i / 3)).children[i % 3]; anim(e && e.firstElementChild, [{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }); });
+  }
+  /* 大招：線上的東西先飛到盤面上方聚成一束、對準敵人，往後一縮再砸過去。全程都在動 */
+  const COIL = .34;
+  function volley(id, at, tx, ty, ms, z) {
+    const from = at.length ? at.map(i => [cellX(Math.floor(i / 3)), cellY(i % 3)]) : [[KN.x + 90, KN.y]], c = TINT[id], p = img('i_' + id), m = (from.length - 1) / 2, blade = id === 'sword' || id === 'dagger';
+    from.forEach(([x0, y0], i) => { const gx = tx + (i - m) * 74, gy = ty + 172 + Math.abs(i - m) * 16, pos = e => { if (e < COIL) { const u = out3(e / COIL); return [x0 + (gx - x0) * u, y0 + (gy - y0) * u]; } const t = (e - COIL) / (1 - COIL), u = t * t * (4.4 * t - 3.4); return [gx + (tx - gx) * u, gy + (ty - gy) * u]; };
+      fx(ms, e => { const [x, y] = pos(e), [a, b] = pos(Math.max(0, e - .1)), s = z * (1 + .4 * Math.min(1, e / COIL)), g = cx.createLinearGradient(a, b, x, y); g.addColorStop(0, c + '00'); g.addColorStop(1, c); cx.lineCap = 'round';
+        if (Math.hypot(x - a, y - b) > 20) for (const [col, w, o] of [[g, s * .9, .4], [g, s * .5, 1], ['#ffffff', s * .14, .8]]) { cx.globalAlpha = o; cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath(); cx.moveTo(a, b); cx.lineTo(x, y); cx.stroke(); }
+        cx.globalAlpha = 1; if (p && p.complete && p.naturalWidth) { cx.translate(x, y); cx.rotate(blade ? Math.atan2(ty - y - 1, tx - x) + Math.PI / 4 : (i % 2 ? -1 : 1) * e * 6); cx.drawImage(p, -s / 2, -s / 2, s, s); } }); });
+    at.forEach(i => { const e = strip(Math.floor(i / 3)).children[i % 3]; anim(e && e.firstElementChild, [{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }); });
+  }
+  /* 集中線：從畫面四周射向敵人，每格都換位置。只畫在右邊，不蓋到她 */
+  function rush(x, y, ms) {
+    fx(ms, e => { cx.beginPath(); cx.rect(430, 50, 850, 670); cx.clip(); cx.translate(x, y); cx.fillStyle = '#fff'; cx.globalAlpha = .75 * (1 - e * .5); for (let i = 0; i < 30; i++) { const t = i / 30 * 6.28 + Math.random() * .2, r = 175 + Math.random() * 130, w = .008 + Math.random() * .016; cx.beginPath(); cx.moveTo(Math.cos(t) * r, Math.sin(t) * r * .75); cx.lineTo(Math.cos(t - w) * 900, Math.sin(t - w) * 900); cx.lineTo(Math.cos(t + w) * 900, Math.sin(t + w) * 900); cx.fill(); } });
+  }
+  /* 衝擊波：一圈往外擴的光環＋放射線 */
+  function ring(x, y, R, c, n = 14) {
+    const a = Array.from({ length: n }, (_, i) => [i / n * 6.28 + Math.random() * .3, .55 + Math.random() * .6, 3 + Math.random() * 6]);
+    fx(360, e => { const q = out3(e), k = 1 - e; cx.translate(x, y); cx.beginPath(); cx.ellipse(0, 0, R * q, R * q * .72, 0, 0, 6.3); for (const [col, w, o] of [[c, 40, .3], ['#fff', 15, 1]]) { cx.globalAlpha = k * o; cx.strokeStyle = col; cx.lineWidth = w * k * k + 1; cx.stroke(); } cx.globalAlpha = k; cx.fillStyle = '#fff'; for (const [t, l, w] of a) { cx.save(); cx.rotate(t); cx.beginPath(); cx.moveTo(R * (.25 + q * .5), -w * k); cx.lineTo(R * (.5 + q * l * 1.3), 0); cx.lineTo(R * (.25 + q * .5), w * k); cx.fill(); cx.restore(); } });
+  }
+  /* 蓄力：光往線的中間收 */
+  function gather(at, c, ms) {
+    if (!at.length) return; const x = at.reduce((a, i) => a + cellX(Math.floor(i / 3)), 0) / at.length, y = at.reduce((a, i) => a + cellY(i % 3), 0) / at.length, a = Array.from({ length: 18 }, () => [Math.random() * 6.28, 150 + Math.random() * 190, 2 + Math.random() * 4]);
+    fx(ms, e => { cx.translate(x, y); cx.lineCap = 'round'; cx.strokeStyle = c; cx.globalAlpha = Math.min(1, e * 2); for (const [t, d, w] of a) { const r = d * (1 - e * e); cx.lineWidth = w; cx.beginPath(); cx.moveTo(Math.cos(t) * r, Math.sin(t) * r * .6); cx.lineTo(Math.cos(t) * (r + 46), Math.sin(t) * (r + 46) * .6); cx.stroke(); } });
+  }
+  /* 小下：敵人被打歪、停一瞬間，還沒站穩就吃到下一下。dir：往哪邊歪 */
+  function jolt(dir, p) {
+    const b = $('#body'), a = 16 + p * 18, x = `translate(${dir * a}px,${-3 - p * 6}px) rotate(${dir * (4 + p * 5)}deg) scale(${1.07 + p * .06},${.93 - p * .06})`; b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 45 / rate());
+    anim(b, [{ transform: x }, { transform: `translate(${dir * (a - 5)}px,-2px) rotate(${dir * 4}deg) scale(1.06,.94)`, offset: .12 }, { transform: x, offset: .24 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+  }
+  /* 最後一擊。p：0～1 的力道。打中：背景閃白＋敵人黑影一瞬間 → 敵人全白狂抖、鏡頭一路推近、集中線（停的只有敵人的位置，畫面不停） → 炸開、打飛、彈回來 */
+  async function finish(v, p, c, big) {
+    const b = $('#body'), st = $('#stage').classList, X = FOE.x, Y = FOE.y, a = 8 + p * 15, stop = big ? 70 + p * 75 : 30 + p * 40, z = big ? p * .07 : 0, sq = k => `scale(${1 + .12 * k + p * .1},${1 - .1 * k - p * .08})`; Snd.heavy(p); b.classList.add('flash');
+    if (big) { st.add('imp'); setTimeout(() => st.remove('imp'), 38 / rate()); rush(X, Y, stop + 40); if (opt.shake) anim($('#shake'), [{ transform: 'none' }, { transform: `scale(${1 + z})` }], { duration: stop + 16, easing: 'cubic-bezier(.2,.8,.4,1)' }); }
+    const n = Math.max(3, Math.round(stop / 16)); anim(b, Array.from({ length: n + 1 }, (_, i) => ({ transform: `translate(${(i % 2 ? -1 : 1) * a * (1 - i / n * .5)}px,${(i % 3 - 1) * p * 5}px) ${sq(1 - i / n * .4)}` })), { duration: stop + 16 }); await wait(stop); b.classList.remove('flash'); st.remove('fin', 'imp');
+    Snd.blow(p); const num = fly(X, Y - 4, v, '#fff', 58 + p * 62, 'dmg'); if (num) anim(num, [{ scale: 1.15 }, { scale: .9, offset: .5 }, { scale: 1.06, offset: .75 }, { scale: 1 }], { duration: 260, easing: 'ease-out' });
+    ring(X, Y, 130 + p * 190, c); if (big) setTimeout(() => ring(X, Y + 10, 210 + p * 240, '#fff', 8), 70 / rate()); burst(X, Y, 10 + Math.round(p * 34), ['#fff', c, '#ff5a4a'], 10 + p * 17); if (big) burst(X, Y + 40, Math.round(p * 18), [c, '#fff'], 7 + p * 9);
+    anim(b, [{ transform: sq(1) }, { transform: `translate(${18 + p * 74}px,${-10 - p * 46}px) rotate(${5 + p * 17}deg) scale(.97,1.05)`, offset: .2, easing: 'cubic-bezier(.4,0,.9,.6)' }, { transform: `translate(${10 + p * 34}px,0) rotate(${2 + p * 4}deg) scale(1.1,.86)`, offset: .52, easing: 'ease-out' }, { transform: `translate(${4 + p * 12}px,${-3 - p * 9}px) scale(.99,1.03)`, offset: .7 }, { transform: 'none' }], { duration: 340 + p * 300 });
+    const q = 6 + p * 25; if (opt.shake) anim($('#shake'), [{ transform: `scale(${1 + z})` }, ...[1, 2, 3, 4, 5, 6, 7].map(i => ({ transform: `translate(${q * (i % 2 ? -1 : 1) * (1 - i / 8)}px,${(i % 3 - 1) * q * .7 * (1 - i / 8)}px) scale(${1 + z * (1 - i / 7) * .7})` })), { transform: 'none' }], { duration: 240 + p * 220 }); await wait(110 + p * 130);
+  }
   /* 打中先停一下（停多久看打掉牠幾成血），再震開 */
-  async function hitFoe(d) {
-    const b = $('#body'), p = Math.min(1, d / (S.B.max * .45)), stop = 30 + p * 130; Snd.hit(d ? 6 + p * 34 : 0); b.classList.add('flash'); fly(FOE.x, FOE.y - 10, d, '#fff', 44 + p * 66); await wait(stop); b.classList.remove('flash');
+  async function hitFoe(d, f = d) {
+    const b = $('#body'), p = Math.min(1, f / (S.B.max * .45)), stop = 30 + p * 130; Snd.hit(d ? 6 + p * 34 : 0); b.classList.add('flash'); fly(FOE.x, FOE.y - 10, d, '#fff', 44 + p * 66); await wait(stop); b.classList.remove('flash');
     burst(FOE.x, FOE.y, 6 + Math.round(p * 34), ['#fff', '#ffc928', '#ff5a4a'], 8 + p * 14); const a = 8 + p * 26; anim(b, [0, 1, 2, 3, 4, 5].map(i => ({ transform: `translateX(${a * (i % 2 ? -1 : 1) * (1 - i / 5)}px) scale(${1 + .14 * p * (1 - i / 5)},${1 - .14 * p * (1 - i / 5)})` })), { duration: 200 + p * 220 }); shake(4 + p * 20, 260); await wait(60 + p * 140);
   }
-  /* 出招：所有連線同時亮起就打出去。只有 5 連才喊招式名，放在盤面上方，不蓋住連線 */
-  async function cast(r) {
-    const n = r.top; wires(r.lines); slash(r.lines, 260); Snd.cast(n); await wait(n < 5 ? 240 : 170); if (n < 5) return;
-    const el = $('#tally'); el.innerHTML = `<b>${MOVE[r.lines.filter(l => l.len === 5).sort((a, b) => b.odds - a.odds)[0].id]}</b>`; el.classList.add('on'); Snd.link(n);
-    anim(el, [{ opacity: 0, clipPath: 'inset(45% 0)' }, { opacity: 1, clipPath: 'inset(-20% 0)' }], { duration: 120, easing: 'ease-out' }); anim(el.firstChild, [{ transform: 'translateX(-40px)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); await wait(560); el.classList.remove('on');
+  /* 出招：所有連線先一起亮，接著盾、補血、攻擊各演各的 */
+  async function cast(r) { wires(r.lines); slash(r.lines, 220); Snd.cast(r.top); await wait(130); }
+  /* 只有 5 連才喊招式名，輪到那條線時才喊；放在盤面上方，不蓋住連線 */
+  async function shout(id) {
+    const el = $('#tally'); el.innerHTML = `<b>${MOVE[id]}</b>`; el.classList.add('on'); Snd.link(5);
+    anim(el, [{ opacity: 0, clipPath: 'inset(45% 0)' }, { opacity: 1, clipPath: 'inset(-20% 0)' }], { duration: 120, easing: 'ease-out' }); anim(el.firstChild, [{ transform: 'translateX(-40px)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }); setTimeout(() => el.classList.remove('on'), 720 / rate()); await wait(230);
+  }
+  /* 連續出招：每條線打一下，由小到大、越打越快，最大的留到最後給足停頓和震動。前面幾下加起來不超過 LEAD 毫秒，線再多也不拖 */
+  const LEAD = 620, SPOT = [[-118, -58], [128, 34], [-116, 50], [126, -46], [-52, -92], [72, 74], [-132, -4], [146, -8]];
+  async function combo(r, hits, e0, e1, g0, total, five, cells) {
+    const chip = hits.find(h => !h.id), hs = hits.filter(h => h.id), n = hs.length - 1; let hp = e0, sum = 0; const pill = $('#pre .dm'), num = pill && pill.querySelector('i'), pop = (k, ms) => anim(pill, [{ transform: `scale(${k})` }, { transform: 'none' }], { duration: ms, easing: 'ease-out' }); if (num && hs.length > 1) num.textContent = 0;
+    const drop = v => { sum = Math.min(total, sum + v); if (num) num.textContent = sum; if (hs.length > 1) pop(sum < total ? 1.12 : 1.5, sum < total ? 110 : 420); hp = Math.max(e1, hp - v); foe(hp, hp > e1 ? g0 : undefined); }, pw = v => Math.min(1, v / (S.B.max * .45));
+    if (!hs.length) { shoot(r.loose.length ? cells[r.loose[0]].id : 'shield', total); await wait(145); drop(total); return hitFoe(total); }
+    if (chip && chip.v) { drop(chip.v); fly(FOE.x + 70, FOE.y + 46, chip.v, '#ffe9b0', 28, 'dmg'); }
+    /* 每一下 = 飛過去（最多 FLY 毫秒）＋打中後停一下，後面的越來越短 */
+    const FLY = 120, gap = i => Math.max(62, Math.min(215, LEAD / n * 1.25) * (1 - .4 * (n > 1 ? i / (n - 1) : 0)));
+    for (let i = 0; i < n; i++) {
+      const h = hs[i], p = pw(h.v), [dx, dy] = SPOT[i % SPOT.length], tx = FOE.x + dx * .55, ty = FOE.y + dy * .5; if (h === five) await shout(h.id);
+      const ms = i ? Math.min(FLY, gap(i) * .6) : FLY; wires([h]); bolt(h.id, h.at, tx, ty, ms + 12, 46 + p * 16); await wait(ms);
+      weapon(h.id, h.len, p * .5, tx, ty, .62); drop(h.v); Snd.hit(5 + p * 14); jolt(dx < 0 ? 1 : -1, p); fly(FOE.x + dx, FOE.y + dy, h.v || '擋住', h.v ? '#fff' : '#8cc8ff', 32 + p * 20, 'dmg'); burst(tx, ty, 7, ['#fff', TINT[h.id]], 8); shake(3 + p * 6, 120); await wait(gap(i) * .4);
+    }
+    /* 最大的一條。力道看打掉幾成血，但連得長、打破一段、打倒都保底夠重 */
+    const h = hs[n], c = TINT[h.id], p = Math.max(pw(total), h.len > 4 ? .95 : h.len > 3 ? .55 : 0, r.kill || r.stop ? .7 : 0, n ? .35 : 0), slow = n || h.len > 3 || p > .4, ms = slow ? 185 : 100; wires([h]); if (h === five) await shout(h.id);
+    if (slow) { $('#stage').classList.add('fin'); gather(h.at, c, ms * .5); Snd.charge(ms / 1000 / opt.spd); volley(h.id, h.at, FOE.x, FOE.y, ms + 8, 62 + p * 26); } else { slash([h], 160); bolt(h.id, h.at, FOE.x, FOE.y, ms + 8, 60 + p * 30); }
+    await wait(ms); drop(1e9); weapon(h.id, h.len, p, FOE.x, FOE.y, 1.15); await finish(h.v, p, c, slow); wires(r.lines);
   }
   /* 各種武器的打擊特效。k：圖案，len：幾連，p：0～1 的力道 */
-  async function weapon(k, len, p) {
-    const { x: X, y: Y } = FOE, R = 95 + len * 12 + p * 50;
-    if (k === 'sword') { Snd.slash(); cut(X, Y + 24, R, -.65, '#a9d4ff'); if (len > 3) { cut(X, Y + 24, R, Math.PI + .65, '#a9d4ff', 90); setTimeout(Snd.slash, 90 / rate()); } if (len > 4) { cut(X, Y + 40, R * 1.35, .05, '#c79bff', 190); setTimeout(Snd.slash, 190 / rate()); } await wait(70 + (len - 3) * 95); }
-    else if (k === 'dagger') { const n = len * 2 - 2; for (let i = 0; i < n; i++) { Snd.stab(); cut(X + (i * 47 % 90) - 45, Y + (i * 31 % 70) - 25, R * .75, [-.5, .6, -1.1, .15, 1.2][i % 5] + (i % 2 ? Math.PI : 0), '#ffd9a0', 0, .4); await wait(38); } await wait(40); }
-    else if (k === 'bomb') { Snd.boom(); blast(X, Y + 10, R * .85); await wait(60); }
-    else if (k === 'skull') { Snd.curse(); vortex(X, Y, R * 1.1); await wait(230); }
-    else if (k === 'diamond') { Snd.crystal(); shards(X, FOE.y + 78, R * .85, len * 2 - 1); await wait(110); }
+  async function weapon(k, len, p, X = FOE.x, Y = FOE.y, m = 1) {
+    const R = (95 + len * 12 + p * 50) * m, lite = m < 1, d = Math.random() < .5;
+    if (k === 'sword') { Snd.slash(); cut(X, Y + 24 * m, R, lite && d ? .65 + Math.PI : -.65, '#a9d4ff'); if (len > 3) { cut(X, Y + 24 * m, R, Math.PI + .65, '#a9d4ff', 60); setTimeout(Snd.slash, 60 / rate()); } if (len > 4) cut(X, Y + 40 * m, R * 1.35, .05, '#c79bff', 120); }
+    else if (k === 'dagger') { const n = lite ? 3 : len * 2 - 2; for (let i = 0; i < n; i++) { Snd.stab(); cut(X + ((i * 47 % 90) - 45) * m, Y + ((i * 31 % 70) - 25) * m, R * .75, [-.5, .6, -1.1, .15, 1.2][i % 5] + (i % 2 ? Math.PI : 0), '#ffd9a0', 0, .4); await wait(lite ? 22 : 34); } }
+    else if (k === 'bomb') { Snd.boom(lite ? .5 : 1); blast(X, Y, R * .85); }
+    else if (k === 'skull') { Snd.curse(lite ? .5 : 1); vortex(X, Y, R * 1.1); }
+    else if (k === 'diamond') { Snd.crystal(); shards(X, FOE.y + 78, R * .85, lite ? 3 : len * 2 - 1); }
+    else { Snd.slash(); cut(X, Y + 24 * m, R, -.65, TINT[k]); }
   }
   function go() {
     if (busy) { skip = true; return; } if (S.B.phase !== 'choose') return;
     return guard(async () => {
-      const B = S.B, cells = B.cells, out = G.strike(S), r = out.r; held = held.map(() => false); $('#pre .re')?.remove(); coach(''); $('#stage').classList.remove('allin');
+      const B = S.B, cells = B.cells, e0 = B.hp, g0 = B.gates.slice(), out = G.strike(S), { r, hits } = out, five = r.lines.filter(l => l.len === 5).sort((a, b) => b.odds - a.odds)[0], name5 = async t => { const ls = r.lines.filter(l => SYM[l.id].t === t); if (ls.length) wires(ls); if (five && ls.includes(five)) await shout(five.id); }; held = held.map(() => false); $('#pre .re')?.remove(); coach(''); $('#stage').classList.remove('allin');
       const big = r.top === 5 || r.net >= B.max * .6; if (r.lines.length) await cast(r);
       if (r.chip) { r.loose.forEach(i => fly(cellX(Math.floor(i / 3)), cellY(i % 3), r.each, '#ffe9b0', 34)); Snd.pop(0); await wait(200); }
       face(r.dmg ? 'a' : r.block ? 'g' : 'n');
+      { const a = out.log, i = a.findIndex(e => e.t === 'block'), j = a.findIndex(e => e.t === 'hurt' || e.t === 'heal'); if (j >= 0 && i > j) a.splice(j, 0, a.splice(i, 1)[0]); }      // 先盾、再補血、最後攻擊
       for (const ev of out.log) {
         if (ev.t === 'miss') { mood('w'); Snd.lose(); await banner(r.chip ? '只有擦傷……' : '沒中……', 640, '#b9c1dd'); say(SAY.miss, 'w'); }
         else if (ev.t === 'hurt') { mine(ev.hp); fly(KN.x, KN.y - 40, `−${ev.v}`, '#ff8a7d'); await wait(120); }
-        else if (ev.t === 'heal') { Snd.cure(); light(KN.x, KN.y, 14 + r.top * 4); mine(ev.hp); fly(KN.x, KN.y - 40, `+${ev.v}`, '#8df09a', 44); await wait(260); }
-        else if (ev.t === 'block') { Snd.ward(); barrier(KN.x + 96, KN.y + 30, 110 + r.top * 8); fly(KN.x + 80, KN.y + 40, `格擋 ${ev.v}`, '#8cc8ff', 36); await wait(200); }
-        else if (ev.t === 'hit') { if (ev.armor) fly(FOE.x + 130, FOE.y + 40, `護甲擋 ${ev.armor}`, '#8cc8ff', 28); if (!ev.v) { Snd.block(); await wait(260); continue; } const ks = [...new Map(r.lines.filter(l => SYM[l.id].t === 'dmg').sort((a, b) => a.odds - b.odds).map(l => [l.id, l.len]))].slice(-3), p = Math.min(1, ev.v / (B.max * .45)); if (ks.length) for (const [k, len] of ks) await weapon(k, len, p); else { shoot(r.loose.length ? cells[r.loose[0]].id : 'shield', ev.v); await wait(145); } foe(ev.ehp); await hitFoe(ev.v); if (big) { say(SAY.jack, 'l'); if (ev.ehp) await banner('會心一擊！', 700, '#e6ccff'); } await wait(180); }
+        else if (ev.t === 'heal') { await name5('heal'); Snd.cure(); light(KN.x, KN.y, 14 + r.top * 4); mine(ev.hp); fly(KN.x, KN.y - 40, `+${ev.v}`, '#8df09a', 44); await wait(260); }
+        else if (ev.t === 'block') { await name5('block'); Snd.ward(); barrier(KN.x + 96, KN.y + 30, 110 + r.top * 8); fly(KN.x + 80, KN.y + 40, `格擋 ${ev.v}`, '#8cc8ff', 36); await wait(200); }
+        else if (ev.t === 'hit') { if (ev.armor) fly(FOE.x + 130, FOE.y + 40, `護甲擋 ${ev.armor}`, '#8cc8ff', 28); if (!ev.v) { Snd.block(); await wait(260); continue; } const many = hits.filter(h => h.id).length > 1; await combo(r, hits, e0, ev.ehp, g0, ev.v, five && SYM[five.id].t === 'dmg' ? hits.findLast(h => h.id === five.id && h.len === 5) : null, cells); if (big) say(SAY.jack, 'l'); if (big && ev.ehp) { document.querySelectorAll('.fly.dmg').forEach(e => e.remove()); await banner(many ? `會心一擊 ${ev.v}` : '會心一擊！', 560, '#e6ccff'); } await wait(180); }
         else if (ev.t === 'sip') { Snd.poison(); foe(ev.ehp); fly(FOE.x, FOE.y, `${ev.drain ? '吸血' : '喝掉'} ${ev.v}`, '#ff8a7d', 38); await wait(420); }
         else if (ev.t === 'back') { Snd.heal(); blood(ev.v, 1); mine(ev.hp); fly(KN.x, KN.y - 40, `拿回 ${ev.v}`, '#8df09a', 40); await wait(300); }
         else if (ev.t === 'reflect') { Snd.hurt(); mine(ev.hp); face('h'); shake(8); fly(KN.x, KN.y - 40, `彈回 ${ev.v}`, '#ff8a7d', 38); await wait(360); }
@@ -266,9 +352,9 @@
         else if (ev.t === 'gate') { Snd.block(); shake(12, 260); burst(FOE.x, FOE.y, 22, ['#fff', '#ffd45a', '#ff8a7d'], 12); fly(FOE.x, FOE.y + 50, `打破一段！還有 ${ev.left} 段`, '#ffd45a', 40); if (ev.got) { blood(ev.got, 1); await wait(260); mine(ev.hp); fly(KN.x, KN.y - 60, `拿回 ${ev.got}`, '#8df09a', 42); } await wait(420); }
         else if (ev.t === 'angry') { Snd.warn(); shake(14, 420); await banner(ev.text, 1000, '#ff6a5a'); }
         else if (ev.t === 'attack') {
-          anim($('#body'), [{ transform: 'none' }, { transform: 'translateX(26px) scale(1.06)', offset: .3 }, { transform: 'translateX(-104px) scale(1.1)', offset: .55 }, { transform: 'none' }], { duration: 330 }); await wait(170); mine(ev.hp);
+          anim($('#body'), [{ transform: 'none' }, { transform: 'translateX(26px) scale(1.06)', offset: .3 }, { transform: 'translateX(-104px) scale(1.1)', offset: .55 }, { transform: 'none' }], { duration: 330 }); await wait(170 - PRE); if (ev.d) slam(ev.d); await wait(PRE); mine(ev.hp);
           if (ev.b) { if (!ev.d) face('g'); Snd.block(); fly(KN.x + 90, KN.y + 50, `擋 ${ev.b}`, '#8cc8ff', 28); }
-          if (ev.d) { if (ev.hp > 0) say(ev.hp <= S.maxHp * CFG.danger ? SAY.low : SAY.hurt, 'w'); face('h'); $('#knight').classList.add('flash'); setTimeout(() => $('#knight').classList.remove('flash'), 80); burst(KN.x, KN.y, 12, ['#ff5a4a', '#fff'], 8); Snd.hurt(); shake(6 + ev.d); anim($('#red'), [{ opacity: .4 }, { opacity: 0 }], { duration: 260 }); fly(KN.x, KN.y - 50, `−${ev.d}`, '#ff8a7d', 36 + ev.d); }
+          if (ev.d) { if (ev.hp > 0) say(ev.hp <= S.maxHp * CFG.danger ? SAY.low : SAY.hurt, 'w'); face('h'); $('#knight').classList.add('flash'); setTimeout(() => $('#knight').classList.remove('flash'), 80); Snd.hurt(); shake(6 + ev.d); ouch(ev.d); }
           await wait(300);
         }
         else if (ev.t === 'win') { const b = $('#body'); b.classList.add('flash'); Snd.hit(60); shake(20, 420); await wait(260); burst(FOE.x, FOE.y, 50, ['#fff', '#ffc928', '#ff5a4a', '#6fe3ff'], 17); Snd.win(); face('w'); anim(b, [{ transform: 'scale(1.1)', opacity: 1 }, { transform: 'scale(1.5,.05)', opacity: 0 }], { duration: 260, fill: 'forwards' }); await banner('打倒了！', 700); if (ev.got) { say(SAY.win, 'l', 5000); blood(ev.got, 1); await wait(420); mine(ev.hp); Snd.heal(); fly(KN.x, KN.y - 60, `贏回 ${ev.got}`, '#8df09a', 50); await wait(620); } out.win = ev; }
