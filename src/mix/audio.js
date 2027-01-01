@@ -1,4 +1,4 @@
-/* 試玩版的聲音：從 src/audio.js 複製出來，再加停輪、聽牌、預兆、碎裂。一律用低頻、金屬、風切，不用旋律 */
+/* 正式版的聲音：從 src/audio.js 複製出來，再加停輪、聽牌、預兆、碎裂。一律用低頻、金屬、風切，不用旋律 */
 /* 合成音效：起音重、尾音短。沒有音檔、沒有 BGM。網址加 ?test 或 ?quiet 時完全不出聲 */
 const Snd = (() => {
   let ac = null, out = null, noise = null, on = true, rise = null;

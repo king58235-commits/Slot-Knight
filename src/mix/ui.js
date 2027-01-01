@@ -1,4 +1,4 @@
-/* 雙線招式試玩版的畫面與演出：從 src/bet/ui.js 複製出來再加招式。規則一律問 G，這裡不算任何數字 */
+/* 正式版的畫面與演出：從 src/bet/ui.js 複製出來再加招式。規則一律問 G，這裡不算任何數字 */
 (() => {
   const TEST = /[?&]test\b/.test(location.search), QUIET = TEST || /[?&]quiet\b/.test(location.search);
   const $ = s => document.querySelector(s), { SYM, ENEMY, PACK, CFG, ITEM, RELIC, TRAIT, RULE, EVENT, CORE, TWIST, MOVE: MIX } = G;
