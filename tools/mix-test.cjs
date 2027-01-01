@@ -1,0 +1,43 @@
+// 雙線招式版規則測試：node tools/mix-test.cjs。沒改到的規則由 bet-test 負責
+const G = require('../src/mix/engine.js'), A = require('assert'); let n = 0; const t = (name, f) => { f(); n++; console.log('ok', name); };
+const S0 = (o = {}) => { const S = G.newRun(1); Object.assign(S, o); G.startFight(S, o.key || 'slime', o.trait); return S; };
+const K = { s: 'sword', d: 'dagger', b: 'bomb', k: 'skull', i: 'diamond', h: 'shield', e: 'heart', w: 'wild', x: 'slime' }, E = '.....';
+const put = (S, rows, o = {}) => { let u = 1e6; S.B.cells = Array.from({ length: 15 }, (_, i) => { const c = rows[i % 3][Math.floor(i / 3)]; return c === '.' ? null : { u: u++, id: K[c] }; }); Object.assign(S.B, { phase: 'choose', bet: 10, intent: { atk: 1 } }, o); return S; };
+const D = (rows, o, S = S0()) => G.resolve(put(S, rows, o)), M = (...a) => D(...a).moves.join();
+t('不同的圖案絕對不會連線', () => { for (const r of ['sdb..', 'shs..', 'hsh..', 'eke..', 'sds..', 'ksb..']) A.equal(D([r, E, E]).lines.length, 0, r);
+  for (let k = 0; k < 4000; k++) { const S = G.newRun(k); G.add(S, { sword: 3, dagger: 4, skull: 3, wild: 1 }); G.startFight(S, 'slime'); G.bet(S, 5); for (const l of G.lines(S, S.B.cells)) A(l.at.every(i => [l.id, 'wild'].includes(S.B.cells[i].id))); } });
+t('只中一種線不會發動招式，同一種中兩條也不會', () => { for (const c of 'sdbkihe') { A.equal(M([c.repeat(3) + '..', E, E]), ''); A.equal(M([c.repeat(3) + '..', c.repeat(3) + '..', E]), ''); } A.equal(M(['hhh..', 'eee..', E]), ''); });
+t('三招各自的條件，順序和位置不拘，可以同時發動', () => { A.equal(M(['sss..', 'hhh..', E]), 'counter'); A.equal(M(['hhh..', E, '..ddd']), 'counter'); A.equal(M(['sss..', 'ddd..', E]), 'duo'); A.equal(M(['eee..', 'kkk..', E]), 'drain'); A.equal(M(['kkk..', 'hhh..', E]), 'counter'); A.equal(M(['kkk..', 'sss..', 'hhh..']), 'counter,duo'); A.equal(M(['kkk..', 'sss..', 'eee..']), 'duo,drain'); });
+t('幸運草可以幫兩種線各湊一格', () => { A.equal(M(['s...h', '.s.h.', '..w..']), 'counter'); });
+t('追擊：再加這些線的 1.5 倍，擦傷不算；拆成一下一下時放最後', () => {
+  const S = S0(), one = G.odds(S, 'sword', 3), R = ['sss..', E, E]; let r = D(R, {}, S); A.equal(r.more, 0); A.equal(r.dmg, Math.round(one * 10));
+  G.add(S, { dagger: 4 }); const a = G.odds(S, 'sword', 3), b = G.odds(S, 'dagger', 3); r = D(['sss.b', 'ddd..', E], {}, S); A.equal(r.more, Math.round((a + b) * 10 * 1.5)); A.equal(r.dmg, Math.round((a + b) * 25 + 1));
+  S.B.hp = S.B.max = 1e6; const o = G.strike(S); A.equal(o.hits.length, 4); A.equal(o.hits.reduce((q, x) => q + x.v, 0), o.r.net); A.equal(o.hits[3].v, Math.max(...o.hits.map(h => h.v))); });
+t('反擊：擋下多少兩倍打回去，不超過敵人的攻擊；鏡子不重複', () => {
+  const R = ['kkk..', 'hhhh.', E]; let r = D(R, { intent: { atk: 3 } }); A(r.block >= 3); A.equal(r.back, 6); r = D(R, { intent: { atk: 999 } }); A.equal(r.back, r.block * 2); A.equal(D(R, { mirror: true, intent: { atk: 9 } }).back, 0); A.equal(D(['hhhh.', E, E], { intent: { atk: 9 } }).back, 0);
+  let S = S0(); put(S, R, { intent: { atk: 4 } }); S.B.hp = S.B.max = 999; let o = G.strike(S); A.equal(S.B.hp, 999 - o.r.net - 8); const i = o.log.findIndex(e => e.t === 'attack'), j = o.log.findIndex(e => e.t === 'back' && e.foe); A(i >= 0 && j > i);
+  S = S0(); put(S, R, { intent: { atk: 4 } }); S.B.hp = G.resolve(S).net + 5; S.B.max = 999; o = G.strike(S); A.equal(o.end, 'win'); A.equal(S.B.hp, 0);
+  S = S0({ key: 'boss' }); put(S, R, { intent: { atk: 4 }, paid: 10, spent: 20 }); S.hp = 40; const g = S.B.gates[0]; S.B.hp = g + G.resolve(S).net + 3; o = G.strike(S); A.equal(S.B.hp, g); A(o.log.some(e => e.t === 'gate' && e.got === 8)); });
+t('反擊救不了命：先算敵人的攻擊', () => { const S = S0(); S.hp = 1; put(S, ['kkk..', 'hhh..', E], { bet: 1, intent: { atk: 60 } }); S.B.hp = S.B.max = 999; A.equal(G.strike(S).end, 'lose'); });
+t('吸血：骷髏不反噬，部分傷害變成血，不超過實際打掉的', () => { let r = D(['kkk..', E, E]); A.equal(r.hurt, 5); A.equal(r.suck, 0); const S = S0(); S.B.hp = S.B.max = 1e5; r = D(['kkk..', 'eee..', E], {}, S); A.equal(r.hurt, 0); A.equal(r.suck, Math.round(r.net * G.MOVE.drain.suck)); const T = S0(); T.B.hp = 10; r = D(['kkk..', 'eee..', E], {}, T); A.equal(r.suck, Math.round(10 * G.MOVE.drain.suck)); });
+t('勇者的規則會擋掉對應的線，招式也跟著不發動', () => { const q = rule => ({ intent: { atk: 1, rule } }); A.equal(M(['kkk..', 'eee..', E], q('noheal')), ''); A.equal(M(['sss..', 'dddd.', E], q('no3')), ''); A.equal(M(['s...h', '.s.h.', '..w..'], q('nodiag')), ''); });
+t('遊戲中會出現的件數，連線越長一定賠越多；帶越多賠越少', () => { for (const id of ['sword', 'bomb', 'skull', 'diamond', 'shield', 'heart']) for (const step of [0, 12, 23]) { const S = G.newRun(1); S.step = step; for (let k = 3; k <= 14; k++) { const o = [3, 4, 5].map(l => G.odds(S, id, l, k)); A(o[0] < o[1] && o[1] < o[2], `${id} ${k} 件 ${o}`); if (k > 3) [3, 4, 5].forEach((l, i) => A(o[i] <= G.odds(S, id, l, k - 1))); } } });
+t('停輪懸念：招式的機率和實際一致', () => { const S = S0(); G.add(S, { sword: 4, shield: 4 }); S.B.bag = S.pool.slice(); let k = 0; for (;;) { S.B.cells = G.roll(S, S.B.cells, [0, 0, 0, 0, 0]); const q = G.reach(S, S.B.cells, [1, 1, 1, 1, 0], 4, 3000); if (q && q.move && q.move.id === 'counter' && q.move.p > .15) { let h = 0; for (let j = 0; j < 4000; j++) h += G.active(G.lines(S, G.roll(S, S.B.cells, [1, 1, 1, 1, 0]))).includes('counter'); A(Math.abs(h / 4000 - q.move.p) < .05, `${h / 4000} ${q.move.p}`); break; } A(++k < 5000); } });
+t('存檔：首頁版和第一版試玩的存檔都不讀', () => { const S = G.newRun(9), a = G.save(S); A.equal(G.save(G.load(a)), a); const O = require('../src/bet/engine.js'); A.equal(G.load(O.save(O.newRun(3))), null); A.equal(O.load(a), null); A.equal(G.load(a.replace('mix3', 'mix2')), null); });
+t('不甘心：沒中加最多，有線但沒招式加一點，發動招式不加；重丟也算、寫進存檔', () => {
+  for (let k = 0; k < 800; k++) { const S = G.newRun(k); G.startFight(S, 'slime'); const step = b => { const ls = G.lines(S, S.B.cells), add = G.active(ls).length ? 0 : ls.length ? G.CFG.grudgeLine : G.CFG.grudge; A.equal(S.grudge, Math.min(100, b + add)); A.equal(S.B.sulk, S.grudge - b); }; G.bet(S, 5); step(0); const b = S.grudge; G.raise(S, [0, 0, 0, 0, 0]); step(b); }
+  const S = G.newRun(1); S.grudge = 68; A.equal(G.load(G.save(S)).grudge, 68); G.startFight(S, 'slime'); S.grudge = 99; G.bet(S, 5); A.equal(S.B.sure, false); });
+t('必中大的：真的會中，不多拿、不重複、避開石化欄，之後可以照常加注', () => {
+  let hit = 0, all = 0; for (let k = 0; k < 4000; k++) { const S = G.newRun(k); G.begin(S, G.starts(S)[k % 3]); for (let i = 0; i < k % 7; i++) G.add(S, G.PACK[G.reward(Object.assign(S, { B: { key: 'slime', trait: '', z: 0 } })).packs[0]].add); S.step = k % 24; S.hp = S.maxHp; G.startFight(S, ['slime', 'gargoyle', 'boss'][k % 3]); S.grudge = 100; G.bet(S, 5); const r = G.resolve(S), on = S.B.cells.filter(Boolean); all++;
+    A.equal(new Set(on.map(c => c.u)).size, on.length); A(on.every(c => S.B.bag.includes(c))); A(S.B.jam < 0 || S.B.cells.slice(S.B.jam * 3, S.B.jam * 3 + 3).every(c => !c));
+    if (S.B.sure) { hit++; A(r.moves.length || r.top >= 4, S.B.intent.rule); if (S.B.intent.rule !== 'no3' && r.moves.length && !r.lines.some(l => l.id === 'heart' && G.count(S, 'heart') < 3)) A(r.lines.some(l => G.SYM[l.id].t === 'dmg' && l.len >= Math.min(4, G.count(S, l.id)))); A.equal(S.grudge, 0); G.raise(S, [0, 0, 0, 0, 0]); A.equal(S.B.sure, false); } else A.equal(S.grudge, 100); }
+  console.log('   能排出大的：' + (hit / all * 100).toFixed(1) + '%'); A(hit / all > .97); });
+t('隨機走 1000 輪：預覽＝實際、每一下加起來對、血不會負、一定結束', () => {
+  let wins = 0, used = {}; for (let k = 0; k < 1000; k++) { const S = G.newRun(k); if (k % 3 === 0) S.maxHp = S.hp = 5000; G.begin(S, G.starts(S)[k % 3]); const ri = m => Math.floor(S.rng() * m);
+    for (;;) { const ds = G.doors(S), d = ds[ri(ds.length)];
+      if (d.type === 'fight') { G.startFight(S, d.key, d.trait); let o, c = 0; do { if (S.items.length && S.rng() < .3) G.use(S, ri(S.items.length)); if (!G.bet(S, S.hp <= 1 ? 0 : G.bets(S)[ri(3)])) A(G.bet(S, G.allIn(S))); while (S.rng() < .6 && G.canRaise(S)) if (!G.raise(S, [0, 0, 0, 0, 0].map(() => S.rng() < .5))) break;
+          const pre = G.resolve(S); pre.moves.forEach(m => used[m] = 1); o = G.strike(S); A.deepEqual(o.r, pre); A.equal(o.hits.reduce((a, x) => a + x.v, 0), pre.net); A(o.hits.every(h => h.v >= 0)); A(S.hp >= 0 && S.hp <= S.maxHp && Number.isInteger(S.hp) && Number.isInteger(S.B.hp) && S.B.hp >= 0); } while (!o.end && ++c < 400); A(o.end); if (o.end === 'lose') break;
+        if (S.step === 23) { wins++; break; } const w = G.reward(S); if (w.relics.length) S.relics.push(w.relics[ri(w.relics.length)]); if (w.boons.length) S.relics.push(w.boons[0]); G.add(S, G.PACK[w.packs[0]].add); }
+      else if (d.type === 'event') { const o = G.choose(S, d.key, ri(3)); if (o && o.relics.length) S.relics.push(o.relics[0]); }
+      S.B = null; S.step++; A(G.load(G.save(S))); } } A(wins > 50); A.equal(Object.keys(used).length, 3); });
+console.log(`全部通過（${n} 項）`);

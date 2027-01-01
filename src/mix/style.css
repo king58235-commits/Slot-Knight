@@ -1,0 +1,10 @@
+
+/* ===== 雙線招式試玩版：接在 bet/style.css 後面 ===== */
+#moves{position:absolute;right:8px;top:58px;width:138px;z-index:3;display:flex;flex-direction:column;gap:4px}#moves h5{margin:0;font-size:12.5px;font-weight:700;color:#fff;text-align:center;text-shadow:0 1px 3px #000,0 0 2px #000}
+.mv{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 5px 0 8px;background:#17142ed0;border:1px solid #d8b36a66;border-radius:8px;color:#b9c1dd}.mv b{font-size:14.5px;font-weight:900}.mv span{display:flex;align-items:center}.mv i{display:block;width:27px;height:27px;opacity:.38;filter:grayscale(.7)}.mv i.got{opacity:1;filter:drop-shadow(0 0 5px #ffd45a)}.mv .ic{width:27px;height:27px;object-fit:contain;display:block}.mv u{text-decoration:none;font-size:12px;font-weight:900;margin:0 1px}
+.mv.half{border-color:#d8b36a;color:#f3ecdc}.mv.on{background:#7a5a1e;border-color:#ffd45a;color:#fff;box-shadow:0 0 12px #ffd45a99}
+/* 爽感演出：熱度、閃光、聽牌、不甘心 */
+#heat,#flash{position:absolute;inset:50px 0 0 428px;pointer-events:none;opacity:0}#heat{z-index:2;--h:#8fa4ff;background:radial-gradient(ellipse at 44% 62%,transparent 30%,var(--h) 115%);transition:opacity .18s}#flash{z-index:43}
+#reels.tense .reel:not(.hot) .cell:not(.hit){filter:brightness(.42) saturate(.6)}#reels .cell{transition:filter .15s}#pre .tp{animation:tp .28s ease-in-out infinite alternate}@keyframes tp{to{transform:scale(1.06)}}
+#rage{position:relative;width:122px;height:22px;margin:4px auto 0;border-radius:7px;background:#17142ee6;border:1px solid #d8b36a88;overflow:hidden;cursor:help}#rage s{position:absolute;inset:0;background:linear-gradient(90deg,#7a1f4a,#ff4f7a);transform:scaleX(0);transform-origin:0 50%;transition:transform .12s}#rage b{position:relative;display:block;text-align:center;font:900 13px/20px "Microsoft JhengHei";color:#fff;text-shadow:0 1px 3px #000}
+#rage.full{overflow:visible;border-color:#ffd45a;animation:rg .42s ease-in-out infinite alternate}#rage.full s{border-radius:6px}@keyframes rg{from{box-shadow:0 0 4px #ff4f7a}to{box-shadow:0 0 18px 4px #ff4f7a}}#lord.mad .lf{filter:drop-shadow(0 0 14px #ff4f7a)}

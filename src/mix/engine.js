@@ -1,0 +1,426 @@
+/* 雙線招式試玩版的規則：從 src/bet/engine.js 複製出來再加招式，兩邊互不影響。純邏輯，瀏覽器與 Node 共用。
+   只有一樣的圖案才連線；同時中兩種線才觸發招式 */
+const G = (() => {
+  /* ===== 可調參數：[a, b, c] 都是第一／二／三章 ===== */
+  const CFG = {
+    C: 5, R: 3, maxHp: 70,
+    bets: [[2, 5, 10], [3, 7, 14], [4, 10, 20]],   // 另外永遠有「全押」：押到剩 1 滴。只剩 1 滴時免費丟一把，算押最小
+    pay: { 3: 1.5, 4: 6, 5: 25 },     // 連線的基本賠率
+    normal: 4, slope: 1.4,              // 同一種帶 normal 件時賠率不變；件數比 = (normal/件數)^slope
+    steep: { 3: 1, 4: 1.5, 5: 2 },     // 同一種帶超過 normal 件時，連線越長賠率降得越快（件數比再乘幾次方）。不然堆一種就能一直刷 5 連
+    minRate: 0.02, maxRate: 3,
+    grow: 0.08, soft: 0.3,             // 每走一站，武器賠率 +8%；盾和紅心只長三成（不然後面一條紅心就補滿）
+    chip: [1, 2, 3],                  // 擦傷：沒連線的武器每件固定打幾點，和押多少無關（盾、紅心不算，不然押最小就能慢慢磨贏）
+    raise: 0.5, maxRaise: 3,          // 每次加注：再付一次同樣的血、重丟、整盤賠率 +50%
+    danger: 0.3, dangerMul: 1.5,      // 生命在三成以下：賠率 ×1.5
+    refund: 0.4, spill: 0.25, spillMax: [10, 12, 14],   // 打倒敵人：拿回這場押掉的四成；打超過的傷害四分之一變成血（有上限）
+    rest: [13, 20, 30],               // 每場打完的休息
+    tired: 4, tiredAtk: [2, 3, 4],    // 超過 4 回合（血每多一段多給 1 回合），敵人每回合攻擊再加這麼多（押最小慢慢磨會被打死）
+    hpGrow: [0.3, 0.03], atkGrow: [0.2, 0.006], // 一般敵人的血、攻擊 × (1 + lv×前 + lv²×後)
+    gateN: [[], [], [0.5]], gateE: [[], [0.5], [0.5]],   // 血分段（一般、精英；頭目寫在 ENEMY 的 gate）：一次最多打掉一段，打破一段先拿回押掉的四成
+    foeHp: [1.1, 1.35, 1.45],         // 所有敵人（含頭目）的血，各章再乘這個。招式讓輸出變高，用這個補回來
+    hpZ: [1, 1, 0.75],                // 一般敵人的血，各章再乘這個（第三章分兩段，總量就少一點）
+    eliteHp: 1, armor: [6, 14, 26],     // 精英的血（難在分段和特性，不加量）；硬皮的護甲
+    clearMax: 15,                     // 打贏章節頭目：生命上限 +15，血補滿
+    start: { sword: 3, shield: 3, heart: 3 },
+    slots: 3, minPool: 8,             // 背包格數；收藏下限
+    gold: { n: 1, e: 3, b: 5 }, price: { pack: 2, item: 2, relic: 5, heal: 2, remove: 2 },
+    campHeal: 0.45, shopHeal: 0.35, again: 5,   // 營火、商店回血比例；花幾滴血重抽三選一
+    grudge: 34, grudgeLine: 12,       // 不甘心：每丟一次沒中（重丟也算）加 grudge；有連線但沒發動招式加 grudgeLine（後期幾乎每把都有線，只算沒中會永遠滿不了）。滿 100 之後下一次下注必中大的，跨戰鬥累積
+    evCost: [1, 1.3, 1.6],            // 事件的扣血、回血倍率
+  };
+  /* t：效果。r：各連線長度的個別倍率（3／4／5 連） */
+  const SYM = {
+    sword:   { name: '劍',     t: 'dmg',   r: [1, 1, 1],       desc: '造成傷害。' },
+    dagger:  { name: '飛刀',   t: 'dmg',   r: [1.5, 1, 0.5],   desc: '造成傷害。3 連賠得多，5 連賠得少。' },
+    bomb:    { name: '炸彈',   t: 'dmg',   r: [0.8, 2, 3],     desc: '造成傷害。3 連賠得少，4 連以上賠得多。' },
+    skull:   { name: '骷髏',   t: 'dmg',   r: [1.7, 1.7, 1.7], hurt: .5, desc: '賠率 1.7 倍，但每條線會反噬，扣她押的血的一半（不會致死）。' },
+    diamond: { name: '鑽石',   t: 'dmg',   r: [1.5, 2.2, 3],   desc: '造成傷害。比較難湊，但賠得多。' },
+    shield:  { name: '盾',     t: 'block', r: [.6, .6, .6],       desc: '得到格擋，只擋這回合。' },
+    heart:   { name: '紅心',   t: 'heal',  r: [0.75, 0.75, 0.75], desc: '回復生命。' },
+    wild:    { name: '幸運草', t: 'wild',  r: [1, 1, 1],       desc: '百搭：可以當成同一條線上的任何東西。' },
+    slime:   { name: '黏液',   t: 'junk',  r: [0, 0, 0],       desc: '沒用的東西，只會佔位子。打完就消失。' },
+  };
+  /* 招式：盤面上同時有兩種線就觸發，三招都一直有效，可以一起觸發。need：要哪兩種線（dmg = 任何武器） */
+  const MOVE = {
+    counter: { name: '反擊', need: ['dmg', 'shield'],  back: 2,   desc: () => `武器線＋盾線。擋下多少傷害，就 ${MOVE.counter.back} 倍打回去。` },
+    duo:     { name: '追擊', need: ['dmg', 'dmg'],     more: 1.5, desc: () => `兩種不同的武器線。再補一擊，威力是這些線加起來的 ${Math.round(MOVE.duo.more * 100)}%。` },
+    drain:   { name: '吸血', need: ['skull', 'heart'], suck: .1, desc: () => `骷髏線＋紅心線。骷髏不反噬，造成的傷害有 ${Math.round(MOVE.drain.suck * 100)}% 變成血。` },
+  };
+  /* 每招的兩個條件各湊到了哪種線（沒有就是空字串）。畫面用它顯示還差什麼 */
+  function need(ls) {
+    const ids = [...new Set(ls.map(l => l.id))], arms = ids.filter(k => SYM[k].t === 'dmg'), at = k => ids.includes(k) ? k : '';
+    return { counter: [arms[0] || '', at('shield')], duo: [arms[0] || '', arms[1] || ''], drain: [at('skull'), at('heart')] };
+  }
+  const active = ls => { const n = need(ls); return Object.keys(MOVE).filter(k => n[k].every(Boolean)); };
+  /* 背包道具：不花回合。at：bet 下注前、roll 看到盤面後、any 隨時（包含路上） */
+  const ITEM = {
+    potion: { name: '魔女藥水', ic: 'poison',  at: 'any',  desc: '回復 35% 生命。路上也能喝。' },
+    clock:  { name: '沙漏',     ic: 'battery', at: 'both', desc: '下一次加注不用付血。' },
+    stone:  { name: '石化粉',   ic: 'stone',   at: 'both', desc: '敵人這回合露出破綻，受到的傷害 ×2。' },
+    magnet: { name: '磁鐵',     ic: 'magnet',  at: 'roll', desc: '把盤面上最有利的一格變成幸運草。' },
+    mirror: { name: '鏡子',     ic: 'mirror',  at: 'both', desc: '這回合敵人的攻擊全部彈回去。' },
+    thorn:  { name: '荊棘披風', ic: 'thorn',   at: 'both', desc: v => `這回合得到 ${v} 格擋。`, v: [12, 18, 26] },
+  };
+  const itemDesc = (id, z = 0) => typeof ITEM[id].desc === 'function' ? ITEM[id].desc(ITEM[id].v[z]) : ITEM[id].desc;
+  const RELIC = {
+    oil:     { ch: '油', name: '聖油壺',     desc: '每場戰鬥第一次加注不用付血。' },
+    fin:     { ch: '冷', name: '冰戒指',     desc: '加注只要付七成的血。' },
+    blood:   { ch: '契', name: '血契',       desc: '每次加注的賠率多 +25%。' },
+    medal:   { ch: '章', name: '優等生獎章', desc: '5 連的賠率 ×1.5。' },
+    fang:    { ch: '牙', name: '毒牙',       desc: '3 連的賠率 ×1.5。' },
+    juggler: { ch: '雜', name: '小丑帽',     desc: '同時中 3 條線以上，整盤賠率 ×1.5。' },
+    whet:    { ch: '磨', name: '磨刀石',     desc: '擦傷的傷害變 2 倍。' },
+    plate:   { ch: '甲', name: '鐵板',       desc: '沒連線的盾，每件也能擋一點。' },
+    shell:   { ch: '殼', name: '龜殼',       desc: '敵人的攻擊減少四分之一。' },
+    piggy:   { ch: '豬', name: '存錢筒',     desc: '每場勝利多拿 1 金幣。' },
+    vamp:    { ch: '血', name: '血酒杯',     desc: '湊出 4 連以上，拿回這回合押的血的一半。' },
+    /* way = 會改變打法的寶物。三選一時保證至少出現一個 */
+    chain:   { ch: '鎖', name: '鐵鎖鏈',     way: 1, desc: '每回合第一次加注不用付血，但每回合最多加注一次。' },
+    hollow:  { ch: '空', name: '空酒瓶',     way: 1, desc: '盤面上每有一個空格，整盤賠率 +10%。收藏越少越強。' },
+    ember:   { ch: '燃', name: '燃燒的心',   way: 1, desc: '紅心連線時，也造成同樣的傷害。' },
+    nail:    { ch: '釘', name: '長釘',       way: 1, desc: '加注時，每留住一欄，這回合整盤賠率 +12%。' },
+    calm:    { ch: '靜', name: '深呼吸',     way: 1, desc: '這回合沒加注就出招，下回合整盤賠率 ×1.5。' },
+    ladder:  { ch: '升', name: '貪杯',       way: 1, desc: '押的血比上一回合多，整盤賠率 ×1.4。' },
+    core:    { ch: '中', name: '準心',       way: 1, desc: '連線經過盤面正中央，那條線賠率 ×2。' },
+    feast:   { ch: '宴', name: '大雜燴',     way: 1, desc: '盤面上有 5 種以上的圖案，整盤賠率 ×1.4。' },
+    /* boon = 打贏章節頭目才會出現的魔王之力 */
+    pair:    { ch: '直', name: '頂天立地',   boon: 1, desc: '同一欄上下三個一樣，也算 3 連。' },
+    drunk:   { ch: '醉', name: '海量',       boon: 1, desc: '每回合第一次加注不用付血。' },
+    echo:    { ch: '迴', name: '安慰獎',     boon: 1, desc: '沒連線時，拿回這回合押的血的一半。' },
+    edge:    { ch: '刺', name: '盾擊',       boon: 1, desc: '得到多少格擋，就同時造成多少傷害。' },
+    greed:   { ch: '貪', name: '孤注一擲',   boon: 1, desc: '全押的時候，整盤賠率 ×1.5。' },
+    first:   { ch: '先', name: '先聲奪人',   boon: 1, desc: '每場戰鬥的第一回合，整盤賠率 ×1.5。' },
+  };
+  const WAY = { hollow: .1, nail: .12, calm: 1.5, ladder: 1.4, core: 2, feast: 1.4, kinds: 5 };      // 上面那些寶物的數值，改了要連說明一起改
+  /* gate：血分段的位置（佔總血量的比例），每打破一段攻擊加 rage.atk。weak 破綻：傷害 ×2；guard 防備：傷害減半；sip：沒中的話，牠喝掉押的血；goo：塞黏液進盾裡；
+     cap：這回合最多加注幾次；grab：每加注一次攻擊加多少；drain：打掉多少血牠就回多少；
+     reflect：受到的傷害彈回來的比例；jam：封住最左或最右一欄；rule：換一條規則 */
+  const ENEMY = {
+    slime:    { name: '黏液怪',     hp: 34, moves: [{ atk: 4 }, { atk: 3, weak: 1 }, { atk: 5, goo: 2 }, { atk: 5, guard: 1 }], note: '會把黏液塞進盾裡' },
+    goblin:   { name: '小偷哥布林', hp: 44, moves: [{ atk: 4, sip: 1 }, { atk: 7 }, { atk: 3, weak: 1 }, { atk: 5, guard: 1, sip: 1 }], note: '沒中的血會被牠喝掉' },
+    griffin:  { name: '教會獅鷲',   hp: 44, moves: [{ atk: 5, cap: 1 }, { atk: 8 }, { atk: 4, weak: 1, cap: 1 }], note: '唱聖歌時，最多加注一次' },
+    mimic:    { name: '寶箱怪',     hp: 46, gold: 1, moves: [{ atk: 3, grab: 2 }, { atk: 6, guard: 1 }, { atk: 3, weak: 1, grab: 3 }], note: '越加注咬越痛，但會多掉 1 金幣' },
+    bats:     { name: '蝙蝠群',     hp: 40, moves: [{ atk: 6, drain: 1 }, { atk: 4, weak: 1 }, { atk: 8, drain: 1 }], note: '打中就會吸血，擋住就沒事' },
+    knight:   { name: '鏡騎士學長', boss: 1, hp: 100, gate: [0.5], moves: [{ atk: 6 }, { atk: 6, reflect: 0.15 }, { atk: 12 }, { atk: 5, weak: 1 }], rage: { t: '學長擦亮了鏡盾', atk: 2 }, note: '會把一部分傷害彈回來' },
+    gargoyle: { name: '石像鬼',     boss: 1, hp: 210, gate: [0.5], moves: [{ atk: 10, jam: 1 }, { atk: 13, guard: 1 }, { atk: 20 }, { atk: 9, weak: 1, jam: 1 }], rage: { t: '石像鬼睜開了眼', atk: 4 }, note: '會把最旁邊的一欄石化' },
+    boss:     { name: '初代勇者',   boss: 1, hp: 520, gate: [0.67, 0.33], moves: [{ atk: 17, rule: 1 }, { atk: 21, rule: 1 }, { atk: 13, weak: 1 }, { atk: 34, rule: 1 }, { atk: 18, guard: 1 }], rage: { t: ['勇者認真了', '勇者拔出了聖劍'], atk: 8 }, note: '封印是他設的，每回合都能改規則' },
+  };
+  const TRAIT = {
+    hard:  { name: '硬皮的', desc: '每回合都有護甲，先扣掉才會受傷。' },
+    mad:   { name: '暴躁的', desc: '每回合攻擊越來越高。' },
+    quick: { name: '搶快的', desc: '每回合少一次加注。' },
+  };
+  const RULE = {
+    nodiag: { name: '斜的不算', desc: '這回合只有橫線算數。' },
+    no3:    { name: '三連不算', desc: '這回合要 4 連以上才算。' },
+    tax:    { name: '加注要奉獻', desc: '這回合加注要付兩倍的血。' },
+    noheal: { name: '聖光無情', desc: '這回合紅心沒有效果。' },
+  };
+  /* 路線：每章 8 站，最後一站是頭目 */
+  const P = (z, ...a) => a.map(([lv, ...d]) => ({ d, lv, z }));
+  const PLAN = [
+    ...P(0, [0, 'first'], [0, 'ev', 'ev'], [1, 'n', 'n'], [1, 'shop', 'rest'], [2, 'n', 'e'], [3, 'n', 'ev'], [3, 'shop', 'rest'], [4, 'b:knight']),
+    ...P(1, [5, 'n', 'n'], [5, 'ev', 'ev'], [6, 'n', 'e'], [6, 'shop', 'rest'], [7, 'n', 'ev'], [8, 'n', 'e'], [8, 'shop', 'rest'], [9, 'b:gargoyle']),
+    ...P(2, [10, 'n', 'n'], [11, 'n', 'ev'], [11, 'shop', 'rest'], [12, 'n', 'e'], [12, 'ev', 'ev'], [13, 'n', 'e'], [13, 'shop', 'rest'], [14, 'b:boss']),
+  ];
+  const ZONE = ['往聖都的路', '教會禁書庫', '聖都大聖堂'];
+  const zone = S => PLAN[S.step].z, level = S => PLAN[S.step].lv;
+  const place = step => { const z = PLAN[step].z, a = PLAN.findIndex(p => p.z === z); return { z, i: step - a, a, n: PLAN.filter(p => p.z === z).length }; };
+
+  /* 戰利品：一次拿一整組 */
+  const PACK = {
+    sword:  { name: '一捆舊劍', add: { sword: 3 } }, dagger: { name: '飛刀袋', add: { dagger: 4 } }, bomb: { name: '炸彈箱', add: { bomb: 4 } },
+    skull:  { name: '骷髏堆', add: { skull: 3 } }, diamond: { name: '三顆鑽石', add: { diamond: 3 } }, wild: { name: '幸運草', add: { wild: 1 } },
+    shield: { name: '備用的盾', add: { shield: 2 } }, heart: { name: '紅心', add: { heart: 2 } },
+  };
+  /* 起手 = 一種主力 × 一種附加，隨機配三組（主力、附加都不重複） */
+  const CORE = {
+    sword:   { name: '一捆舊劍', add: { sword: 4 } },
+    dagger:  { name: '飛刀袋', add: { dagger: 5 } },
+    bomb:    { name: '炸彈箱', add: { bomb: 6 } },
+    skull:   { name: '骷髏堆', add: { skull: 5 } },
+    diamond: { name: '鑽石', add: { diamond: 4 } },
+    mix:     { name: '雙刀流', add: { sword: 2, dagger: 4 } },
+    guard:   { name: '老兵的裝備', add: { shield: 2, sword: 3 } },
+    blood:   { name: '以血養血', add: { heart: 2, skull: 3 } },
+    gem:     { name: '劍上鑲鑽', add: { sword: 2, diamond: 3 } },
+  };
+  const TWIST = {
+    wild:   { name: '幸運草', add: { wild: 1 }, max: -8, desc: '百搭，什麼線都能湊。但生命上限 −8。' },
+    drug:   { name: '多兩瓶藥水', items: ['potion', 'potion'], desc: '背包裡再放兩瓶藥水。' },
+    kit:    { name: '兩件道具', items: ['?', '?'], desc: '背包裡再放兩件隨機道具。' },
+    rich:   { name: '私房錢', gold: 6, desc: '帶著 6 金幣出門。' },
+    tough:  { name: '吃飽再走', max: 15, desc: '生命上限 +15。' },
+    pact:   { name: '魔王的訂金', relic: 1, max: -5, desc: '先拿一個隨機寶物，但生命上限 −5。' },
+    light:  { name: '輕裝上路', drop: { shield: 2, heart: 1 }, desc: '丟掉 2 面盾和 1 顆紅心，武器更容易連線。' },
+    early:  { name: '早起練習', power: 0.15, desc: '全部賠率 +15%，整趟有效。' },
+  };
+  /* 事件：每個選項先付血 hp，再照機率 [機率, 得到什麼, 說明文字]。get：gold、hp、max、add、item、relic、remove、copy */
+  const EVENT = {
+    chest:    { name: '生鏽的寶箱', desc: '鎖早就鏽死了，只能硬撬。', opt: [
+      { t: '從縫裡掏', hp: 0, out: [[1, { gold: 1 }, '她用劍尖勾出 1 金幣。']] },
+      { t: '用力撬開', hp: 5, out: [[1, { item: 1 }, '蓋子彈開了，裡面有東西！']] },
+      { t: '一腳踹爛', hp: 10, out: [[0.6, { relic: 1 }, '整個箱子裂成兩半，寶物滾了出來。'], [0.4, { hp: -6 }, '箱子咬了她一口，然後跑了。']] }] },
+    bridge:   { name: '斷掉的吊橋', z: [0], desc: '橋斷了一半，助跑跳過去吧。', opt: [
+      { t: '慢慢爬過去', hp: 0, out: [[1, { hp: 8 }, '爬得很慢，但在對岸好好休息了一下。']] },
+      { t: '助跑起跳', hp: 0, out: [[0.7, { gold: 3 }, '穩穩落地，還在對岸撿到 3 金幣。'], [0.3, { hp: -14 }, '沒抓穩。她花了很久才爬上來。']] },
+      { t: '跳上高台', hp: 6, out: [[0.5, { relic: 1 }, '這一跳直接上了沒人到過的高台。'], [0.5, { hp: -10 }, '差一點點。真的只差一點點。']] }] },
+    traveler: { name: '受傷的旅人', desc: '他被教會的獵犬圍住了。', opt: [
+      { t: '分他一點麵包', hp: 0, out: [[1, { hp: 14 }, '他煮了一鍋熱湯，兩個人一起喝。']] },
+      { t: '擋在他前面', hp: 12, out: [[1, { max: 12 }, '原來他是藥師，送了她一瓶珍藏的藥。']] },
+      { t: '衝進獵犬群', hp: 4, out: [[0.65, { item: 1, gold: 1 }, '獵犬全跑了！旅人把包包打開讓她挑。'], [0.35, { hp: -8 }, '獵犬跑了，旅人也跑了。']] }] },
+    statue:   { name: '挑剔的石像', desc: '石像張開手，上面刻著：「放下，或拿走。」', opt: [
+      { t: '交出一件收藏', hp: 0, out: [[1, { remove: 1 }, '石像伸出手，要幫忙帶走一樣東西。']] },
+      { t: '滴血在它手上', hp: 8, out: [[1, { copy: 1 }, '石像握緊拳頭，再打開時變成兩個。']] },
+      { t: '跟它猜拳', hp: 5, out: [[0.5, { add: { wild: 1 } }, '贏了！它不甘願地交出一片幸運草。'], [0.5, { add: { skull: 1 } }, '輸了。它塞給她一顆骷髏頭。']] }] },
+  };
+
+  /* ===== 盤面：格子編號 = 欄 × 3 + 列 ===== */
+  const N = CFG.C * CFG.R, ROWS = [], DIAG = [], VERT = [];
+  for (let r = 0; r < CFG.R; r++) ROWS.push([0, 1, 2, 3, 4].map(c => c * CFG.R + r));
+  for (let c = 0; c + 2 < CFG.C; c++) { DIAG.push([0, 1, 2].map(k => (c + k) * 3 + k)); DIAG.push([0, 1, 2].map(k => (c + k) * 3 + 2 - k)); }
+  for (let c = 0; c < CFG.C; c++) VERT.push([0, 1, 2].map(k => c * 3 + k));
+  const LINES = [...ROWS, ...DIAG];
+
+  const mulberry = S => () => { const a = S.rs = (S.rs | 0) + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const shuffle = (rng, a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let uid = 1;
+  const mk = id => ({ u: uid++, id }), has = (S, r) => S.relics.includes(r);
+  const add = (S, o) => { for (const k in o) for (let i = 0; i < o[k]; i++) S.pool.push(mk(k)); };
+  const count = (S, id) => S.pool.filter(c => c.id === id).length;
+
+  const ZERO = { hit: 0, odds: 0, bet: 0, up: 0, took: 0, back: 0, all: 0, jack: 0, turns: 0, kills: 0, used: 0 };      // up 加注花的（已含在 bet）、took 被打掉的、back 贏回和補回的
+  function newRun(seed) {
+    const S = { rs: seed | 0, hp: CFG.maxHp, maxHp: CFG.maxHp, pool: [], relics: [], items: ['potion'], gold: 0, power: 0, grudge: 0, step: 0, removed: 0, met: {}, lastN: ['slime'], lastT: '', seenEv: [], hist: [], B: null, stats: { ...ZERO } };
+    S.rng = mulberry(S); add(S, CFG.start); return S;
+  }
+  /* 存檔只在站與站之間，不含戰鬥。讀不懂的一律回傳 null */
+  const SAVE = 'mix3', save = S => JSON.stringify({ v: SAVE, ...S, rng: undefined, B: undefined, pool: S.pool.map(c => c.id) });
+  function load(txt) {
+    try {
+      const { v, ...d } = JSON.parse(txt);
+      if (v !== SAVE || ![d.rs, d.hp, d.maxHp, d.gold, d.step, d.removed, d.power, d.grudge].every(Number.isFinite) || !PLAN[d.step] || d.hp <= 0 || d.pool.length < 3 || !d.pool.every(k => SYM[k]) || !d.relics.every(k => RELIC[k]) || !d.items.every(k => ITEM[k])) return null;
+      const S = { ...d, hist: d.hist || [], stats: { ...ZERO, ...d.stats }, B: null, pool: d.pool.map(mk) }; S.rng = mulberry(S); return S;
+    } catch (e) { return null; }
+  }
+  /* 起手三選一 */
+  function starts(S) { const a = shuffle(S.rng, Object.keys(CORE)), b = shuffle(S.rng, Object.keys(TWIST)); return [0, 1, 2].map(i => ({ core: a[i], twist: b[i] })); }
+  function begin(S, { core, twist }) {
+    const t = TWIST[twist]; add(S, CORE[core].add); if (t.add) add(S, t.add);
+    for (const k in t.drop || {}) for (let i = 0; i < t.drop[k]; i++) S.pool.splice(S.pool.findIndex(c => c.id === k), 1);
+    if (t.items) S.items.push(...t.items.map(k => k === '?' ? pickItem(S, 1)[0] : k)); if (t.gold) S.gold += t.gold; if (t.power) S.power += t.power; if (t.max) { S.maxHp += t.max; S.hp += t.max; } if (t.relic) S.relics.push(pickRelic(S, 1)[0]);
+  }
+  const half = x => x < 3 ? Math.max(.1, Math.round(x * 10) / 10) : Math.round(x * 2) / 2;      // 小賠率取到 0.1，堆很多件時才真的會變低
+  const power = (S, id = 'sword') => (1 + CFG.grow * S.step * (SYM[id].t === 'dmg' ? 1 : CFG.soft)) * (1 + S.power);
+  /* 賠率：帶越多件越低；走越遠越高 */
+  function odds(S, id, len, n = count(S, id)) {
+    const f = Math.min(CFG.maxRate, Math.max(CFG.minRate, (CFG.normal / Math.max(1, n)) ** (CFG.slope * (n > CFG.normal ? CFG.steep[len] : 1))));
+    return half(CFG.pay[len] * SYM[id].r[len - 3] * f * power(S, id) * (len === 5 && has(S, 'medal') || len === 3 && has(S, 'fang') ? 1.5 : 1));
+  }
+
+  /* 丟一次（不加注）至少中一條 id 的機率；id 空白 = 中任何一條。extra：假設多帶這些東西。給獎勵卡顯示用，不動到 S 的亂數 */
+  function rate(S, id, extra = {}, tries = 3000) {
+    const bag = S.pool.map(c => c.id), rng = mulberry({ rs: 1 }), all = has(S, 'pair') ? [...LINES, ...VERT] : LINES; for (const k in extra) for (let i = 0; i < extra[k]; i++) bag.push(k);
+    while (bag.length < N) bag.push(''); const ids = id ? [id] : [...new Set(bag)].filter(k => k && k !== 'wild' && k !== 'slime'); let hit = 0;
+    const on = (L, k) => { let len = 0, real = 0; for (const i of L) { const b = bag[i]; if (b === k || b === 'wild') { len++; if (b === k) real = 1; if (len >= 3 && real) return true; } else len = real = 0; } return false; };
+    for (let t = 0; t < tries; t++) { for (let i = 0; i < N; i++) { const j = i + Math.floor(rng() * (bag.length - i)), b = bag[i]; bag[i] = bag[j]; bag[j] = b; } if (ids.some(k => all.some(L => on(L, k)))) hit++; }
+    return hit / tries;
+  }
+
+  /* ===== 路線 ===== */
+  function doors(S) {
+    const { d: plan, z } = PLAN[S.step], okEv = Object.keys(EVENT).filter(k => !EVENT[k].z || EVENT[k].z.includes(z));
+    const evs = shuffle(S.rng, okEv).sort((a, b) => S.seenEv.lastIndexOf(b) - S.seenEv.lastIndexOf(a)), normals = shuffle(S.rng, Object.keys(ENEMY).filter(k => !ENEMY[k].boss && !S.lastN.includes(k)));
+    return plan.map(p => p === 'first' ? { type: 'fight', key: 'slime' } : p === 'n' ? { type: 'fight', key: normals.pop() } : p === 'e' ? { type: 'fight', elite: true, key: normals.pop(), trait: shuffle(S.rng, Object.keys(TRAIT).filter(k => k !== S.lastT))[0] } : p[0] === 'b' ? { type: 'fight', boss: true, key: p.slice(2) } : p === 'ev' ? { type: 'event', key: evs.pop() } : { type: p });
+  }
+
+  /* ===== 戰鬥 ===== */
+  function startFight(S, key = 'slime', trait = '') {
+    const d = ENEMY[key], lv = level(S), hp = Math.round(d.hp * (d.boss ? 1 : (1 + lv * CFG.hpGrow[0] + lv * lv * CFG.hpGrow[1]) * CFG.hpZ[zone(S)]) * CFG.foeHp[zone(S)] * (trait ? CFG.eliteHp : 1));
+    S.met[key] = (S.met[key] || 0) + 1; if (trait) S.lastT = trait; if (!d.boss) S.lastN = [...S.lastN, key].slice(-2);
+    S.B = { key, trait, z: zone(S), name: (trait ? TRAIT[trait].name : '') + d.name, hp, max: hp, gates: (d.gate || CFG[trait ? 'gateE' : 'gateN'][zone(S)]).map(g => Math.round(hp * g)), broke: 0, calmFor: 0, armor: 0, turn: 0, bag: S.pool.slice(), cells: Array(N).fill(null), phase: 'bet', bet: 0, all: false, paid: 0, spent: 0, raises: 0, jam: -1, freeUp: false, oil: has(S, 'oil'), mirror: false, guard: 0, lastRule: '', intent: null, kept: 0, last: 0, calm: false };
+    S.B.calmFor = CFG.tired + S.B.gates.length; nextTurn(S); return S.B;
+  }
+  function nextTurn(S) {
+    const B = S.B, d = ENEMY[B.key], it = { ...d.moves[B.turn % d.moves.length] }, lv = level(S), up = 1 + lv * CFG.atkGrow[0] + lv * lv * CFG.atkGrow[1]; B.last = B.turn ? B.bet : 0; B.calm = B.turn > 0 && !B.raises; B.turn++; S.stats.turns++;
+    const over = Math.max(0, B.turn - B.calmFor) * CFG.tiredAtk[B.z];
+    it.atk = Math.round(it.atk * (d.boss ? 1 : up)) + over + (d.rage ? d.rage.atk * B.broke : 0) + (B.trait === 'mad' ? (B.turn - 1) * CFG.tiredAtk[B.z] : 0); it.over = over > 0;
+    if (it.grab) it.grab = Math.round(it.grab * up);
+    if (has(S, 'shell')) { it.atk = Math.ceil(it.atk * .75); if (it.grab) it.grab = Math.ceil(it.grab * .75); }
+    if (it.rule) { const rs = Object.keys(RULE).filter(r => r !== B.lastRule); it.rule = B.lastRule = rs[Math.floor(S.rng() * rs.length)]; }
+    B.jam = it.jam ? (S.rng() < .5 ? 0 : 4) : -1; B.armor = B.trait === 'hard' ? CFG.armor[B.z] : 0;
+    B.intent = it; B.bet = B.paid = B.raises = B.guard = B.kept = 0; B.all = B.freeUp = B.mirror = false; B.phase = 'bet';
+  }
+  /* 血分段：打到段落就停住，多的傷害不算。回傳這一下有沒有打破一段 */
+  const room = B => B.hp - (B.gates[0] || 0);
+  function wound(B, v) { const stop = B.gates.length > 0 && v >= room(B); B.hp = stop ? B.gates.shift() : Math.max(0, B.hp - v); B.broke += stop; return stop; }
+  const foeAtk = S => S.B.intent.atk + (S.B.intent.grab || 0) * S.B.raises;
+
+  /* 可以押多少：最少要留 1 滴。只剩 1 滴時免費丟一把 */
+  const bets = S => CFG.bets[S.B ? S.B.z : zone(S)];
+  const canBet = (S, n) => n > 0 && S.hp > n, allIn = S => S.hp - 1;
+  function roll(S, cells, hold, rng = S.rng) {
+    const J = S.B.jam, used = new Set(), open = []; cells.forEach((c, i) => { const col = Math.floor(i / 3); if (col === J) return; if (hold[col]) { if (c) used.add(c.u); } else open.push(i); });
+    const av = shuffle(rng, S.B.bag.filter(c => !used.has(c.u))).slice(0, open.length); while (av.length < open.length) av.push(null); shuffle(rng, av);
+    const out = cells.map((c, i) => Math.floor(i / 3) === J ? null : c); open.forEach((i, k) => out[i] = av[k]); return out;
+  }
+  /* 必中大的：排出一招（兩種線），武器夠 4 件就給 4 連；湊不出兩種線時只給武器 4 連。都排不出來就回傳 null */
+  function sure(S) {
+    const B = S.B, rule = B.intent.rule, J = B.jam, by = {}; for (const c of S.B.bag) if (c.id !== 'slime') (by[c.id] ||= []).push(c);
+    const free = [0, 1, 2, 3, 4].filter(c => c !== J), have = (k, n) => by[k] && by[k].length >= n && !(rule === 'noheal' && k === 'heart'), ks = Object.keys(by).filter(k => k !== 'wild'), arm = ks.filter(k => SYM[k].t === 'dmg'), plans = [], w = k => have(k, 4) ? 4 : 3, val = (k, n) => odds(S, k, n);
+    /* 每種排法估一個分數，挑最好的：武器盡量 4 連，再配第二種線 */
+    if (rule !== 'no3') for (const a of arm) { if (!have(a, 3)) continue; const n = w(a), v = val(a, n); if (have('shield', 3)) plans.push([v + val('shield', 3), [a, n], ['shield', 3]]); if (a === 'skull' && have('heart', 3)) plans.push([v + val('heart', 3), [a, n], ['heart', 3]]); for (const b of arm) if (b !== a && have(b, 3)) plans.push([(v + val(b, 3)) * (1 + MOVE.duo.more), [a, n], [b, 3]]); }
+    if (!plans.length) for (const k of arm.length ? arm : ks) if (have(k, 4)) plans.push([val(k, 4), [k, 4]]);
+    if (!plans.length) return null; const plan = plans.sort((x, y) => y[0] - x[0])[0].slice(1), rows = shuffle(S.rng, [0, 1, 2]), out = Array(N).fill(null), used = new Set();
+    plan.forEach(([k, n], i) => { const at = Math.floor(S.rng() * (free.length - n + 1)); by[k].slice(0, n).forEach((c, j) => { out[free[at + j] * 3 + rows[i]] = c; used.add(c.u); }); });
+    const open = free.flatMap(c => [0, 1, 2].map(r => c * 3 + r)).filter(i => !out[i]), rest = shuffle(S.rng, B.bag.filter(c => !used.has(c.u))).slice(0, open.length); while (rest.length < open.length) rest.push(null); shuffle(S.rng, rest); open.forEach((i, k) => out[i] = rest[k]); return out;
+  }
+  /* 沒發動招式就累積不甘心，完全沒中加得更多。回傳這次加了多少 */
+  function sulk(S) { const B = S.B, g0 = S.grudge; const ls = lines(S, B.cells); if (!active(ls).length) S.grudge = Math.min(100, S.grudge + (ls.length ? CFG.grudgeLine : CFG.grudge)); return B.sulk = S.grudge - g0; }
+  function bet(S, n) {                                              // n = 押幾滴；只剩 1 滴時 n 傳 0
+    const B = S.B; if (B.phase !== 'bet') return false;
+    if (S.hp <= 1) B.bet = bets(S)[0];
+    else { if (!canBet(S, n)) return false; B.all = n === allIn(S); if (B.all) S.stats.all++; B.bet = n; S.hp -= n; B.paid = n; B.spent += n; S.stats.bet += n; }
+    const big = S.grudge >= 100 ? sure(S) : null; B.sure = !!big; B.phase = 'choose'; if (big) { B.cells = big; S.grudge = 0; B.sulk = 0; } else { B.cells = roll(S, B.cells, [0, 0, 0, 0, 0]); sulk(S); } return true;
+  }
+  const raiseMul = (S, n) => 1 + (CFG.raise + (has(S, 'blood') ? .25 : 0)) * n;
+  const maxRaise = S => Math.max(0, Math.min(S.B.intent.cap || 9, has(S, 'chain') ? 1 : 9, CFG.maxRaise - (S.B.trait === 'quick' ? 1 : 0)));
+  const freeFirst = S => (has(S, 'drunk') || has(S, 'chain')) && !S.B.raises, kept = (S, hold) => hold.filter((h, i) => h && i !== S.B.jam).length;
+  function raiseCost(S) { const B = S.B; if (B.freeUp || B.oil || freeFirst(S)) return 0; return Math.ceil(B.bet * (has(S, 'fin') ? .7 : 1) * (B.intent.rule === 'tax' ? 2 : 1)); }
+  const canRaise = S => { const c = raiseCost(S); return S.B.phase === 'choose' && S.B.raises < maxRaise(S) && (!c || S.B.paid > 0 && S.hp > c); };
+  function pay(S) { const B = S.B, c = raiseCost(S); if (!c) { if (freeFirst(S)) ; else if (B.freeUp) B.freeUp = false; else B.oil = false; } S.hp -= c; B.paid += c; B.spent += c; S.stats.bet += c; S.stats.up += c; B.raises++; return c; }
+  function raise(S, hold) { const B = S.B; if (!canRaise(S) || hold.every((h, i) => h || i === B.jam)) return false; pay(S); B.kept = kept(S, hold); B.cells = roll(S, B.cells, hold); B.sure = false; sulk(S); return true; }
+
+  /* ===== 結算（預覽也用這個） ===== */
+  function lines(S, cells) {
+    const out = [], n = {}, rule = S.B && S.B.intent ? S.B.intent.rule : ''; for (const c of S.pool) n[c.id] = (n[c.id] || 0) + 1;
+    const all = [...ROWS, ...(rule === 'nodiag' ? [] : DIAG), ...(has(S, 'pair') ? VERT : [])];
+    for (const L of all) {
+      let best = null; const ids = L.map(i => cells[i] && cells[i].id);
+      for (const id of new Set(ids)) { if (!id || id === 'wild' || id === 'slime' || rule === 'noheal' && id === 'heart') continue;
+        for (let i = 0; i < L.length;) { let j = i, real = 0; while (j < L.length && (ids[j] === id || ids[j] === 'wild')) { real += ids[j] === id; j++; }
+          if (j - i >= (rule === 'no3' ? 4 : 3) && real) { const at = L.slice(i, j), o = odds(S, id, j - i, n[id]) * (has(S, 'core') && at.includes(7) ? WAY.core : 1); if (!best || o > best.odds) best = { id, len: j - i, odds: o, at }; } i = Math.max(j, i + 1); } }
+      if (best) out.push(best);
+    }
+    return out;
+  }
+  /* 整盤倍率：[名稱, 倍率] */
+  const mults = (S, ls, cells) => { const B = S.B, gap = has(S, 'hollow') ? cells.filter((c, i) => !c && Math.floor(i / 3) !== B.jam).length : 0; return [['加注', raiseMul(S, B.raises)], ['殘血', S.hp <= S.maxHp * CFG.danger ? CFG.dangerMul : 1], ['孤注一擲', B.all && has(S, 'greed') ? 1.5 : 1], ['先聲奪人', B.turn === 1 && has(S, 'first') ? 1.5 : 1], ['小丑帽', ls.length >= 3 && has(S, 'juggler') ? 1.5 : 1], ['空酒瓶', 1 + gap * WAY.hollow], ['長釘', has(S, 'nail') ? 1 + (B.kept || 0) * WAY.nail : 1], ['深呼吸', has(S, 'calm') && B.calm ? WAY.calm : 1], ['貪杯', has(S, 'ladder') && B.last && B.bet > B.last ? WAY.ladder : 1], ['大雜燴', has(S, 'feast') && new Set(cells.filter(c => c && c.id !== 'slime').map(c => c.id)).size >= WAY.kinds ? WAY.feast : 1]].filter(m => m[1] !== 1); };
+  function resolve(S, cells = S.B.cells) {
+    const B = S.B, ls = lines(S, cells), m = mults(S, ls, cells), all = m.reduce((a, x) => a * x[1], 1), k = B.bet * all, foe = B.intent.weak ? 2 : B.intent.guard ? .5 : 1, sum = { dmg: 0, block: 0, heal: 0 }, mv = active(ls), on2 = k => mv.includes(k); let hurt = 0, top = 0;
+    for (const l of ls) { sum[SYM[l.id].t] += l.odds; hurt += Math.ceil(B.bet * (SYM[l.id].hurt || 0)); top = Math.max(top, l.len); }
+    const on = new Set(ls.flatMap(l => l.at)), off = t => [...cells.keys()].filter(i => cells[i] && !on.has(i) && SYM[cells[i].id].t === t), loose = off('dmg'), each = CFG.chip[B.z] * (has(S, 'whet') ? 2 : 1), chip = loose.length * each;
+    const block = Math.round(sum.block * k) + B.guard + (has(S, 'plate') ? off('block').length * CFG.chip[B.z] : 0), more = on2('duo') ? sum.dmg * k * MOVE.duo.more : 0, dmg = Math.round((sum.dmg * k + more + chip + (has(S, 'edge') ? block : 0) + (has(S, 'ember') ? sum.heal * k : 0)) * foe), net = Math.max(0, dmg - B.armor);
+    const back = on2('counter') && !B.mirror ? Math.round(Math.min(block, foeAtk(S)) * MOVE.counter.back) : 0, suck = on2('drain') ? Math.round(Math.min(net, room(B)) * MOVE.drain.suck) : 0; if (on2('drain')) hurt = 0;
+    return { lines: ls, moves: mv, more: Math.round(more * foe), back, suck, m, sum, loose, each, chip, top, hurt, all, odds: (sum.dmg + sum.block + sum.heal) * all, dmg, net, kill: !B.gates.length && net >= B.hp, stop: B.gates.length > 0 && net >= room(B), block, heal: Math.round(sum.heal * k) + suck };
+  }
+
+  /* 把總傷害拆成一下一下，給演出用：每條線各一下，由小到大，加起來剛好等於 r.net。擦傷排最前面，護甲從前面開始扣 */
+  function hits(S, r) {
+    const B = S.B, k = B.bet * r.all, foe = B.intent.weak ? 2 : B.intent.guard ? .5 : 1, a = r.lines.filter(l => SYM[l.id].t === 'dmg' || SYM[l.id].t === 'heal' && has(S, 'ember')).map(l => ({ id: l.id, len: l.len, at: l.at, raw: l.odds * k * foe }));
+    if (r.block && has(S, 'edge')) a.push({ id: 'shield', len: 3, at: [], raw: r.block * foe }); a.sort((x, y) => x.raw - y.raw); if (r.more) { const l = r.lines.filter(l => SYM[l.id].t === 'dmg').sort((x, y) => y.odds - x.odds); a.push({ id: l[0].id, len: 4, at: [...new Set(l.flatMap(x => x.at))], raw: r.lines.reduce((q, x) => q + (SYM[x.id].t === 'dmg' ? x.odds : 0), 0) * k * MOVE.duo.more * foe }); }      // 追擊放最後，當作收尾的重擊
+    if (r.chip) a.unshift({ id: '', len: 0, at: r.loose, raw: r.chip * foe });
+    let sum = 0, done = 0, arm = r.dmg - r.net; return a.map((h, i) => { sum += h.raw; let v = (i === a.length - 1 ? r.dmg : Math.min(r.dmg, Math.round(sum))) - done; done += v; const c = Math.min(arm, v); arm -= c; return { id: h.id, len: h.len, at: h.at, v: v - c }; });
+  }
+  /* 出招，順便記下最近三回合，給結束畫面回顧 */
+  function strike(S) {
+    const B = S.B; if (B.phase !== 'choose') return null; const { turn, bet, raises, paid, all, name } = B, hs = hits(S, resolve(S)), o = act(S), sum = (t, k = 'v') => o.log.reduce((a, e) => a + (e.t === t ? e[k] || 0 : 0), 0), i = o.log.findIndex(e => e.t === 'attack'), st = S.stats;
+    const h = { turn, name, bet, raises, paid, all, top: o.r.top, dmg: o.r.net, block: o.r.block, heal: o.r.heal, back: o.log.reduce((a, e) => a + (e.t === 'back' && !e.foe ? e.v : 0), 0) + sum('gate', 'got'), lost: sum('attack', 'd') + sum('hurt') + sum('reflect'), hp: S.hp, over: o.end === 'lose' ? o.log[i].d - (i ? o.log[i - 1].hp : S.hp0) + 1 : 0 };
+    st.took += h.lost - Math.max(0, h.over - 1); st.back += Math.min(h.heal, S.maxHp) + h.back + sum('win', 'got'); S.hist = [...S.hist, h].slice(-3); delete S.hp0; o.hits = hs; return o;
+  }
+  /* 輸了之後給一句建議：只講從紀錄看得出來的事 */
+  function advice(S) {
+    const h = S.hist[S.hist.length - 1], a = S.hist, sum = k => a.reduce((x, y) => x + y[k], 0), up = a.reduce((x, y) => x + Math.max(0, y.paid - y.bet), 0); if (!h) return '';
+    if (S.items.includes('mirror')) return '背包裡的<b>鏡子</b>沒用到。它可以把最後那一擊整個彈回去。';
+    if (S.items.includes('potion')) return '背包裡還有<b>魔女藥水</b>。喝藥水不花回合，血少的時候先喝再押。';
+    if (!h.block && !h.heal && !h.back && h.paid - h.over >= CFG.bets[S.B.z][0]) return `最後一回合只要少付 <b>${h.over}</b> 滴血，就能撐過那一下。`;
+    if (h.turn > S.B.calmFor + 1) return `這場拖到第 <b>${h.turn}</b> 回合。超過 ${S.B.calmFor} 回合敵人會越打越痛，要趁牠露出破綻時押大。`;
+    if (up > sum('lost')) return `最後 ${a.length} 回合光是加注就花了 <b>${up}</b> 滴血，比被打掉的還多。`;
+    return sum('block') ? '盾有擋到，但血還是不夠。血少時先押小的，等牠露出破綻再押大。' : `最後 ${a.length} 回合都沒有湊到盾。多留意牠「即將攻擊」的數字，血少時先求擋住。`;
+  }
+  function act(S) {
+    const B = S.B; S.hp0 = S.hp;
+    const r = resolve(S), it = B.intent, atk = foeAtk(S), log = [], push = (t, o = {}) => log.push({ t, ...o, hp: S.hp, ehp: B.hp }), st = S.stats, heal = v => { const h = S.hp; S.hp = Math.min(S.maxHp, S.hp + v); return S.hp - h; };
+    const win = over => { const back = Math.floor(B.spent * CFG.refund), sp = Math.min(CFG.spillMax[B.z], Math.floor(over * CFG.spill)), got = heal(back + sp); B.phase = 'won'; st.kills++; push('win', { back, spill: sp, got }); return { r, log, end: 'win' }; };
+    B.phase = 'busy'; st.hit = Math.max(st.hit, r.net); st.odds = Math.max(st.odds, r.odds); st.jack += r.lines.filter(l => l.len === 5).length;
+    if (!r.lines.length) { push('miss'); if (has(S, 'echo') && B.paid) { const v = heal(Math.floor(B.paid / 2)); if (v) push('back', { v }); } }
+    if (r.top >= 4 && has(S, 'vamp') && B.paid) { const v = heal(Math.floor(B.paid / 2)); if (v) push('back', { v }); }
+    if (r.hurt) { S.hp = Math.max(1, S.hp - r.hurt); push('hurt', { v: r.hurt }); }
+    if (r.heal) { heal(r.heal); push('heal', { v: r.heal }); }
+    if (r.block) push('block', { v: r.block });
+    const b0 = B.broke; if (r.dmg) { const over = Math.max(0, r.net - B.hp); wound(B, r.net); push('hit', { v: r.net, armor: r.dmg - r.net }); if (!B.hp) return win(over); }
+    if (it.reflect && r.net) { const v = Math.min(S.hp - 1, Math.round(r.net * it.reflect), 12); if (v > 0) { S.hp -= v; push('reflect', { v }); } }
+    if (it.sip && !r.lines.length && B.paid) { const v = Math.min(B.paid, B.max - B.hp); B.hp += v; if (v) push('sip', { v }); }
+    if (it.goo) { for (let i = 0; i < it.goo; i++) B.bag.push(mk('slime')); push('goo', { v: it.goo }); }
+    const gate = () => { const got = heal(Math.floor(B.spent * CFG.refund)); B.spent = 0; push('gate', { got, left: B.gates.length + 1 }); };
+    if (B.broke > b0) gate();
+    if (B.mirror) { wound(B, atk); push('mirror', { v: atk }); if (!B.hp) return win(0); }
+    else if (atk) {
+      const b = Math.min(r.block, atk), d = atk - b; S.hp = Math.max(0, S.hp - d); push('attack', { b, d }); if (!S.hp) { B.phase = 'lost'; push('lose'); return { r, log, end: 'lose' }; }
+      if (it.drain && d) { const v = Math.min(d, B.max - B.hp); B.hp += v; if (v) push('sip', { v, drain: 1 }); }
+      if (r.back) { const b1 = B.broke, over = Math.max(0, r.back - B.hp); wound(B, r.back); push('back', { v: r.back, foe: 1 }); if (!B.hp) return win(over); if (B.broke > b1) gate(); }      // 反擊：先擋下來，再打回去
+    }
+    const rg = ENEMY[B.key].rage; if (rg && B.broke > b0) push('angry', { text: [].concat(rg.t)[b0] || [].concat(rg.t)[0] });
+    nextTurn(S); push('turn'); return { r, log, end: '' };
+  }
+
+  /* ===== 背包 ===== */
+  const full = S => S.items.length >= CFG.slots;
+  /* 現在不能用的話回傳原因，可以用回傳空字串 */
+  function cantUse(S, i) {
+    const id = S.items[i], B = S.B, fight = B && (B.phase === 'bet' || B.phase === 'choose'); if (!id) return '空的';
+    if (id === 'potion') return S.hp >= S.maxHp ? '血是滿的' : B && (B.phase === 'busy' || B.phase === 'lost') ? '現在不能用' : '';
+    if (!fight) return '戰鬥中才能用'; if (id === 'magnet' && B.phase !== 'choose') return '丟出來之後才能用';
+    if (id === 'clock') return B.freeUp ? '已經用了' : B.phase === 'choose' && B.raises >= maxRaise(S) ? '這回合不能再加注' : !maxRaise(S) ? '這回合不能加注' : '';
+    if (id === 'stone') return B.intent.weak ? '牠已經露出破綻了' : ''; if (id === 'mirror') return B.mirror ? '已經用了' : ''; return '';
+  }
+  function use(S, i) {
+    if (cantUse(S, i)) return null; const id = S.items[i], B = S.B, o = { id }; S.items.splice(i, 1); S.stats.used++;
+    if (id === 'potion') { const h = S.hp; S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .35)); o.v = S.hp - h; }
+    if (id === 'clock') B.freeUp = true; if (id === 'mirror') B.mirror = true; if (id === 'thorn') B.guard += o.v = ITEM.thorn.v[B.z];
+    if (id === 'stone') { B.intent.weak = 1; delete B.intent.guard; }
+    if (id === 'magnet') { const w = mk('wild'); let best = -1; B.cells.forEach((c, k) => { if (Math.floor(k / 3) === B.jam || c && c.id === 'wild') return; const t = B.cells.slice(); t[k] = w; const r = resolve(S, t), v = r.net + r.block * .7 + r.heal * .7; if (v > best) { best = v; o.at = k; } }); B.cells = B.cells.slice(); B.cells[o.at] = w; }
+    return o;
+  }
+  const drop = (S, i) => S.items.splice(i, 1);
+
+  /* ===== 戰後、商店、事件 ===== */
+  const packs = (S, n = 3) => shuffle(S.rng, Object.keys(PACK)).slice(0, n);
+  const pickItem = (S, n) => { const a = shuffle(S.rng, Object.keys(ITEM)); return S.rng() < .35 && !a.slice(0, n).includes('potion') ? ['potion', ...a.slice(0, n - 1)] : a.slice(0, n); };   // 藥水多一點機會
+  const pickRelic = (S, n) => { const a = shuffle(S.rng, Object.keys(RELIC).filter(r => !RELIC[r].boon && !has(S, r))), o = a.slice(0, n), w = a.find(r => RELIC[r].way); if (n > 1 && w && !o.some(r => RELIC[r].way)) o[Math.floor(S.rng() * o.length)] = w; return o; }, pickBoon = (S, n) => shuffle(S.rng, Object.keys(RELIC).filter(r => RELIC[r].boon && !has(S, r))).slice(0, n);
+  /* 打贏：休息、金幣、三組收藏＋一件道具選一。精英另外選寶物；頭目補滿血、加上限、選魔王之力 */
+  function reward(S) {
+    const B = S.B, d = ENEMY[B.key], gold = (d.boss ? CFG.gold.b : B.trait ? CFG.gold.e : CFG.gold.n) + (d.gold || 0) + (has(S, 'piggy') ? 1 : 0), h0 = S.hp; S.gold += gold;
+    if (d.boss) { S.maxHp += CFG.clearMax; S.hp = S.maxHp; } else S.hp = Math.min(S.maxHp, S.hp + CFG.rest[B.z]);
+    return { gold, heal: S.hp - h0, relics: B.trait ? pickRelic(S, 3) : [], boons: d.boss ? pickBoon(S, 3) : [], ...offer(S) };
+  }
+  const offer = S => ({ packs: packs(S), item: pickItem(S, 1)[0] });
+  const canAgain = S => S.hp > CFG.again;
+  const removePrice = S => CFG.price.remove + S.removed, canRemove = S => S.pool.length > CFG.minPool;
+  function removeSym(S, id) { if (!canRemove(S)) return false; const i = S.pool.findIndex(c => c.id === id); if (i < 0) return false; S.pool.splice(i, 1); return true; }
+  const shop = S => ({ packs: packs(S, 2).map(id => ({ id })), items: pickItem(S, 3).map(id => ({ id })), relic: pickRelic(S, 1).map(id => ({ id }))[0], healed: false, removed: false });
+  const evHp = (S, n) => Math.round(n * CFG.evCost[zone(S)]);
+  /* 事件：付血、照機率開獎，直接套用數字類的結果；要挑東西的（item、relic、remove、copy）回傳給畫面處理 */
+  function choose(S, key, i) {
+    const o = EVENT[key].opt[i], cost = evHp(S, o.hp); if (S.hp <= cost) return null; S.hp -= cost; S.seenEv.push(key);
+    let x = S.rng(), k = 0; while (k < o.out.length - 1 && x >= o.out[k][0]) x -= o.out[k++][0]; const [, g, t] = o.out[k], h0 = S.hp;
+    if (g.max) { S.maxHp += g.max; S.hp += g.max; } if (g.hp) S.hp = Math.max(1, Math.min(S.maxHp, S.hp + evHp(S, g.hp))); if (g.gold) S.gold += g.gold; if (g.add) add(S, g.add);
+    const relics = g.relic ? pickRelic(S, 3) : [];
+    return { get: g, t, k, cost, dhp: S.hp - h0, good: k === 0, relics, items: g.item ? pickItem(S, 3) : [] };
+  }
+
+  /* 停輪時的懸念：已經停好的欄位 done，下一個停的是 c。回傳湊出更長連線的機率 */
+  function reach(S, cells, done, c, tries = 240) {
+    const used = new Set(), J = S.B.jam, show = cells.map((x, i) => done[Math.floor(i / 3)] ? x : null); show.forEach(x => x && used.add(x.u));
+    const left = S.B.bag.filter(x => !used.has(x.u)), slots = 3 * [0, 1, 2, 3, 4].filter(i => !done[i] && i !== J).length, had = lines(S, show), old = active(had), base = Math.max(0, ...had.map(l => l.len)), by = {}, mv = {};
+    for (let t = 0; t < tries; t++) { const b = show.slice(), bag = left.slice(); let room = slots;
+      for (let r = 0; r < 3; r++) { const i = Math.floor(Math.random() * Math.max(room, bag.length)); room--; if (i < bag.length) b[c * 3 + r] = bag.splice(i, 1)[0]; }
+      const ls = lines(S, b); for (const k of active(ls)) if (!old.includes(k)) mv[k] = (mv[k] || 0) + 1; const l = ls.filter(l => l.len > base && l.at.some(i => Math.floor(i / 3) === c)).sort((x, y) => y.len - x.len)[0]; if (l) { (by[l.len] ||= { n: 0, id: l.id }).n++; } }
+    const top = Math.max(0, ...Object.keys(by).map(Number)), m = Object.keys(mv).sort((x, y) => mv[y] - mv[x])[0], move = m ? { id: m, p: mv[m] / tries } : null; if (!top) return move && { len: 0, id: '', p: 0, any: 0, move };
+    let n = 0; for (const k in by) n += by[k].n; return { len: top, id: by[top].id, p: by[top].n / tries, any: n / tries, move };
+  }
+
+  return { MOVE, need, active, sure, CFG, SYM, ITEM, RELIC, ENEMY, TRAIT, RULE, PLAN, ZONE, PACK, CORE, TWIST, EVENT, LINES, N, itemDesc, place, zone, level, power, has, newRun, save, load, starts, begin, add, count, odds, rate, doors, startFight, foeAtk, room, bets, canBet, allIn, bet, maxRaise, raiseMul, raiseCost, canRaise, raise, kept, WAY, advice, roll, lines, resolve, strike, full, cantUse, use, drop, reward, offer, canAgain, removePrice, canRemove, removeSym, shop, pickItem, pickRelic, evHp, choose, reach };
+})();
+if (typeof module !== 'undefined') module.exports = G;
