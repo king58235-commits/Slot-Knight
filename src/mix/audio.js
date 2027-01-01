@@ -13,17 +13,19 @@ const Snd = (() => {
     } catch (e) { ac = null; }
   }
   const ok = () => ac && on;
+  /* 左右方位：停輪從左排到右，pan 為 −1～1，只影響接下來這一個音效 */
+  let pan = 0; const dest = () => { if (!pan || !ac.createStereoPanner) return out; const p = ac.createStereoPanner(); p.pan.value = pan; p.connect(out); return p; };
   function tone(f, { t = 0, d = .12, v = .3, type = 'triangle', to = 0, a = .003 } = {}) {
     if (!ok()) return; const n = ac.currentTime + t, os = ac.createOscillator(), g = ac.createGain();
     os.type = type; os.frequency.setValueAtTime(f, n); if (to) os.frequency.exponentialRampToValueAtTime(to, n + d);
     g.gain.setValueAtTime(0.0001, n); g.gain.linearRampToValueAtTime(v, n + a); g.gain.exponentialRampToValueAtTime(0.0001, n + d);
-    os.connect(g); g.connect(out); os.start(n); os.stop(n + d + .02);
+    os.connect(g); g.connect(dest()); os.start(n); os.stop(n + d + .02);
   }
   function hiss({ t = 0, d = .08, v = .3, f = 1800, q = 1, type = 'bandpass', to = 0 } = {}) {
     if (!ok()) return; const n = ac.currentTime + t, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
     s.buffer = noise; fl.type = type; fl.frequency.setValueAtTime(f, n); if (to) fl.frequency.exponentialRampToValueAtTime(to, n + d); fl.Q.value = q;
     g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(0.0001, n + d);
-    s.connect(fl); fl.connect(g); g.connect(out); s.start(n, Math.random() * .5); s.stop(n + d + .02);
+    s.connect(fl); fl.connect(g); g.connect(dest()); s.start(n, Math.random() * .5); s.stop(n + d + .02);
   }
   const PENTA = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047];
   const X = {
@@ -62,7 +64,10 @@ const Snd = (() => {
     ward: () => { [220, 330, 441].forEach(f => tone(f, { d: .5, v: .11, type: 'sine', a: .03 })); tone(90, { d: .14, v: .4, to: 60 }); },
     cure: () => [392, 494, 587].forEach((f, i) => tone(f, { t: i * .06, d: .55, v: .09, type: 'sine', a: .05 })),
     /* 停輪：ht 0～4，盤面越熱，落下來越重 */
-    thunk: ht => { tone(150 - ht * 8, { d: .1 + ht * .02, v: .6 + ht * .07, to: 40, type: 'sine' }); hiss({ d: .04, f: 1900, v: .3 + ht * .04 }); if (ht > 1) { hiss({ d: .1 + ht * .03, f: 420, v: .16 * ht, to: 90, q: .5, type: 'lowpass' }); tone(233, { d: .2 + ht * .05, v: .03 * ht, type: 'sine' }); } },
+    thunk: (ht, c = 2) => { pan = (c - 2) * .3; tone(150 - ht * 8 + (c - 2) * 5, { d: .1 + ht * .02, v: .6 + ht * .07, to: 40, type: 'sine' }); hiss({ d: .04, f: 1900, v: .3 + ht * .04 }); if (ht > 1) { hiss({ d: .1 + ht * .03, f: 420, v: .16 * ht, to: 90, q: .5, type: 'lowpass' }); tone(233, { d: .2 + ht * .05, v: .03 * ht, type: 'sine' }); } pan = 0; },
+    /* 倍率一項項加上去：金屬敲擊，越後面越重，不用音階 */
+    stack: (i, big) => { tone(120 + (i % 2) * 14, { d: .09 + i * .012, v: .42 + Math.min(.3, i * .07), to: 46, type: 'sine' }); hiss({ d: .05, f: 3000 - i * 220, v: .22 + Math.min(.2, i * .05), q: 1.6 }); if (big) tone(262, { d: .22, v: .05, type: 'sine' }); },
+    total: k => { tone(130, { d: .2 + k * .12, v: .85, to: 32, type: 'sine' }); hiss({ d: .05, f: 3800, v: .5, q: .5 }); hiss({ d: .14 + k * .14, f: 1000, v: .4 + k * .2, to: 120, q: .4, type: 'lowpass' }); },
     beat: v => { tone(74, { d: .16, v, to: 38, type: 'sine' }); tone(62, { t: .15, d: .18, v: v * .7, to: 34, type: 'sine' }); },
     tense: () => { [73, 110, 116].forEach(f => tone(f, { d: .5, v: .1, type: 'sawtooth', a: .02 })); hiss({ d: .32, f: 5200, v: .2, to: 900 }); },
     slam: k => { tone(140, { d: .22 + k * .05, v: .95, to: 30, type: 'sine' }); hiss({ d: .05, f: 3600, v: .6, q: .5 }); hiss({ d: .2 + k * .05, f: 900, v: .55, to: 110, q: .4, type: 'lowpass' }); [311, 466].forEach(f => tone(f, { d: .35, v: .05, type: 'sine' })); },

@@ -229,7 +229,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .fly.ouch::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;-webkit-text-stroke:16px #b80f3a}
 
 /* ===== 雙線招式試玩版：接在 bet/style.css 後面 ===== */
-#moves{position:absolute;right:8px;top:58px;width:138px;z-index:3;display:flex;flex-direction:column;gap:4px}#moves h5{margin:0;font-size:12.5px;font-weight:700;color:#fff;text-align:center;text-shadow:0 1px 3px #000,0 0 2px #000}
+#sidebar{position:absolute;right:8px;top:58px;width:138px;z-index:3}#moves{display:flex;flex-direction:column;gap:4px}#moves h5{margin:0;font-size:12.5px;font-weight:700;color:#fff;text-align:center;text-shadow:0 1px 3px #000,0 0 2px #000}
 .mv{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 5px 0 8px;background:#17142ed0;border:1px solid #d8b36a66;border-radius:8px;color:#b9c1dd}.mv b{font-size:14.5px;font-weight:900}.mv span{display:flex;align-items:center}.mv i{display:block;width:27px;height:27px;opacity:.38;filter:grayscale(.7)}.mv i.got{opacity:1;filter:drop-shadow(0 0 5px #ffd45a)}.mv .ic{width:27px;height:27px;object-fit:contain;display:block}.mv u{text-decoration:none;font-size:12px;font-weight:900;margin:0 1px}
 .mv.half{border-color:#d8b36a;color:#f3ecdc}.mv.on{background:#7a5a1e;border-color:#ffd45a;color:#fff;box-shadow:0 0 12px #ffd45a99}
 /* 爽感演出：熱度、閃光、聽牌、不甘心 */
@@ -237,6 +237,22 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #reels.tense .reel:not(.hot) .cell:not(.hit){filter:brightness(.42) saturate(.6)}#reels .cell{transition:filter .15s}#pre .tp{animation:tp .28s ease-in-out infinite alternate}@keyframes tp{to{transform:scale(1.06)}}
 #rage{position:relative;width:122px;height:22px;margin:4px auto 0;border-radius:7px;background:#17142ee6;border:1px solid #d8b36a88;overflow:hidden;cursor:help}#rage s{position:absolute;inset:0;background:linear-gradient(90deg,#7a1f4a,#ff4f7a);transform:scaleX(0);transform-origin:0 50%;transition:transform .12s}#rage b{position:relative;display:block;text-align:center;font:900 13px/20px "Microsoft JhengHei";color:#fff;text-shadow:0 1px 3px #000}
 #rage.full{overflow:visible;border-color:#ffd45a;animation:rg .42s ease-in-out infinite alternate}#rage.full s{border-radius:6px}@keyframes rg{from{box-shadow:0 0 4px #ff4f7a}to{box-shadow:0 0 18px 4px #ff4f7a}}#lord.mad .lf{filter:drop-shadow(0 0 14px #ff4f7a)}
+/* 聖光封印：斜的交叉封條，不用十字，免得和盾搞混 */
+#seals{position:absolute;inset:0;pointer-events:none;z-index:2}#seals i{position:absolute;width:82px;height:78px;margin:-39px 0 0 -41px;border-radius:12px;background:radial-gradient(circle,#4a3f63 0,#221c44 75%);box-shadow:inset 0 0 0 2px #ffe9a8cc,0 0 14px #ffe9a877;overflow:hidden}#seals i::before,#seals i::after{content:"";position:absolute;left:-20px;right:-20px;top:36px;height:6px;background:linear-gradient(90deg,#ffe9a8aa,#fff 50%,#ffe9a8aa);box-shadow:0 0 9px #ffe9a8}#seals i::before{transform:rotate(43deg)}#seals i::after{transform:rotate(-43deg)}
+/* 帶滿上限 */
+#pay td em{font-style:normal;font:900 10px "Microsoft JhengHei";color:#17142e;background:#e6bd62;border-radius:3px;padding:0 2px;margin-left:3px;vertical-align:1px}.pic #ov .card div.d p.cap{margin-top:4px;font-size:13px;color:#ffd45a}.card.mini[disabled]{opacity:.45}
+/* 武器種類 */
+.mv.kd{margin-top:3px;height:30px;cursor:help}.mv.kd span{font:700 17px var(--num);color:#b9c1dd}.mv.kd.got{border-color:#8df09a99;color:#f3ecdc}.mv.kd.got span{color:#8df09a}.pic #ov .card div.d p.cap.kn{color:#8df09a}
+/* 整盤倍率清單與算式 */
+#muls{margin-top:5px;border-radius:8px;overflow:hidden;background:#17142ed0;border:1px solid #d8b36a66;font-weight:700}#muls .mh{display:flex;justify-content:space-between;align-items:center;height:29px;padding:0 7px;background:#2b2456;color:#b9c1dd;font-size:13.5px;cursor:help}#muls .mh b{font:700 18px var(--num)}#muls .mh.got{color:#fff}#muls .mh.got b{color:#ffd45a}
+/* 算式：滑鼠移過去才顯示 */
+#pre .ask{cursor:help;pointer-events:auto}#tip .cr{display:flex;justify-content:space-between;gap:18px;line-height:1.55}#tip .cr b{display:inline;color:#8df09a;font-size:inherit;margin:0}#tip .ce{border-top:1px solid #d8b36a66;margin:5px 0 4px;padding-top:4px;color:#ffd45a;font-weight:700;white-space:nowrap}#tip .ce:empty{padding:0}
+/* RPG 招式式：只有敵人、連線和總傷害亮著 */
+#big{position:absolute;left:800px;top:322px;z-index:44;opacity:0;pointer-events:none;font:900 60px/1 var(--num);white-space:nowrap;-webkit-text-stroke:12px #17142e;paint-order:stroke fill;transform:translate(-50%,-50%)}
+.mtag{position:absolute;left:0;top:0;z-index:43;pointer-events:none;display:flex;align-items:center;gap:9px;padding:5px 14px 6px;border-radius:8px;background:#17142ef2;border:2px solid var(--c);box-shadow:0 0 18px var(--c);color:#fff;font:900 20px "Microsoft JhengHei";white-space:nowrap}.mtag b{font:900 27px/1 var(--num);color:#ffd45a}
+#wall::after,#pay,#intent,#note,#act,.holds,#lord,#pre{transition:opacity .16s}#stage.cine #wall::after{opacity:.62}#stage.cine.void #wall::after{opacity:.84}#stage.cine.black #wall::after{opacity:.97}#stage.cine #pay,#stage.cine #intent,#stage.cine #note,#stage.cine #act,#stage.cine .holds,#stage.cine #lord{opacity:.18}#stage.cine #pre{opacity:0}#stage.cine #reels .cell:not(.hit){filter:brightness(.3) saturate(.5)}#stage.cine .reel::before{filter:brightness(.5)}#stage.cine.void #reels{opacity:.45}
+#rift{position:absolute;inset:50px 0 0 428px;overflow:hidden;z-index:40;background:linear-gradient(147deg,var(--c) 30%,#fff 50%,var(--c) 70%)}
+#rift canvas{position:absolute;inset:0}
 </style>
 </head>
 <body>
@@ -252,27 +268,30 @@ const G = (() => {
   const CFG = {
     C: 5, R: 3, maxHp: 70,
     bets: [[2, 5, 10], [3, 7, 14], [4, 10, 20]],   // 另外永遠有「全押」：押到剩 1 滴。只剩 1 滴時免費丟一把，算押最小
-    pay: { 3: 1.5, 4: 6, 5: 25 },     // 連線的基本賠率
-    normal: 4, slope: 1.4,              // 同一種帶 normal 件時賠率不變；件數比 = (normal/件數)^slope
-    steep: { 3: 1, 4: 1.5, 5: 2 },     // 同一種帶超過 normal 件時，連線越長賠率降得越快（件數比再乘幾次方）。不然堆一種就能一直刷 5 連
-    minRate: 0.02, maxRate: 3,
+    pay: { 3: 1.6, 4: 5, 5: 16 },      // 連線的基本賠率
+    normal: 4, slope: 1.5,              // 同一種帶 normal 件時賠率不變；件數比 = (normal/件數)^slope
+    steep: { 3: 1, 4: 1.5, 5: 2.1 },    // 同一種帶超過 normal 件時，連線越長賠率降得越快（件數比再乘幾次方）。不然堆一種就能一直刷 5 連
+    minRate: 0.02, maxRate: 2,
     grow: 0.08, soft: 0.3,             // 每走一站，武器賠率 +8%；盾和紅心只長三成（不然後面一條紅心就補滿）
-    chip: [1, 2, 3],                  // 擦傷：沒連線的武器每件固定打幾點，和押多少無關（盾、紅心不算，不然押最小就能慢慢磨贏）
-    raise: 0.5, maxRaise: 3,          // 每次加注：再付一次同樣的血、重丟、整盤賠率 +50%
+    chip: [1, 2, 3], chipBet: 0.4,     // 擦傷：沒連線的武器每件打幾點 = 固定值 ＋ 押的血 × chipBet（無條件捨去）。固定值不能太高，不然每次押最小慢慢磨反而最好；盾、紅心不算
+    raise: 0.5, maxRaise: 3,          // 每次加注：再付一次同樣的血、重丟、整盤倍率 +50%
     danger: 0.3, dangerMul: 1.5,      // 生命在三成以下：賠率 ×1.5
     refund: 0.4, spill: 0.25, spillMax: [10, 12, 14],   // 打倒敵人：拿回這場押掉的四成；打超過的傷害四分之一變成血（有上限）
     rest: [13, 20, 30],               // 每場打完的休息
     tired: 4, tiredAtk: [2, 3, 4],    // 超過 4 回合（血每多一段多給 1 回合），敵人每回合攻擊再加這麼多（押最小慢慢磨會被打死）
     hpGrow: [0.3, 0.03], atkGrow: [0.2, 0.006], // 一般敵人的血、攻擊 × (1 + lv×前 + lv²×後)
     gateN: [[], [], [0.5]], gateE: [[], [0.5], [0.5]],   // 血分段（一般、精英；頭目寫在 ENEMY 的 gate）：一次最多打掉一段，打破一段先拿回押掉的四成
-    foeHp: [1.1, 1.35, 1.45],         // 所有敵人（含頭目）的血，各章再乘這個。招式讓輸出變高，用這個補回來
+    foeHp: [1, 1.3, 1.45],            // 所有敵人（含頭目）的血，各章再乘這個。招式讓輸出變高，用這個補回來
     hpZ: [1, 1, 0.75],                // 一般敵人的血，各章再乘這個（第三章分兩段，總量就少一點）
     eliteHp: 1, armor: [6, 14, 26],     // 精英的血（難在分段和特性，不加量）；硬皮的護甲
     clearMax: 15,                     // 打贏章節頭目：生命上限 +15，血補滿
-    start: { sword: 3, shield: 3, heart: 3 },
+    start: { sword: 3, shield: 3, heart: 3, wild: 1 },
     slots: 3, minPool: 8,             // 背包格數；收藏下限
     gold: { n: 1, e: 3, b: 5 }, price: { pack: 2, item: 2, relic: 5, heal: 2, remove: 2 },
     campHeal: 0.45, shopHeal: 0.35, again: 5,   // 營火、商店回血比例；花幾滴血重抽三選一
+    most: 10, mostWild: 3, wildRate: 0.8, ownPack: 1,   // 同一種最多帶幾件、幸運草最多幾片；收藏三選一時，幸運草只有這個機率留在候選裡。不設限後期每把都中；8 件 2 片又太難中。ownPack：保證至少一張是她帶最多的武器
+    addMul: true,                     // 整盤倍率用加的（+50% 和 +40% = ×1.9），不用乘的。乘的會疊到十幾倍，後期一下就是敵人總血量的好幾倍
+    kindNeed: 3, kindAdd: 0.2,        // 武器種類：同一種武器有 kindNeed 件才算一種，從第二種起每種讓整盤倍率 +kindAdd（看盾裡帶的，不看盤面；幸運草、盾、紅心不算）
     grudge: 34, grudgeLine: 12,       // 不甘心：每丟一次沒中（重丟也算）加 grudge；有連線但沒發動招式加 grudgeLine（後期幾乎每把都有線，只算沒中會永遠滿不了）。滿 100 之後下一次下注必中大的，跨戰鬥累積
     evCost: [1, 1.3, 1.6],            // 事件的扣血、回血倍率
   };
@@ -280,25 +299,28 @@ const G = (() => {
   const SYM = {
     sword:   { name: '劍',     t: 'dmg',   r: [1, 1, 1],       desc: '造成傷害。' },
     dagger:  { name: '飛刀',   t: 'dmg',   r: [1.5, 1, 0.5],   desc: '造成傷害。3 連賠得多，5 連賠得少。' },
-    bomb:    { name: '炸彈',   t: 'dmg',   r: [0.8, 2, 3],     desc: '造成傷害。3 連賠得少，4 連以上賠得多。' },
+    bomb:    { name: '炸彈',   t: 'dmg',   r: [0.8, 1.8, 2.2],     desc: '造成傷害。3 連賠得少，4 連以上賠得多。' },
     skull:   { name: '骷髏',   t: 'dmg',   r: [1.7, 1.7, 1.7], hurt: .5, desc: '賠率 1.7 倍，但每條線會反噬，扣她押的血的一半（不會致死）。' },
-    diamond: { name: '鑽石',   t: 'dmg',   r: [1.5, 2.2, 3],   desc: '造成傷害。比較難湊，但賠得多。' },
+    diamond: { name: '鑽石',   t: 'dmg',   r: [1.5, 2, 2.4],   desc: '造成傷害。比較難湊，但賠得多。' },
     shield:  { name: '盾',     t: 'block', r: [.6, .6, .6],       desc: '得到格擋，只擋這回合。' },
     heart:   { name: '紅心',   t: 'heal',  r: [0.75, 0.75, 0.75], desc: '回復生命。' },
-    wild:    { name: '幸運草', t: 'wild',  r: [1, 1, 1],       desc: '百搭：可以當成同一條線上的任何東西。' },
+    wild:    { name: '幸運草', t: 'wild',  r: [1, 1, 1],       desc: '百搭：可以當成同一條線上的任何東西。最多帶 3 片。' },
+    holy:    { name: '聖光封印', t: 'junk', r: [0, 0, 0],      desc: '這回合被聖光封住的格子，什麼都湊不了。' },
     slime:   { name: '黏液',   t: 'junk',  r: [0, 0, 0],       desc: '沒用的東西，只會佔位子。打完就消失。' },
   };
   /* 招式：盤面上同時有兩種線就觸發，三招都一直有效，可以一起觸發。need：要哪兩種線（dmg = 任何武器） */
   const MOVE = {
-    counter: { name: '反擊', need: ['dmg', 'shield'],  back: 2,   desc: () => `武器線＋盾線。擋下多少傷害，就 ${MOVE.counter.back} 倍打回去。` },
-    duo:     { name: '追擊', need: ['dmg', 'dmg'],     more: 1.5, desc: () => `兩種不同的武器線。再補一擊，威力是這些線加起來的 ${Math.round(MOVE.duo.more * 100)}%。` },
-    drain:   { name: '吸血', need: ['skull', 'heart'], suck: .1, desc: () => `骷髏線＋紅心線。骷髏不反噬，造成的傷害有 ${Math.round(MOVE.drain.suck * 100)}% 變成血。` },
+    counter: { name: '反擊', need: ['dmg', 'shield'],  back: 3,   desc: () => `武器線＋盾線。擋下多少傷害，就 ${MOVE.counter.back} 倍打回去。` },
+    duo:     { name: '追擊', need: ['dmg', 'dmg'],     more: 4, desc: () => `兩種不同的武器線。再補一擊，威力是較弱那種的 ${MOVE.duo.more} 倍。` },
+    drain:   { name: '吸血', need: ['skull', 'heart'], suck: .15, desc: () => `骷髏線＋紅心線。骷髏不反噬，造成的傷害有 ${Math.round(MOVE.drain.suck * 100)}% 變成血。` },
   };
   /* 每招的兩個條件各湊到了哪種線（沒有就是空字串）。畫面用它顯示還差什麼 */
   function need(ls) {
     const ids = [...new Set(ls.map(l => l.id))], arms = ids.filter(k => SYM[k].t === 'dmg'), at = k => ids.includes(k) ? k : '';
     return { counter: [arms[0] || '', at('shield')], duo: [arms[0] || '', arms[1] || ''], drain: [at('skull'), at('heart')] };
   }
+  /* 追擊看較弱的那種武器線：各種武器的賠率分開加總，取第二高的 */
+  const weaker = ls => { const t = {}; for (const l of ls) if (SYM[l.id].t === 'dmg') t[l.id] = (t[l.id] || 0) + l.odds; return Object.values(t).sort((a, b) => b - a)[1] || 0; };
   const active = ls => { const n = need(ls); return Object.keys(MOVE).filter(k => n[k].every(Boolean)); };
   /* 背包道具：不花回合。at：bet 下注前、roll 看到盤面後、any 隨時（包含路上） */
   const ITEM = {
@@ -316,7 +338,7 @@ const G = (() => {
     blood:   { ch: '契', name: '血契',       desc: '每次加注的賠率多 +25%。' },
     medal:   { ch: '章', name: '優等生獎章', desc: '5 連的賠率 ×1.5。' },
     fang:    { ch: '牙', name: '毒牙',       desc: '3 連的賠率 ×1.5。' },
-    juggler: { ch: '雜', name: '小丑帽',     desc: '同時中 3 條線以上，整盤賠率 ×1.5。' },
+    juggler: { ch: '雜', name: '小丑帽',     desc: '同時中 3 條線以上，整盤倍率 +50%。' },
     whet:    { ch: '磨', name: '磨刀石',     desc: '擦傷的傷害變 2 倍。' },
     plate:   { ch: '甲', name: '鐵板',       desc: '沒連線的盾，每件也能擋一點。' },
     shell:   { ch: '殼', name: '龜殼',       desc: '敵人的攻擊減少四分之一。' },
@@ -324,34 +346,34 @@ const G = (() => {
     vamp:    { ch: '血', name: '血酒杯',     desc: '湊出 4 連以上，拿回這回合押的血的一半。' },
     /* way = 會改變打法的寶物。三選一時保證至少出現一個 */
     chain:   { ch: '鎖', name: '鐵鎖鏈',     way: 1, desc: '每回合第一次加注不用付血，但每回合最多加注一次。' },
-    hollow:  { ch: '空', name: '空酒瓶',     way: 1, desc: '盤面上每有一個空格，整盤賠率 +10%。收藏越少越強。' },
+    hollow:  { ch: '空', name: '空酒瓶',     way: 1, desc: '盤面上每有一個空格，整盤倍率 +10%。收藏越少越強，被封住的格子也算。' },
     ember:   { ch: '燃', name: '燃燒的心',   way: 1, desc: '紅心連線時，也造成同樣的傷害。' },
-    nail:    { ch: '釘', name: '長釘',       way: 1, desc: '加注時，每留住一欄，這回合整盤賠率 +12%。' },
-    calm:    { ch: '靜', name: '深呼吸',     way: 1, desc: '這回合沒加注就出招，下回合整盤賠率 ×1.5。' },
-    ladder:  { ch: '升', name: '貪杯',       way: 1, desc: '押的血比上一回合多，整盤賠率 ×1.4。' },
+    nail:    { ch: '釘', name: '長釘',       way: 1, desc: '加注時，每留住一欄，這回合整盤倍率 +12%。' },
+    calm:    { ch: '靜', name: '深呼吸',     way: 1, desc: '這回合沒加注就出招，下回合整盤倍率 +50%。' },
+    ladder:  { ch: '升', name: '貪杯',       way: 1, desc: '押的血比上一回合多，整盤倍率 +40%。' },
     core:    { ch: '中', name: '準心',       way: 1, desc: '連線經過盤面正中央，那條線賠率 ×2。' },
-    feast:   { ch: '宴', name: '大雜燴',     way: 1, desc: '盤面上有 5 種以上的圖案，整盤賠率 ×1.4。' },
+    feast:   { ch: '宴', name: '大雜燴',     way: 1, desc: '盤面上有 5 種以上的圖案，整盤倍率 +40%。' },
     /* boon = 打贏章節頭目才會出現的魔王之力 */
     pair:    { ch: '直', name: '頂天立地',   boon: 1, desc: '同一欄上下三個一樣，也算 3 連。' },
     drunk:   { ch: '醉', name: '海量',       boon: 1, desc: '每回合第一次加注不用付血。' },
     echo:    { ch: '迴', name: '安慰獎',     boon: 1, desc: '沒連線時，拿回這回合押的血的一半。' },
     edge:    { ch: '刺', name: '盾擊',       boon: 1, desc: '得到多少格擋，就同時造成多少傷害。' },
-    greed:   { ch: '貪', name: '孤注一擲',   boon: 1, desc: '全押的時候，整盤賠率 ×1.5。' },
-    first:   { ch: '先', name: '先聲奪人',   boon: 1, desc: '每場戰鬥的第一回合，整盤賠率 ×1.5。' },
+    greed:   { ch: '貪', name: '孤注一擲',   boon: 1, desc: '全押的時候，整盤倍率 +50%。' },
+    first:   { ch: '先', name: '先聲奪人',   boon: 1, desc: '每場戰鬥的第一回合，整盤倍率 +50%。' },
   };
   const WAY = { hollow: .1, nail: .12, calm: 1.5, ladder: 1.4, core: 2, feast: 1.4, kinds: 5 };      // 上面那些寶物的數值，改了要連說明一起改
   /* gate：血分段的位置（佔總血量的比例），每打破一段攻擊加 rage.atk。weak 破綻：傷害 ×2；guard 防備：傷害減半；sip：沒中的話，牠喝掉押的血；goo：塞黏液進盾裡；
      cap：這回合最多加注幾次；grab：每加注一次攻擊加多少；drain：打掉多少血牠就回多少；
-     reflect：受到的傷害彈回來的比例；jam：封住最左或最右一欄；rule：換一條規則 */
+     holy：這回合用聖光封住幾格（下注前就看得到，只有一回合；不甘心滿了會衝破）；reflect：受到的傷害彈回來的比例；jam：封住最左或最右一欄；rule：換一條規則 */
   const ENEMY = {
     slime:    { name: '黏液怪',     hp: 34, moves: [{ atk: 4 }, { atk: 3, weak: 1 }, { atk: 5, goo: 2 }, { atk: 5, guard: 1 }], note: '會把黏液塞進盾裡' },
     goblin:   { name: '小偷哥布林', hp: 44, moves: [{ atk: 4, sip: 1 }, { atk: 7 }, { atk: 3, weak: 1 }, { atk: 5, guard: 1, sip: 1 }], note: '沒中的血會被牠喝掉' },
-    griffin:  { name: '教會獅鷲',   hp: 44, moves: [{ atk: 5, cap: 1 }, { atk: 8 }, { atk: 4, weak: 1, cap: 1 }], note: '唱聖歌時，最多加注一次' },
+    griffin:  { name: '教會獅鷲',   hp: 44, moves: [{ atk: 5, cap: 1 }, { atk: 7, holy: 4 }, { atk: 4, weak: 1, cap: 1 }], note: '會唱聖歌限制加注，也會用聖光封住格子' },
     mimic:    { name: '寶箱怪',     hp: 46, gold: 1, moves: [{ atk: 3, grab: 2 }, { atk: 6, guard: 1 }, { atk: 3, weak: 1, grab: 3 }], note: '越加注咬越痛，但會多掉 1 金幣' },
     bats:     { name: '蝙蝠群',     hp: 40, moves: [{ atk: 6, drain: 1 }, { atk: 4, weak: 1 }, { atk: 8, drain: 1 }], note: '打中就會吸血，擋住就沒事' },
     knight:   { name: '鏡騎士學長', boss: 1, hp: 100, gate: [0.5], moves: [{ atk: 6 }, { atk: 6, reflect: 0.15 }, { atk: 12 }, { atk: 5, weak: 1 }], rage: { t: '學長擦亮了鏡盾', atk: 2 }, note: '會把一部分傷害彈回來' },
     gargoyle: { name: '石像鬼',     boss: 1, hp: 210, gate: [0.5], moves: [{ atk: 10, jam: 1 }, { atk: 13, guard: 1 }, { atk: 20 }, { atk: 9, weak: 1, jam: 1 }], rage: { t: '石像鬼睜開了眼', atk: 4 }, note: '會把最旁邊的一欄石化' },
-    boss:     { name: '初代勇者',   boss: 1, hp: 520, gate: [0.67, 0.33], moves: [{ atk: 17, rule: 1 }, { atk: 21, rule: 1 }, { atk: 13, weak: 1 }, { atk: 34, rule: 1 }, { atk: 18, guard: 1 }], rage: { t: ['勇者認真了', '勇者拔出了聖劍'], atk: 8 }, note: '封印是他設的，每回合都能改規則' },
+    boss:     { name: '初代勇者',   boss: 1, hp: 520, gate: [0.67, 0.33], moves: [{ atk: 17, holy: 5 }, { atk: 21, rule: 1 }, { atk: 13, weak: 1 }, { atk: 34, rule: 1 }, { atk: 18, guard: 1 }], rage: { t: ['勇者認真了', '勇者拔出了聖劍'], atk: 8 }, note: '封印是他設的，每回合都能改規則' },
   };
   const TRAIT = {
     hard:  { name: '硬皮的', desc: '每回合都有護甲，先扣掉才會受傷。' },
@@ -377,8 +399,8 @@ const G = (() => {
 
   /* 戰利品：一次拿一整組 */
   const PACK = {
-    sword:  { name: '一捆舊劍', add: { sword: 3 } }, dagger: { name: '飛刀袋', add: { dagger: 4 } }, bomb: { name: '炸彈箱', add: { bomb: 4 } },
-    skull:  { name: '骷髏堆', add: { skull: 3 } }, diamond: { name: '三顆鑽石', add: { diamond: 3 } }, wild: { name: '幸運草', add: { wild: 1 } },
+    sword:  { name: '一捆舊劍', add: { sword: 2 } }, dagger: { name: '飛刀袋', add: { dagger: 3 } }, bomb: { name: '炸彈箱', add: { bomb: 3 } },
+    skull:  { name: '骷髏堆', add: { skull: 2 } }, diamond: { name: '兩顆鑽石', add: { diamond: 2 } }, wild: { name: '幸運草', add: { wild: 1 } },
     shield: { name: '備用的盾', add: { shield: 2 } }, heart: { name: '紅心', add: { heart: 2 } },
   };
   /* 起手 = 一種主力 × 一種附加，隨機配三組（主力、附加都不重複） */
@@ -434,7 +456,10 @@ const G = (() => {
   const shuffle = (rng, a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   let uid = 1;
   const mk = id => ({ u: uid++, id }), has = (S, r) => S.relics.includes(r);
-  const add = (S, o) => { for (const k in o) for (let i = 0; i < o[k]; i++) S.pool.push(mk(k)); };
+  const most = k => k === 'wild' ? CFG.mostWild : CFG.most, room2 = (S, k) => Math.max(0, most(k) - count(S, k));
+  /* 一組收藏實際拿得到幾件（超過上限的不算）；add 只會加到上限 */
+  const gain = (S, o) => { const g = {}; for (const k in o) { const n = Math.min(o[k], room2(S, k)); if (n) g[k] = n; } return g; };
+  const add = (S, o) => { const g = gain(S, o); for (const k in g) for (let i = 0; i < g[k]; i++) S.pool.push(mk(k)); return g; };
   const count = (S, id) => S.pool.filter(c => c.id === id).length;
 
   const ZERO = { hit: 0, odds: 0, bet: 0, up: 0, took: 0, back: 0, all: 0, jack: 0, turns: 0, kills: 0, used: 0 };      // up 加注花的（已含在 bet）、took 被打掉的、back 贏回和補回的
@@ -443,7 +468,7 @@ const G = (() => {
     S.rng = mulberry(S); add(S, CFG.start); return S;
   }
   /* 存檔只在站與站之間，不含戰鬥。讀不懂的一律回傳 null */
-  const SAVE = 'mix3', save = S => JSON.stringify({ v: SAVE, ...S, rng: undefined, B: undefined, pool: S.pool.map(c => c.id) });
+  const SAVE = 'mix5', save = S => JSON.stringify({ v: SAVE, ...S, rng: undefined, B: undefined, pool: S.pool.map(c => c.id) });
   function load(txt) {
     try {
       const { v, ...d } = JSON.parse(txt);
@@ -497,6 +522,7 @@ const G = (() => {
     if (has(S, 'shell')) { it.atk = Math.ceil(it.atk * .75); if (it.grab) it.grab = Math.ceil(it.grab * .75); }
     if (it.rule) { const rs = Object.keys(RULE).filter(r => r !== B.lastRule); it.rule = B.lastRule = rs[Math.floor(S.rng() * rs.length)]; }
     B.jam = it.jam ? (S.rng() < .5 ? 0 : 4) : -1; B.armor = B.trait === 'hard' ? CFG.armor[B.z] : 0;
+    B.seal = {}; if (it.holy) for (const i of shuffle(S.rng, Array.from({ length: N }, (_, i) => i).filter(i => Math.floor(i / 3) !== B.jam)).slice(0, it.holy)) B.seal[i] = mk('holy');
     B.intent = it; B.bet = B.paid = B.raises = B.guard = B.kept = 0; B.all = B.freeUp = B.mirror = false; B.phase = 'bet';
   }
   /* 血分段：打到段落就停住，多的傷害不算。回傳這一下有沒有打破一段 */
@@ -508,16 +534,16 @@ const G = (() => {
   const bets = S => CFG.bets[S.B ? S.B.z : zone(S)];
   const canBet = (S, n) => n > 0 && S.hp > n, allIn = S => S.hp - 1;
   function roll(S, cells, hold, rng = S.rng) {
-    const J = S.B.jam, used = new Set(), open = []; cells.forEach((c, i) => { const col = Math.floor(i / 3); if (col === J) return; if (hold[col]) { if (c) used.add(c.u); } else open.push(i); });
+    const J = S.B.jam, seal = S.B.seal || {}, used = new Set(), open = []; cells.forEach((c, i) => { const col = Math.floor(i / 3); if (col === J) return; if (seal[i]) return; if (hold[col]) { if (c) used.add(c.u); } else open.push(i); });
     const av = shuffle(rng, S.B.bag.filter(c => !used.has(c.u))).slice(0, open.length); while (av.length < open.length) av.push(null); shuffle(rng, av);
-    const out = cells.map((c, i) => Math.floor(i / 3) === J ? null : c); open.forEach((i, k) => out[i] = av[k]); return out;
+    const out = cells.map((c, i) => seal[i] || (Math.floor(i / 3) === J ? null : c)); open.forEach((i, k) => out[i] = av[k]); return out;
   }
   /* 必中大的：排出一招（兩種線），武器夠 4 件就給 4 連；湊不出兩種線時只給武器 4 連。都排不出來就回傳 null */
   function sure(S) {
     const B = S.B, rule = B.intent.rule, J = B.jam, by = {}; for (const c of S.B.bag) if (c.id !== 'slime') (by[c.id] ||= []).push(c);
     const free = [0, 1, 2, 3, 4].filter(c => c !== J), have = (k, n) => by[k] && by[k].length >= n && !(rule === 'noheal' && k === 'heart'), ks = Object.keys(by).filter(k => k !== 'wild'), arm = ks.filter(k => SYM[k].t === 'dmg'), plans = [], w = k => have(k, 4) ? 4 : 3, val = (k, n) => odds(S, k, n);
     /* 每種排法估一個分數，挑最好的：武器盡量 4 連，再配第二種線 */
-    if (rule !== 'no3') for (const a of arm) { if (!have(a, 3)) continue; const n = w(a), v = val(a, n); if (have('shield', 3)) plans.push([v + val('shield', 3), [a, n], ['shield', 3]]); if (a === 'skull' && have('heart', 3)) plans.push([v + val('heart', 3), [a, n], ['heart', 3]]); for (const b of arm) if (b !== a && have(b, 3)) plans.push([(v + val(b, 3)) * (1 + MOVE.duo.more), [a, n], [b, 3]]); }
+    if (rule !== 'no3') for (const a of arm) { if (!have(a, 3)) continue; const n = w(a), v = val(a, n); if (have('shield', 3)) plans.push([v + val('shield', 3), [a, n], ['shield', 3]]); if (a === 'skull' && have('heart', 3)) plans.push([v + val('heart', 3), [a, n], ['heart', 3]]); for (const b of arm) if (b !== a && have(b, 3)) plans.push([v + val(b, 3) + Math.min(v, val(b, 3)) * MOVE.duo.more, [a, n], [b, 3]]); }
     if (!plans.length) for (const k of arm.length ? arm : ks) if (have(k, 4)) plans.push([val(k, 4), [k, 4]]);
     if (!plans.length) return null; const plan = plans.sort((x, y) => y[0] - x[0])[0].slice(1), rows = shuffle(S.rng, [0, 1, 2]), out = Array(N).fill(null), used = new Set();
     plan.forEach(([k, n], i) => { const at = Math.floor(S.rng() * (free.length - n + 1)); by[k].slice(0, n).forEach((c, j) => { out[free[at + j] * 3 + rows[i]] = c; used.add(c.u); }); });
@@ -529,7 +555,7 @@ const G = (() => {
     const B = S.B; if (B.phase !== 'bet') return false;
     if (S.hp <= 1) B.bet = bets(S)[0];
     else { if (!canBet(S, n)) return false; B.all = n === allIn(S); if (B.all) S.stats.all++; B.bet = n; S.hp -= n; B.paid = n; B.spent += n; S.stats.bet += n; }
-    const big = S.grudge >= 100 ? sure(S) : null; B.sure = !!big; B.phase = 'choose'; if (big) { B.cells = big; S.grudge = 0; B.sulk = 0; } else { B.cells = roll(S, B.cells, [0, 0, 0, 0, 0]); sulk(S); } return true;
+    const big = S.grudge >= 100 ? sure(S) : null; B.sure = !!big; B.phase = 'choose'; if (big) { B.seal = {}; B.cells = big; S.grudge = 0; B.sulk = 0; } else { B.cells = roll(S, B.cells, [0, 0, 0, 0, 0]); sulk(S); } return true;
   }
   const raiseMul = (S, n) => 1 + (CFG.raise + (has(S, 'blood') ? .25 : 0)) * n;
   const maxRaise = S => Math.max(0, Math.min(S.B.intent.cap || 9, has(S, 'chain') ? 1 : 9, CFG.maxRaise - (S.B.trait === 'quick' ? 1 : 0)));
@@ -545,20 +571,22 @@ const G = (() => {
     const all = [...ROWS, ...(rule === 'nodiag' ? [] : DIAG), ...(has(S, 'pair') ? VERT : [])];
     for (const L of all) {
       let best = null; const ids = L.map(i => cells[i] && cells[i].id);
-      for (const id of new Set(ids)) { if (!id || id === 'wild' || id === 'slime' || rule === 'noheal' && id === 'heart') continue;
+      for (const id of new Set(ids)) { if (!id || id === 'wild' || SYM[id].t === 'junk' || rule === 'noheal' && id === 'heart') continue;
         for (let i = 0; i < L.length;) { let j = i, real = 0; while (j < L.length && (ids[j] === id || ids[j] === 'wild')) { real += ids[j] === id; j++; }
           if (j - i >= (rule === 'no3' ? 4 : 3) && real) { const at = L.slice(i, j), o = odds(S, id, j - i, n[id]) * (has(S, 'core') && at.includes(7) ? WAY.core : 1); if (!best || o > best.odds) best = { id, len: j - i, odds: o, at }; } i = Math.max(j, i + 1); } }
       if (best) out.push(best);
     }
     return out;
   }
+  /* 帶了幾種武器、換成多少倍率 */
+  const kinds = (S, o = {}) => Object.keys(SYM).filter(k => SYM[k].t === 'dmg' && count(S, k) + (o[k] || 0) >= CFG.kindNeed).length, kindMul = n => 1 + CFG.kindAdd * Math.max(0, n - 1);
   /* 整盤倍率：[名稱, 倍率] */
-  const mults = (S, ls, cells) => { const B = S.B, gap = has(S, 'hollow') ? cells.filter((c, i) => !c && Math.floor(i / 3) !== B.jam).length : 0; return [['加注', raiseMul(S, B.raises)], ['殘血', S.hp <= S.maxHp * CFG.danger ? CFG.dangerMul : 1], ['孤注一擲', B.all && has(S, 'greed') ? 1.5 : 1], ['先聲奪人', B.turn === 1 && has(S, 'first') ? 1.5 : 1], ['小丑帽', ls.length >= 3 && has(S, 'juggler') ? 1.5 : 1], ['空酒瓶', 1 + gap * WAY.hollow], ['長釘', has(S, 'nail') ? 1 + (B.kept || 0) * WAY.nail : 1], ['深呼吸', has(S, 'calm') && B.calm ? WAY.calm : 1], ['貪杯', has(S, 'ladder') && B.last && B.bet > B.last ? WAY.ladder : 1], ['大雜燴', has(S, 'feast') && new Set(cells.filter(c => c && c.id !== 'slime').map(c => c.id)).size >= WAY.kinds ? WAY.feast : 1]].filter(m => m[1] !== 1); };
+  const mults = (S, ls, cells) => { const B = S.B, gap = has(S, 'hollow') ? cells.filter((c, i) => (!c || c.id === 'holy') && Math.floor(i / 3) !== B.jam).length : 0; return [['武器種類', kindMul(kinds(S))], ['加注', raiseMul(S, B.raises)], ['殘血', S.hp <= S.maxHp * CFG.danger ? CFG.dangerMul : 1], ['孤注一擲', B.all && has(S, 'greed') ? 1.5 : 1], ['先聲奪人', B.turn === 1 && has(S, 'first') ? 1.5 : 1], ['小丑帽', ls.length >= 3 && has(S, 'juggler') ? 1.5 : 1], ['空酒瓶', 1 + gap * WAY.hollow], ['長釘', has(S, 'nail') ? 1 + (B.kept || 0) * WAY.nail : 1], ['深呼吸', has(S, 'calm') && B.calm ? WAY.calm : 1], ['貪杯', has(S, 'ladder') && B.last && B.bet > B.last ? WAY.ladder : 1], ['大雜燴', has(S, 'feast') && new Set(cells.filter(c => c && SYM[c.id].t !== 'junk').map(c => c.id)).size >= WAY.kinds ? WAY.feast : 1]].filter(m => m[1] !== 1); };
   function resolve(S, cells = S.B.cells) {
-    const B = S.B, ls = lines(S, cells), m = mults(S, ls, cells), all = m.reduce((a, x) => a * x[1], 1), k = B.bet * all, foe = B.intent.weak ? 2 : B.intent.guard ? .5 : 1, sum = { dmg: 0, block: 0, heal: 0 }, mv = active(ls), on2 = k => mv.includes(k); let hurt = 0, top = 0;
+    const B = S.B, ls = lines(S, cells), m = mults(S, ls, cells), all = CFG.addMul ? 1 + m.reduce((a, x) => a + x[1] - 1, 0) : m.reduce((a, x) => a * x[1], 1), k = B.bet * all, foe = B.intent.weak ? 2 : B.intent.guard ? .5 : 1, sum = { dmg: 0, block: 0, heal: 0 }, mv = active(ls), on2 = k => mv.includes(k); let hurt = 0, top = 0;
     for (const l of ls) { sum[SYM[l.id].t] += l.odds; hurt += Math.ceil(B.bet * (SYM[l.id].hurt || 0)); top = Math.max(top, l.len); }
-    const on = new Set(ls.flatMap(l => l.at)), off = t => [...cells.keys()].filter(i => cells[i] && !on.has(i) && SYM[cells[i].id].t === t), loose = off('dmg'), each = CFG.chip[B.z] * (has(S, 'whet') ? 2 : 1), chip = loose.length * each;
-    const block = Math.round(sum.block * k) + B.guard + (has(S, 'plate') ? off('block').length * CFG.chip[B.z] : 0), more = on2('duo') ? sum.dmg * k * MOVE.duo.more : 0, dmg = Math.round((sum.dmg * k + more + chip + (has(S, 'edge') ? block : 0) + (has(S, 'ember') ? sum.heal * k : 0)) * foe), net = Math.max(0, dmg - B.armor);
+    const on = new Set(ls.flatMap(l => l.at)), off = t => [...cells.keys()].filter(i => cells[i] && !on.has(i) && SYM[cells[i].id].t === t), loose = off('dmg'), each = (CFG.chip[B.z] + Math.floor(B.bet * CFG.chipBet)) * (has(S, 'whet') ? 2 : 1), chip = loose.length * each;
+    const block = Math.round(sum.block * k) + B.guard + (has(S, 'plate') ? off('block').length * CFG.chip[B.z] : 0), more = on2('duo') ? weaker(ls) * k * MOVE.duo.more : 0, dmg = Math.round((sum.dmg * k + more + chip + (has(S, 'edge') ? block : 0) + (has(S, 'ember') ? sum.heal * k : 0)) * foe), net = Math.max(0, dmg - B.armor);
     const back = on2('counter') && !B.mirror ? Math.round(Math.min(block, foeAtk(S)) * MOVE.counter.back) : 0, suck = on2('drain') ? Math.round(Math.min(net, room(B)) * MOVE.drain.suck) : 0; if (on2('drain')) hurt = 0;
     return { lines: ls, moves: mv, more: Math.round(more * foe), back, suck, m, sum, loose, each, chip, top, hurt, all, odds: (sum.dmg + sum.block + sum.heal) * all, dmg, net, kill: !B.gates.length && net >= B.hp, stop: B.gates.length > 0 && net >= room(B), block, heal: Math.round(sum.heal * k) + suck };
   }
@@ -566,7 +594,7 @@ const G = (() => {
   /* 把總傷害拆成一下一下，給演出用：每條線各一下，由小到大，加起來剛好等於 r.net。擦傷排最前面，護甲從前面開始扣 */
   function hits(S, r) {
     const B = S.B, k = B.bet * r.all, foe = B.intent.weak ? 2 : B.intent.guard ? .5 : 1, a = r.lines.filter(l => SYM[l.id].t === 'dmg' || SYM[l.id].t === 'heal' && has(S, 'ember')).map(l => ({ id: l.id, len: l.len, at: l.at, raw: l.odds * k * foe }));
-    if (r.block && has(S, 'edge')) a.push({ id: 'shield', len: 3, at: [], raw: r.block * foe }); a.sort((x, y) => x.raw - y.raw); if (r.more) { const l = r.lines.filter(l => SYM[l.id].t === 'dmg').sort((x, y) => y.odds - x.odds); a.push({ id: l[0].id, len: 4, at: [...new Set(l.flatMap(x => x.at))], raw: r.lines.reduce((q, x) => q + (SYM[x.id].t === 'dmg' ? x.odds : 0), 0) * k * MOVE.duo.more * foe }); }      // 追擊放最後，當作收尾的重擊
+    if (r.block && has(S, 'edge')) a.push({ id: 'shield', len: 3, at: [], raw: r.block * foe }); a.sort((x, y) => x.raw - y.raw); if (r.more) { const l = r.lines.filter(l => SYM[l.id].t === 'dmg').sort((x, y) => y.odds - x.odds); a.push({ id: l[0].id, len: 4, at: [...new Set(l.flatMap(x => x.at))], raw: weaker(r.lines) * k * MOVE.duo.more * foe }); }      // 追擊放最後，當作收尾的重擊
     if (r.chip) a.unshift({ id: '', len: 0, at: r.loose, raw: r.chip * foe });
     let sum = 0, done = 0, arm = r.dmg - r.net; return a.map((h, i) => { sum += h.raw; let v = (i === a.length - 1 ? r.dmg : Math.min(r.dmg, Math.round(sum))) - done; done += v; const c = Math.min(arm, v); arm -= c; return { id: h.id, len: h.len, at: h.at, v: v - c }; });
   }
@@ -627,13 +655,13 @@ const G = (() => {
     if (id === 'potion') { const h = S.hp; S.hp = Math.min(S.maxHp, S.hp + Math.round(S.maxHp * .35)); o.v = S.hp - h; }
     if (id === 'clock') B.freeUp = true; if (id === 'mirror') B.mirror = true; if (id === 'thorn') B.guard += o.v = ITEM.thorn.v[B.z];
     if (id === 'stone') { B.intent.weak = 1; delete B.intent.guard; }
-    if (id === 'magnet') { const w = mk('wild'); let best = -1; B.cells.forEach((c, k) => { if (Math.floor(k / 3) === B.jam || c && c.id === 'wild') return; const t = B.cells.slice(); t[k] = w; const r = resolve(S, t), v = r.net + r.block * .7 + r.heal * .7; if (v > best) { best = v; o.at = k; } }); B.cells = B.cells.slice(); B.cells[o.at] = w; }
+    if (id === 'magnet') { const w = mk('wild'); let best = -1; B.cells.forEach((c, k) => { if (Math.floor(k / 3) === B.jam || c && c.id === 'wild') return; const t = B.cells.slice(); t[k] = w; const r = resolve(S, t), v = r.net + r.block * .7 + r.heal * .7; if (v > best) { best = v; o.at = k; } }); B.cells = B.cells.slice(); B.cells[o.at] = w; delete B.seal[o.at]; }
     return o;
   }
   const drop = (S, i) => S.items.splice(i, 1);
 
   /* ===== 戰後、商店、事件 ===== */
-  const packs = (S, n = 3) => shuffle(S.rng, Object.keys(PACK)).slice(0, n);
+  const packs = (S, n = 3) => { const a = shuffle(S.rng, Object.keys(PACK)).filter(k => room2(S, k) && (k !== 'wild' || S.rng() < CFG.wildRate)).slice(0, n), own = CFG.ownPack && Object.keys(PACK).filter(k => SYM[k].t === 'dmg' && room2(S, k) && count(S, k) >= 2).sort((a, b) => count(S, b) - count(S, a)).slice(0, 2); if (own && own.length && !own.some(k => a.includes(k))) a[Math.floor(S.rng() * a.length)] = own[0]; return a; };
   const pickItem = (S, n) => { const a = shuffle(S.rng, Object.keys(ITEM)); return S.rng() < .35 && !a.slice(0, n).includes('potion') ? ['potion', ...a.slice(0, n - 1)] : a.slice(0, n); };   // 藥水多一點機會
   const pickRelic = (S, n) => { const a = shuffle(S.rng, Object.keys(RELIC).filter(r => !RELIC[r].boon && !has(S, r))), o = a.slice(0, n), w = a.find(r => RELIC[r].way); if (n > 1 && w && !o.some(r => RELIC[r].way)) o[Math.floor(S.rng() * o.length)] = w; return o; }, pickBoon = (S, n) => shuffle(S.rng, Object.keys(RELIC).filter(r => RELIC[r].boon && !has(S, r))).slice(0, n);
   /* 打贏：休息、金幣、三組收藏＋一件道具選一。精英另外選寶物；頭目補滿血、加上限、選魔王之力 */
@@ -651,7 +679,8 @@ const G = (() => {
   /* 事件：付血、照機率開獎，直接套用數字類的結果；要挑東西的（item、relic、remove、copy）回傳給畫面處理 */
   function choose(S, key, i) {
     const o = EVENT[key].opt[i], cost = evHp(S, o.hp); if (S.hp <= cost) return null; S.hp -= cost; S.seenEv.push(key);
-    let x = S.rng(), k = 0; while (k < o.out.length - 1 && x >= o.out[k][0]) x -= o.out[k++][0]; const [, g, t] = o.out[k], h0 = S.hp;
+    let x = S.rng(), k = 0; while (k < o.out.length - 1 && x >= o.out[k][0]) x -= o.out[k++][0]; let [, g, t] = o.out[k]; const h0 = S.hp;
+    if (g.add && !Object.keys(gain(S, g.add)).length) [g, t] = g.add.wild ? [{ gold: 3 }, '贏了！可是幸運草已經帶滿了，它改塞了 3 金幣過來。'] : [{}, '輸了。它想塞東西過來，但盾裡已經裝滿同一種了。'];
     if (g.max) { S.maxHp += g.max; S.hp += g.max; } if (g.hp) S.hp = Math.max(1, Math.min(S.maxHp, S.hp + evHp(S, g.hp))); if (g.gold) S.gold += g.gold; if (g.add) add(S, g.add);
     const relics = g.relic ? pickRelic(S, 3) : [];
     return { get: g, t, k, cost, dhp: S.hp - h0, good: k === 0, relics, items: g.item ? pickItem(S, 3) : [] };
@@ -660,15 +689,15 @@ const G = (() => {
   /* 停輪時的懸念：已經停好的欄位 done，下一個停的是 c。回傳湊出更長連線的機率 */
   function reach(S, cells, done, c, tries = 240) {
     const used = new Set(), J = S.B.jam, show = cells.map((x, i) => done[Math.floor(i / 3)] ? x : null); show.forEach(x => x && used.add(x.u));
-    const left = S.B.bag.filter(x => !used.has(x.u)), slots = 3 * [0, 1, 2, 3, 4].filter(i => !done[i] && i !== J).length, had = lines(S, show), old = active(had), base = Math.max(0, ...had.map(l => l.len)), by = {}, mv = {};
+    const left = S.B.bag.filter(x => !used.has(x.u)), seal = S.B.seal || {}, slots = cells.filter((x, i) => !done[Math.floor(i / 3)] && Math.floor(i / 3) !== J && !seal[i]).length, had = lines(S, show), old = active(had), base = Math.max(0, ...had.map(l => l.len)), by = {}, mv = {};
     for (let t = 0; t < tries; t++) { const b = show.slice(), bag = left.slice(); let room = slots;
-      for (let r = 0; r < 3; r++) { const i = Math.floor(Math.random() * Math.max(room, bag.length)); room--; if (i < bag.length) b[c * 3 + r] = bag.splice(i, 1)[0]; }
+      for (let r = 0; r < 3; r++) { if (seal[c * 3 + r]) continue; const i = Math.floor(Math.random() * Math.max(room, bag.length)); room--; if (i < bag.length) b[c * 3 + r] = bag.splice(i, 1)[0]; }
       const ls = lines(S, b); for (const k of active(ls)) if (!old.includes(k)) mv[k] = (mv[k] || 0) + 1; const l = ls.filter(l => l.len > base && l.at.some(i => Math.floor(i / 3) === c)).sort((x, y) => y.len - x.len)[0]; if (l) { (by[l.len] ||= { n: 0, id: l.id }).n++; } }
     const top = Math.max(0, ...Object.keys(by).map(Number)), m = Object.keys(mv).sort((x, y) => mv[y] - mv[x])[0], move = m ? { id: m, p: mv[m] / tries } : null; if (!top) return move && { len: 0, id: '', p: 0, any: 0, move };
     let n = 0; for (const k in by) n += by[k].n; return { len: top, id: by[top].id, p: by[top].n / tries, any: n / tries, move };
   }
 
-  return { MOVE, need, active, sure, CFG, SYM, ITEM, RELIC, ENEMY, TRAIT, RULE, PLAN, ZONE, PACK, CORE, TWIST, EVENT, LINES, N, itemDesc, place, zone, level, power, has, newRun, save, load, starts, begin, add, count, odds, rate, doors, startFight, foeAtk, room, bets, canBet, allIn, bet, maxRaise, raiseMul, raiseCost, canRaise, raise, kept, WAY, advice, roll, lines, resolve, strike, full, cantUse, use, drop, reward, offer, canAgain, removePrice, canRemove, removeSym, shop, pickItem, pickRelic, evHp, choose, reach };
+  return { MOVE, need, active, weaker, mults, sure, gain, most, room2, kinds, kindMul, CFG, SYM, ITEM, RELIC, ENEMY, TRAIT, RULE, PLAN, ZONE, PACK, CORE, TWIST, EVENT, LINES, N, itemDesc, place, zone, level, power, has, newRun, save, load, starts, begin, add, count, odds, rate, doors, startFight, foeAtk, room, bets, canBet, allIn, bet, maxRaise, raiseMul, raiseCost, canRaise, raise, kept, WAY, advice, roll, lines, resolve, strike, full, cantUse, use, drop, reward, offer, canAgain, removePrice, canRemove, removeSym, shop, pickItem, pickRelic, evHp, choose, reach };
 })();
 if (typeof module !== 'undefined') module.exports = G;
 </script>
@@ -847,17 +876,19 @@ const Snd = (() => {
     } catch (e) { ac = null; }
   }
   const ok = () => ac && on;
+  /* 左右方位：停輪從左排到右，pan 為 −1～1，只影響接下來這一個音效 */
+  let pan = 0; const dest = () => { if (!pan || !ac.createStereoPanner) return out; const p = ac.createStereoPanner(); p.pan.value = pan; p.connect(out); return p; };
   function tone(f, { t = 0, d = .12, v = .3, type = 'triangle', to = 0, a = .003 } = {}) {
     if (!ok()) return; const n = ac.currentTime + t, os = ac.createOscillator(), g = ac.createGain();
     os.type = type; os.frequency.setValueAtTime(f, n); if (to) os.frequency.exponentialRampToValueAtTime(to, n + d);
     g.gain.setValueAtTime(0.0001, n); g.gain.linearRampToValueAtTime(v, n + a); g.gain.exponentialRampToValueAtTime(0.0001, n + d);
-    os.connect(g); g.connect(out); os.start(n); os.stop(n + d + .02);
+    os.connect(g); g.connect(dest()); os.start(n); os.stop(n + d + .02);
   }
   function hiss({ t = 0, d = .08, v = .3, f = 1800, q = 1, type = 'bandpass', to = 0 } = {}) {
     if (!ok()) return; const n = ac.currentTime + t, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
     s.buffer = noise; fl.type = type; fl.frequency.setValueAtTime(f, n); if (to) fl.frequency.exponentialRampToValueAtTime(to, n + d); fl.Q.value = q;
     g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(0.0001, n + d);
-    s.connect(fl); fl.connect(g); g.connect(out); s.start(n, Math.random() * .5); s.stop(n + d + .02);
+    s.connect(fl); fl.connect(g); g.connect(dest()); s.start(n, Math.random() * .5); s.stop(n + d + .02);
   }
   const PENTA = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047];
   const X = {
@@ -896,7 +927,10 @@ const Snd = (() => {
     ward: () => { [220, 330, 441].forEach(f => tone(f, { d: .5, v: .11, type: 'sine', a: .03 })); tone(90, { d: .14, v: .4, to: 60 }); },
     cure: () => [392, 494, 587].forEach((f, i) => tone(f, { t: i * .06, d: .55, v: .09, type: 'sine', a: .05 })),
     /* 停輪：ht 0～4，盤面越熱，落下來越重 */
-    thunk: ht => { tone(150 - ht * 8, { d: .1 + ht * .02, v: .6 + ht * .07, to: 40, type: 'sine' }); hiss({ d: .04, f: 1900, v: .3 + ht * .04 }); if (ht > 1) { hiss({ d: .1 + ht * .03, f: 420, v: .16 * ht, to: 90, q: .5, type: 'lowpass' }); tone(233, { d: .2 + ht * .05, v: .03 * ht, type: 'sine' }); } },
+    thunk: (ht, c = 2) => { pan = (c - 2) * .3; tone(150 - ht * 8 + (c - 2) * 5, { d: .1 + ht * .02, v: .6 + ht * .07, to: 40, type: 'sine' }); hiss({ d: .04, f: 1900, v: .3 + ht * .04 }); if (ht > 1) { hiss({ d: .1 + ht * .03, f: 420, v: .16 * ht, to: 90, q: .5, type: 'lowpass' }); tone(233, { d: .2 + ht * .05, v: .03 * ht, type: 'sine' }); } pan = 0; },
+    /* 倍率一項項加上去：金屬敲擊，越後面越重，不用音階 */
+    stack: (i, big) => { tone(120 + (i % 2) * 14, { d: .09 + i * .012, v: .42 + Math.min(.3, i * .07), to: 46, type: 'sine' }); hiss({ d: .05, f: 3000 - i * 220, v: .22 + Math.min(.2, i * .05), q: 1.6 }); if (big) tone(262, { d: .22, v: .05, type: 'sine' }); },
+    total: k => { tone(130, { d: .2 + k * .12, v: .85, to: 32, type: 'sine' }); hiss({ d: .05, f: 3800, v: .5, q: .5 }); hiss({ d: .14 + k * .14, f: 1000, v: .4 + k * .2, to: 120, q: .4, type: 'lowpass' }); },
     beat: v => { tone(74, { d: .16, v, to: 38, type: 'sine' }); tone(62, { t: .15, d: .18, v: v * .7, to: 34, type: 'sine' }); },
     tense: () => { [73, 110, 116].forEach(f => tone(f, { d: .5, v: .1, type: 'sawtooth', a: .02 })); hiss({ d: .32, f: 5200, v: .2, to: 900 }); },
     slam: k => { tone(140, { d: .22 + k * .05, v: .95, to: 30, type: 'sine' }); hiss({ d: .05, f: 3600, v: .6, q: .5 }); hiss({ d: .2 + k * .05, f: 900, v: .55, to: 110, q: .4, type: 'lowpass' }); [311, 466].forEach(f => tone(f, { d: .35, v: .05, type: 'sine' })); },
@@ -953,19 +987,21 @@ const Snd = (() => {
   $('#stage').innerHTML = `<div id="shake"><div id="wall"></div>
     <div id="foe"><div id="fname"><h2></h2></div><div id="ehp"><div class="bar"><u></u><s></s><div class="gts"></div><em></em></div><div class="bdg"></div></div><div id="body" class="idle"></div><div id="intent"></div><div id="note"></div></div>
     <table id="pay"></table><div id="pre"></div><div id="tally"></div>
-    <div id="mach"><div id="reels">${COLS.map(i => `<div class="reel" data-i="${i}"><div class="win"><div class="strip"></div></div></div>`).join('')}</div><svg id="wires" viewBox="0 0 680 312"></svg>
+    <div id="mach"><div id="reels">${COLS.map(i => `<div class="reel" data-i="${i}"><div class="win"><div class="strip"></div></div></div>`).join('')}</div><div id="seals"></div><svg id="wires" viewBox="0 0 680 312"></svg>
       <div class="holds">${COLS.map(i => `<button class="hold" data-i="${i}">${i + 1} 留著</button>`).join('')}</div></div>
     <div id="lord" data-f="n"><div class="lf">${ART.lord()}</div><i>魔王（你）</i><div id="pot"></div><div id="rage" data-tip="g:grudge"><s></s><b>不甘心</b></div><div id="lsay"></div></div><div id="act"></div></div>
-    <div id="kside"><div class="rl" id="rl"></div><div id="moves"></div><div id="knight" class="idle" data-f="n"></div><div id="ouch"></div><div id="khud"><div id="ksay"></div><div id="coach"></div><div id="bag"></div><div id="me"><div class="bdg"></div><div class="bar"><u></u><s></s><em></em></div></div></div></div>
+    <div id="kside"><div class="rl" id="rl"></div><div id="sidebar"><div id="moves"></div><div id="muls"></div></div><div id="knight" class="idle" data-f="n"></div><div id="ouch"></div><div id="khud"><div id="ksay"></div><div id="coach"></div><div id="bag"></div><div id="me"><div class="bdg"></div><div class="bar"><u></u><s></s><em></em></div></div></div></div>
     <div id="top"><b>盾裡住著魔王</b><div id="path"></div><div id="pow"></div><div id="gold"></div><button class="tbtn" id="tSpd"></button><button class="tbtn" id="tShk">震動</button><button class="tbtn" id="tSnd">音效</button></div>
-    <div id="ov"></div><div id="heat"></div><div id="red"></div><div id="flash"></div><div id="ban"></div><canvas id="fx" width="1280" height="720"></canvas><div id="tip"></div>`;
+    <div id="ov"></div><div id="heat"></div><div id="red"></div><div id="flash"></div><div id="big"></div><div id="ban"></div><canvas id="fx" width="1280" height="720"></canvas><div id="tip"></div>`;
   const reels = [...document.querySelectorAll('.reel')], holds = [...document.querySelectorAll('.hold')], strip = i => reels[i].querySelector('.strip');
   $('#knight').innerHTML = ART.knight(); document.body.classList.add('pic'); for (const k in IMG) if (/^(u_|bg)/.test(k)) document.documentElement.style.setProperty('--' + k.replace('bg', 'pz'), `url(${IMG[k]})`);
   let scale = 1; const fit = () => { scale = Math.min(innerWidth / 1280, innerHeight / 720); $('#stage').style.transform = `scale(${scale}) translate(-50%,-50%)`; }; addEventListener('resize', fit); fit();
 
   /* ===== 粒子、震動、飛字（和三章版相同） ===== */
   const cx = $('#fx').getContext('2d'); let P = [], A = [], raf = 0, last = 0;
-  function burst(x, y, n, col, sp = 9) { if (TEST) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = sp * (.4 + Math.random()); P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, r: 4 + Math.random() * 8, l: 1, c: col[i % col.length] }); } if (!raf) raf = requestAnimationFrame(tickFx); }
+  /* 上限：視窗被遮住時瀏覽器幾乎不畫，特效會一直排隊，回來時一次全畫會當掉 */
+  const MAXFX = 90, MAXP = 420, stalled = () => !window.FORCE && (document.hidden || performance.now() - beatAt > 400); let beatAt = performance.now(); { const tick = () => { beatAt = performance.now(); requestAnimationFrame(tick); }; if (!TEST) requestAnimationFrame(tick); }
+  function burst(x, y, n, col, sp = 9) { if (TEST || stalled() || P.length > MAXP) return; for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = sp * (.4 + Math.random()); P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, r: 4 + Math.random() * 8, l: 1, c: col[i % col.length] }); } if (!raf) raf = requestAnimationFrame(tickFx); }
   function tickFx(t) {
     const dt = last ? Math.min(250, Math.max(0, t - last)) : 16.7, k = Math.min(3, dt / 16.7); last = t; cx.clearRect(0, 0, 1280, 720); A = A.filter(o => (o.t += dt) < o.dur); for (const o of A) if (o.t >= 0) { cx.save(); cx.beginPath(); cx.rect(0, 50, 1280, 670); cx.clip(); o.f(o.t / o.dur); cx.restore(); } P = P.filter(p => (p.l -= .03 * k) > 0);
     for (const p of P) { p.x += p.vx * k; p.y += p.vy * k; p.vy += .5 * k; const w = p.r * .55 * Math.min(1, p.l * 1.6); cx.lineCap = 'round'; for (const [c, q] of [['#17142e88', w + 3], [p.c, w]]) { cx.strokeStyle = c; cx.lineWidth = q; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - p.vx * 1.8, p.y - p.vy * 1.8); cx.stroke(); } }
@@ -973,7 +1009,7 @@ const Snd = (() => {
   }
   /* ===== 法術特效：畫在 canvas 上。f(e)：e 從 0 到 1 ===== */
   const out3 = e => 1 - (1 - Math.min(1, Math.max(0, e))) ** 3, fade = (e, a = .15, b = .65) => e < a ? e / a : e > b ? (1 - e) / (1 - b) : 1;
-  function fx(dur, f, delay = 0) { if (TEST) return; const q = Math.min(3, rate()); A.push({ t: -delay / q, dur: dur / q, f }); if (!raf) raf = requestAnimationFrame(tickFx); }
+  function fx(dur, f, delay = 0) { if (TEST || stalled() || A.length > MAXFX) return; const q = Math.min(3, rate()); A.push({ t: -delay / q, dur: dur / q, f }); if (!raf) raf = requestAnimationFrame(tickFx); }
   const glow = (w, c, path, b = 14) => { cx.shadowColor = c; cx.shadowBlur = b; cx.strokeStyle = c; cx.lineWidth = w; cx.beginPath(); path(); cx.stroke(); cx.shadowBlur = 0; cx.strokeStyle = '#fff'; cx.globalAlpha *= .75; cx.lineWidth = w * .38; cx.stroke(); cx.globalAlpha /= .75; };      // 發光的線：外光＋白芯
   function cut(x, y, R, ang, c, delay = 0, thin = 1) {                    // 斬擊：月牙形刀光
     fx(300, e => {
@@ -1026,8 +1062,8 @@ const Snd = (() => {
     const m = Array.from({ length: n * 2 }, () => [x + (Math.random() - .5) * 250, y + 60 + Math.random() * 220, 2 + Math.random() * 5, 150 + Math.random() * 220, Math.random() * .3]);
     fx(900, e => { cx.globalAlpha = fade(e, .2, .5) * .5; const g = cx.createLinearGradient(x - 130, 0, x + 130, 0); g.addColorStop(0, '#b8ffc800'); g.addColorStop(.5, '#e9ffd8'); g.addColorStop(1, '#b8ffc800'); cx.fillStyle = g; cx.fillRect(x - 130, 50, 260, 670); cx.shadowColor = '#6dff9a'; cx.shadowBlur = 12; for (const [a, b, r, v, s] of m) { const q = (e - s) / .7; if (q <= 0 || q >= 1) continue; cx.globalAlpha = Math.sin(q * 3.14); cx.fillStyle = '#f2ffe2'; cx.beginPath(); cx.arc(a + Math.sin(q * 5 + a) * 8, b - q * v, r, 0, 6.3); cx.fill(); } });
   }
-  function shake(a, d = 260) { if (!opt.shake || a < 1) return; const kf = [{ transform: 'none' }]; for (let i = 0; i < 7; i++) { const m = a * (1 - i / 7) * (i % 2 ? -1 : 1); kf.push({ transform: `translate(${m}px,${(Math.random() - .5) * a * (1 - i / 7)}px)` }); } kf.push({ transform: 'none' }); anim($('#shake'), kf, { duration: d }); }
-  function fly(x, y, txt, col, size = 34, cls = '') { if (TEST) return; const e = document.createElement('div'); e.className = 'fly ' + cls; e.textContent = e.dataset.t = txt; e.style.cssText = `left:${x}px;top:${y}px;color:${col};font-size:${size}px`; $('#stage').append(e); const a = e.animate([{ transform: 'translate(-50%,-50%) scale(1.7)' }, { transform: 'translate(-50%,-50%) scale(1)', offset: .15 }, { transform: 'translate(-50%,-90%) scale(1)', offset: .65 }, { transform: 'translate(-50%,-150%) scale(.9)', opacity: 0 }], { duration: 950 / Math.min(3, rate()) }); a.onfinish = () => e.remove(); return e; }
+  let quakes = []; function shake(a, d = 260) { if (!opt.shake || a < 1 || TEST || stalled()) return; quakes = quakes.filter(q => q.playState === 'running'); while (quakes.length > 2) quakes.shift().cancel(); const kf = [{ transform: 'none' }]; for (let i = 0; i < 7; i++) { const m = a * (1 - i / 7) * (i % 2 ? -1 : 1); kf.push({ transform: `translate(${m}px,${(Math.random() - .5) * a * (1 - i / 7)}px)` }); } kf.push({ transform: 'none' }); quakes.push(anim($('#shake'), kf, { duration: d, composite: 'add' })); }
+  function fly(x, y, txt, col, size = 34, cls = '') { if (TEST || stalled()) return; const e = document.createElement('div'); e.className = 'fly ' + cls; e.textContent = e.dataset.t = txt; e.style.cssText = `left:${x}px;top:${y}px;color:${col};font-size:${size}px`; $('#stage').append(e); const a = e.animate([{ transform: 'translate(-50%,-50%) scale(1.7)' }, { transform: 'translate(-50%,-50%) scale(1)', offset: .15 }, { transform: 'translate(-50%,-90%) scale(1)', offset: .65 }, { transform: 'translate(-50%,-150%) scale(.9)', opacity: 0 }], { duration: 950 / Math.min(3, rate()) }); a.onfinish = () => e.remove(); return e; }
   async function banner(txt, ms = 620, col = 'var(--mus)') { const b = $('#ban'); b.textContent = txt; b.style.color = col; anim(b, [{ opacity: 1, transform: 'scale(2)' }, { opacity: 1, transform: 'scale(1)', offset: .18 }, { opacity: 1, transform: 'scale(1)', offset: .8 }, { opacity: 0, transform: 'scale(1)' }], { duration: ms }); await wait(ms * .7); }
   /* 血滴在她和魔王之間飛；back = 贏回來 */
   function blood(n, back) { if (TEST) return; const c = Math.min(16, 3 + Math.round(n / 2)); for (let i = 0; i < c; i++) { const e = document.createElement('div'); e.className = 'drop'; $('#stage').append(e); const a = [KN.x + 40 + Math.random() * 60, KN.y - 40 + Math.random() * 120], b = [1206, 440], [p, q] = back ? [b, a] : [a, b]; e.animate([{ transform: `translate(${p[0]}px,${p[1]}px) scale(.6)`, opacity: 0 }, { opacity: 1, offset: .15 }, { transform: `translate(${(p[0] + q[0]) / 2}px,${Math.min(p[1], q[1]) - 90 - Math.random() * 80}px) scale(1.2)`, offset: .5 }, { transform: `translate(${q[0]}px,${q[1]}px) scale(.7)` }], { duration: (380 + i * 22) / rate(), easing: 'ease-in' }).onfinish = () => e.remove(); } }
@@ -1042,11 +1078,11 @@ const Snd = (() => {
 
   /* ===== 畫面更新 ===== */
   const bar = (el, v, m, txt) => { const p = Math.max(0, v / m); el.querySelector('s').style.transform = el.querySelector('u').style.transform = `scaleX(${p})`; el.querySelector('em').textContent = txt; el.classList.toggle('low', p <= CFG.danger); };
-  const cell = c => c === 'jam' ? `<div class="cell stone">${ART.icon('stone')}</div>` : c ? `<div class="cell ${{ dmg: 'atk', block: 'def', heal: 'res', wild: 'sup', junk: 'junk' }[SYM[c.id].t]}" data-tip="${c.id}">${ART.icon(c.id)}</div>` : '<div class="cell empty"></div>';
-  const x = n => `×${+n.toFixed(2)}`;
+  const cell = c => c && c.id === 'holy' ? '<div class="cell empty"></div>' : c === 'jam' ? `<div class="cell stone">${ART.icon('stone')}</div>` : c ? `<div class="cell ${{ dmg: 'atk', block: 'def', heal: 'res', wild: 'sup', junk: 'junk' }[SYM[c.id].t]}" data-tip="${c.id}">${ART.icon(c.id)}</div>` : '<div class="cell empty"></div>';
+  const x = n => `×${+n.toFixed(2)}`; const plus = m => `+${Math.round((m - 1) * 100)}%`;
   function mine(hp = S.hp) {
     worn(hp); bar($('#me .bar'), hp, S.maxHp, `血 ${hp} / ${S.maxHp}`); const B = scene === 'battle' && S.B, g = [];
-    if (B && B.guard) g.push(`<span class="b-block">格擋 ${B.guard}</span>`); if (B && B.calm && S.relics.includes('calm')) g.push(`<span class="b-str">深呼吸　賠率 ${x(G.WAY.calm)}</span>`); if (B && B.mirror) g.push('<span class="b-block">鏡子</span>'); if (B && B.freeUp) g.push('<span class="b-thorn">下次加注免費</span>'); if (hp <= S.maxHp * CFG.danger) g.push(`<span class="b-str">殘血　賠率 ${x(CFG.dangerMul)}</span>`); $('#me .bdg').innerHTML = g.join('');
+    if (B && B.guard) g.push(`<span class="b-block">格擋 ${B.guard}</span>`); if (B && B.calm && S.relics.includes('calm')) g.push(`<span class="b-str">深呼吸　倍率 ${plus(G.WAY.calm)}</span>`); if (B && B.mirror) g.push('<span class="b-block">鏡子</span>'); if (B && B.freeUp) g.push('<span class="b-thorn">下次加注免費</span>'); if (hp <= S.maxHp * CFG.danger) g.push(`<span class="b-str">殘血　倍率 ${plus(CFG.dangerMul)}</span>`); $('#me .bdg').innerHTML = g.join('');
   }
   function foe(hp = S.B.hp, g = S.B.gates) { bar($('#ehp .bar'), hp, S.B.max, `${hp} / ${S.B.max}`); $('#ehp .gts').innerHTML = g.map(v => `<i style="left:${v / S.B.max * 100}%"></i>`).join(''); $('#ehp .bdg').innerHTML = (g.length ? `<span class="b-gate">還有 ${g.length + 1} 段血</span>` : '') + (S.B.armor ? `<span class="b-block">護甲 ${S.B.armor}</span>` : ''); }
   /* 背包：Q W E */
@@ -1057,17 +1093,39 @@ const Snd = (() => {
   }
   function pay(on = []) {
     const ids = Object.keys(SYM).filter(k => k !== 'wild' && k !== 'slime' && G.count(S, k)), w = G.count(S, 'wild');
-    $('#pay').className = ids.length > 6 ? 'many' : ''; $('#pay').innerHTML = `<tr><th>盾裡</th><th>3 連</th><th>4 連</th><th>5 連</th></tr>` + ids.map(k => `<tr data-tip="${k}"><td>${ART.icon(k)}${G.count(S, k)}</td>${[3, 4, 5].map(n => `<td class="${on.some(l => l.id === k && l.len === n) ? 'on' : ''}">${x(G.odds(S, k, n))}</td>`).join('')}</tr>`).join('') + (w ? `<tr data-tip="wild"><td>${ART.icon('wild')}${w}</td><td colspan="3" class="w">什麼都能湊</td></tr>` : '');
+    $('#pay').className = ids.length > 6 ? 'many' : ''; $('#pay').innerHTML = `<tr><th>盾裡</th><th>3 連</th><th>4 連</th><th>5 連</th></tr>` + ids.map(k => `<tr data-tip="${k}"><td>${ART.icon(k)}${G.count(S, k)}${G.room2(S, k) ? '' : '<em>滿</em>'}</td>${[3, 4, 5].map(n => `<td class="${on.some(l => l.id === k && l.len === n) ? 'on' : ''}">${x(G.odds(S, k, n))}</td>`).join('')}</tr>`).join('') + (w ? `<tr data-tip="wild"><td>${ART.icon('wild')}${w}</td><td colspan="3" class="w">什麼都能湊</td></tr>` : '');
   }
   /* 招式：同時中兩種線就發動。湊到的那一半會亮，兩半都亮整列變金色；沒湊到的顯示要哪種線 */
   function moves(ls = []) {
     const n = G.need(ls), hint = { counter: ['sword', 'shield'], duo: ['sword', 'dagger'], drain: ['skull', 'heart'] };
-    $('#moves').innerHTML = '<h5>同時中兩種線</h5>' + Object.keys(MIX).map(k => { const [a, b] = n[k], half = (v, i) => `<i class="${v ? 'got' : ''}">${ART.icon(v || (i && k === 'duo' && a === 'dagger' ? 'sword' : hint[k][i]))}</i>`; return `<div class="mv ${a && b ? 'on' : a || b ? 'half' : ''}" data-tip="m:${k}"><b>${MIX[k].name}</b><span>${half(a, 0)}<u>＋</u>${half(b, 1)}</span></div>`; }).join('');
+    $('#moves').innerHTML = '<h5>同時中兩種線</h5>' + Object.keys(MIX).map(k => { const [a, b] = n[k], half = (v, i) => `<i class="${v ? 'got' : ''}">${ART.icon(v || (i && k === 'duo' && a === 'dagger' ? 'sword' : hint[k][i]))}</i>`; return `<div class="mv ${a && b ? 'on' : a || b ? 'half' : ''}" data-tip="m:${k}"><b>${MIX[k].name}</b><span>${half(a, 0)}<u>＋</u>${half(b, 1)}</span></div>`; }).join(''); mulList();
+  }
+  /* 帶了幾種武器：倍率一直有效，所以獨立一列 */
+  /* 傷害怎麼來的：一行一項，只在滑鼠移過去時顯示 */
+  function calcTip() {
+    const B = S.B, r = B && B.phase === 'choose' ? G.resolve(S) : null; if (!r) return ''; const row = (a, b) => `<div class="cr"><span>${a}</span><b>${b}</b></div>`, out = [], weak = B.intent.weak, guard = B.intent.guard;
+    if (r.lines.length) { out.push(...r.lines.map(l => row(`${SYM[l.id].name} ${l.len} 連`, x(l.odds)))); if (r.m.length) out.push(...r.m.map(m => row(mulName(m[0]), plus(m[1])))); out.push(`<div class="ce">押 ${B.bet} × 連線 ${num2(r.odds / r.all)} × 倍率 ${num2(r.all)}</div>`); }
+    if (r.more) out.push(row(`追擊（較弱的線 × ${G.MOVE.duo.more}）`, `+${r.more}`)); if (r.chip) out.push(row(`擦傷 ${r.loose.length} 件 × ${r.each}`, `+${r.chip}`)); if (weak) out.push(row('破綻', '傷害 ×2')); if (guard) out.push(row('防備', '傷害減半')); if (B.armor) out.push(row('護甲', `−${B.armor}`)); return out.join('');
+  }
+  const mulTip = () => { const m = mulNow(); return (m.length ? m.map(v => `<div class="cr"><span>${mulName(v[0])}</span><b>${plus(v[1])}</b></div>`).join('') + '<div class="ce"></div>' : '') + kindTip(); };
+  const kindTip = () => { const has = Object.keys(SYM).filter(k => SYM[k].t === 'dmg' && G.count(S, k)); return `同一種武器帶 ${CFG.kindNeed} 件以上才算一種，每多一種，整盤倍率 +${Math.round(CFG.kindAdd * 100)}%。<br>${has.map(k => `${SYM[k].name} ${Math.min(G.count(S, k), CFG.kindNeed)}/${CFG.kindNeed}`).join('　')}`; };
+/* 整盤倍率清單：現在有哪些加成、加起來多少。還沒丟之前先列已經確定的 */
+  const SURE_NOW = ['武器種類', '殘血', '深呼吸', '先聲奪人'];
+  function mulNow() { const B = scene === 'battle' || scene === 'after' ? S.B : null; if (!B) { const k = G.kindMul(G.kinds(S)); return k > 1 ? [['武器種類', k]] : []; } return B.phase === 'bet' ? G.mults(S, [], []).filter(m => SURE_NOW.includes(m[0])) : G.resolve(S).m; }
+  const mulName = n => n === '武器種類' ? `武器 ${G.kinds(S)} 種` : n;
+  function mulList() { const sum = 1 + mulNow().reduce((a, v) => a + v[1] - 1, 0); $('#muls').innerHTML = `<div class="mh ${sum > 1 ? 'got' : ''}" data-tip="k:kinds"><span>整盤倍率</span><b>${x(sum)}</b></div>`; }
+  /* 聖光封印：蓋在盤面上的一層，轉輪時不會動。新的落下來，被衝破的碎開，回合過了就淡掉 */
+  function seals() {
+    const B = S.B, now = B && B.seal || {}, box = $('#seals'); let drop = 0;
+    for (const e of [...box.children]) if (!e.gone && (!now[e.dataset.i] || e.dataset.u !== String(now[e.dataset.i].u))) { const i = +e.dataset.i; e.gone = 1; if (B && B.sure && !TEST) { burst(cellX(Math.floor(i / 3)), cellY(i % 3), 12, ['#fff3c4', '#fff', '#ff4f7a'], 11); const a = anim(e, [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.5) rotate(12deg)', opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }); a ? a.onfinish = () => e.remove() : e.remove(); } else { const a = anim(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); a ? a.onfinish = () => e.remove() : e.remove(); } }
+    for (const k of Object.keys(now)) { if ([...box.children].some(e => !e.gone && e.dataset.i === k)) continue; const c = Math.floor(k / 3), r = k % 3, e = document.createElement('i'); e.dataset.i = k; e.dataset.u = now[k].u; e.style.cssText = `left:${14 + c * STEP + 61.6}px;top:${10 + r * H + H / 2}px`; box.append(e); const d = drop++ * 70; anim(e, [{ transform: 'translateY(-46px) scale(1.5)', opacity: 0 }, { transform: 'translateY(4px) scale(.94)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: d, easing: 'ease-in', fill: 'backwards' });
+      fx(340, q => { const x = cellX(c), y = cellY(r), g = cx.createLinearGradient(0, 50, 0, y + 40); g.addColorStop(0, '#fff3c400'); g.addColorStop(1, '#fff3c4'); cx.globalAlpha = .55 * (1 - q); cx.fillStyle = g; cx.fillRect(x - 32 * (1 - q * .6), 50, 64 * (1 - q * .6), y - 10); }, d); }
+    if (drop && !TEST) { Snd.ward(); setTimeout(() => shake(5, 180), 200 / rate()); }
   }
   function intent() {
     const B = S.B, it = B.intent, atk = G.foeAtk(S), n = []; $('#intent').innerHTML = `<span>${B.mirror ? '攻擊會彈回去' : '即將攻擊'} <b>${atk}</b></span>${it.over ? '<i class="ov">越拖越兇</i>' : ''}${it.weak ? '<i class="wk">破綻　傷害 ×2</i>' : it.guard ? '<i class="gd">防備　傷害減半</i>' : ''}`;
     if (it.rule) n.push(`<b>${RULE[it.rule].name}</b>：${RULE[it.rule].desc}`); if (it.sip) n.push('<b>貪喝</b>：沒連線的話，你押的血會變成牠的血'); if (it.goo) n.push(`<b>黏液</b>：這回合會塞 ${it.goo} 坨黏液進盾裡`); if (it.cap) n.push(`<b>聖歌</b>：這回合最多加注 ${it.cap} 次`);
-    if (it.grab) n.push(`<b>咬住不放</b>：每加注一次，攻擊 +${it.grab}`); if (it.drain) n.push('<b>吸血</b>：打掉多少血，牠就回多少'); if (it.reflect) n.push(`<b>鏡盾</b>：受到的傷害彈回 ${Math.round(it.reflect * 100)}%（最多 12）`); if (it.jam) n.push('<b>石化</b>：最旁邊那一欄不能用'); if (B.gates.length && B.turn === 1) n.push(`<b>${B.gates.length + 1} 段血</b>：一次最多打掉一段，打破會拿回押掉的 ${Math.round(CFG.refund * 10)} 成`); if (B.trait && B.turn === 1) n.push(`<b>${TRAIT[B.trait].name}</b>：${TRAIT[B.trait].desc}`);
+    if (it.grab) n.push(`<b>咬住不放</b>：每加注一次，攻擊 +${it.grab}`); if (it.drain) n.push('<b>吸血</b>：打掉多少血，牠就回多少'); if (it.reflect) n.push(`<b>鏡盾</b>：受到的傷害彈回 ${Math.round(it.reflect * 100)}%（最多 12）`); if (it.holy) n.push(Object.keys(B.seal).length ? `<b>聖光封印</b>：這回合封住 ${Object.keys(B.seal).length} 格` : '<b>聖光封印</b>：被魔王衝破了'); if (it.jam) n.push('<b>石化</b>：最旁邊那一欄不能用'); if (B.gates.length && B.turn === 1) n.push(`<b>${B.gates.length + 1} 段血</b>：一次最多打掉一段，打破會拿回押掉的 ${Math.round(CFG.refund * 10)} 成`); if (B.trait && B.turn === 1) n.push(`<b>${TRAIT[B.trait].name}</b>：${TRAIT[B.trait].desc}`);
     $('#note').innerHTML = n.map(t => `<div class="ln">${t}</div>`).join('');
   }
   function wires(ls, only = -1, all = ls) {
@@ -1089,12 +1147,13 @@ const Snd = (() => {
   }
   function preview() {
     lit(S.B.phase === 'choose' ? G.resolve(S) : null); const B = S.B, el = $('#pre'); if (B.phase !== 'choose') { el.innerHTML = ''; wires([]); pay(); moves(); return; }
-    const r = G.resolve(S), out = [], add = (v, n, c, k = '') => { if (v) out.push(`<span class="${k}" style="background:${c}"><small>${n}</small><i>${v}</i></span>`); }; wires(r.lines); pay(r.lines); moves(r.lines);
-    if (r.lines.length) out.push(`<span class="hint">押 ${B.bet} × 賠率 <b>${+r.odds.toFixed(2)}</b>${r.more ? `　追擊 <b>+${r.more}</b>` : ''}${r.chip ? `　擦傷 ${r.chip}` : ''}</span>`); else out.push(`<span class="hint">沒有連線${r.chip ? '，只有擦傷' : '，押的血會白流'}</span>`);
+    const r = G.resolve(S), out = [], add = (v, n, c, k = '') => { if (v) out.push(`<span class="${k} ask" data-tip="k:calc" style="background:${c}"><small>${n}</small><i>${v}</i></span>`); }; wires(r.lines); pay(r.lines); moves(r.lines);
+    if (!r.lines.length) out.push(`<span class="hint">沒有連線${r.chip ? '，只有擦傷' : '，押的血會白流'}</span>`);
     add(r.net, r.kill ? '打倒！傷害' : r.stop ? '打破一段！傷害' : '傷害', r.kill || r.stop ? '#ffd45a' : '#ffb9b0', 'dm'); add(r.block, '格擋', '#bfe0ff'); add(r.kill ? 0 : r.back, '反擊', '#ffe08a'); add(r.heal, r.suck ? '回血（含吸血）' : '回血', '#c9f0cf'); add(r.hurt, '反噬', '#d3d6e2');
     const open = COLS.filter(i => !held[i] && i !== B.jam); if (open.length === 1 && G.canRaise(S)) { const q = G.reach(S, B.cells, held, open[0], 600); if (q) out.push(`<span class="hint re">重丟第 ${open[0] + 1} 欄，<b>${pc(q.move ? q.move.p : q.p)}</b>${q.move ? `發動${MIX[q.move.id].name}` : `${SYM[q.id].name} ${q.len} 連`}</span>`); }
     el.innerHTML = out.join('');
   }
+  const num2 = v => v >= 100 ? Math.round(v) : +v.toFixed(v >= 10 ? 1 : 2);
   const pc = p => p < .01 ? '不到 1%' : `${Math.round(p * 100)}%`;
   const allHeld = () => held.every((h, i) => h || i === S.B.jam);
   /* 可以選的押法：三種固定，加上全押。錢不夠的會變灰 */
@@ -1105,7 +1164,7 @@ const Snd = (() => {
     $('#pot').innerHTML = B.spent ? `這場押了 <b>${B.spent}</b>` : ''; $('#stage').classList.toggle('allin', S.hp <= 1 && B.phase === 'choose');
     if (B.phase === 'choose') {
       const c = G.raiseCost(S), why = B.raises >= G.maxRaise(S) ? '這回合不能再加注' : c && !B.paid ? '免費的一把不能加注' : c && S.hp <= c ? '血不夠加注' : allHeld() ? '至少要重丟一欄' : '';
-      a.innerHTML = `<button class="btn over" id="bUp" ${busy || why ? 'disabled' : ''}>${why || `${c ? `再押 ${c} 重丟` : '免費重丟'}　整盤 ${x(G.raiseMul(S, B.raises + 1) * (S.relics.includes('nail') ? 1 + G.kept(S, held) * G.WAY.nail : 1))} <kbd>R</kbd>`}</button><button class="btn" id="bGo" ${busy ? 'disabled' : ''}>收手，出招 <kbd>Enter</kbd></button>`;
+      a.innerHTML = `<button class="btn over" id="bUp" ${busy || why ? 'disabled' : ''}>${why || `${c ? `再押 ${c} 重丟` : '免費重丟'}　倍率 ${plus(G.raiseMul(S, B.raises + 1) + (S.relics.includes('nail') ? G.kept(S, held) * G.WAY.nail : 0))} <kbd>R</kbd>`}</button><button class="btn" id="bGo" ${busy ? 'disabled' : ''}>收手，出招 <kbd>Enter</kbd></button>`;
       $('#bUp').onclick = up; $('#bGo').onclick = go; return;
     }
     if (S.hp <= 1) { a.innerHTML = `<button class="btn over" id="bSpin" ${busy ? 'disabled' : ''}>最後一滴，這把免費（算押 ${G.bets(S)[0]}）<kbd>空白</kbd></button>`; $('#bSpin').onclick = spinBet; return; }
@@ -1115,9 +1174,9 @@ const Snd = (() => {
   }
   function coach(t) { $('#coach').innerHTML = t || ''; }
   function teach() {
-    const B = S.B; let t = ''; if (S.hp < S.maxHp * .4 && S.items.includes('potion') && !store.get('bet_drunk')) return coach(`血不夠押了？按 <b>${KEY[S.items.indexOf('potion')]}</b> 喝藥水，不花回合。`); if (B.phase === 'bet' && S.grudge >= 100) return coach('<b>不甘心</b>滿了，這一把<b>必中大的</b>。要押多少？'); if (S.step || store.get('bet_seen')) { if (B.intent.weak && B.phase === 'bet' && B.turn < 4) t = '牠露出<b>破綻</b>，現在正是押大的時候。'; return coach(t); }
+    const B = S.B; let t = ''; if (S.hp < S.maxHp * .4 && S.items.includes('potion') && !store.get('bet_drunk')) return coach(`血不夠押了？按 <b>${KEY[S.items.indexOf('potion')]}</b> 喝藥水，不花回合。`); if (B.phase === 'bet' && Object.keys(B.seal).length) return coach(S.grudge >= 100 ? '<b>不甘心</b>滿了，這一把會<b>衝破聖光</b>，必中大的。要押多少？' : '牠用<b>聖光</b>封住了幾格，這回合比較難中。看清楚位置再決定押多少。'); if (B.phase === 'bet' && S.grudge >= 100) return coach('<b>不甘心</b>滿了，這一把<b>必中大的</b>。要押多少？'); if (S.step || store.get('bet_seen')) { if (B.intent.weak && B.phase === 'bet' && B.turn < 4) t = '牠露出<b>破綻</b>，現在正是押大的時候。'; return coach(t); }
     if (B.phase === 'bet' && S.grudge >= 100) return coach('魔王<b>不甘心</b>滿了，這一把<b>必中大的</b>。要押多少？');
-    if (B.turn === 1) t = B.phase === 'bet' ? '按 <b>1～4</b> 選要押幾滴血，再按<b>空白鍵</b>。傷害＝押的血 × 賠率。' : B.raises ? '覺得夠了就按 <b>Enter</b> 收手。沒連線的武器，每件只擦傷 1 點。' : '橫的或斜的連 3 個就中。按 <b>1～5</b> 留住整欄，再按 <b>R</b> 加注重丟；或按 <b>Enter</b> 收手。';
+    if (B.turn === 1) t = B.phase === 'bet' ? '按 <b>1～4</b> 選要押幾滴血，再按<b>空白鍵</b>。傷害＝押的血 × 賠率。' : B.raises ? '覺得夠了就按 <b>Enter</b> 收手。沒連線的武器只會擦傷，押越多擦得越重。' : '橫的或斜的連 3 個就中。按 <b>1～5</b> 留住整欄，再按 <b>R</b> 加注重丟；或按 <b>Enter</b> 收手。';
     else if (B.phase === 'choose' && G.resolve(S).lines.length && !G.resolve(S).moves.length && G.canRaise(S) && B.turn < 5) t = '中一種線了。留住它再加注，湊到<b>第二種線</b>就會發動招式。';
     else if (B.turn === 2 && B.phase === 'bet') t = '牠露出<b>破綻</b>，這回合傷害加倍。想押大就趁現在。';
     else if (B.turn === 3 && B.phase === 'bet') t = '牠在<b>防備</b>，傷害減半。可以先押小的。';
@@ -1129,7 +1188,7 @@ const Snd = (() => {
     $('#pow').innerHTML = `魔力 <b>${x(G.power(S))}</b>`; $('#gold').innerHTML = ART.icon('coin') + S.gold; bag(); moves(); opts();
   }
   function opts() { $('#tSpd').textContent = `速度 ×${opt.spd}`; $('#tSnd').classList.toggle('off', !Snd.on); $('#tShk').classList.toggle('off', !opt.shake); }
-  function all() { redraw = null; rage(); if (S.B.phase === 'bet') heat(-1); top(); mine(); foe(); intent(); preview(); controls(); calm(); teach(); $('#reels').classList.toggle('dim', S.B.phase === 'bet'); }
+  function all() { redraw = null; rage(); if (S.B.phase === 'bet') heat(-1); top(); mine(); foe(); seals(); intent(); preview(); controls(); calm(); teach(); $('#reels').classList.toggle('dim', S.B.phase === 'bet'); }
 
   /* ===== 轉輪 ===== */
   const any = () => { const n = Math.max(G.N, S.B.bag.length), i = Math.floor(Math.random() * n); return S.B.bag[i] || null; };
@@ -1138,7 +1197,7 @@ const Snd = (() => {
   function stopReel(c, k) { setReel(c); strip(c).insertAdjacentHTML('beforeend', [0, 1, 2].map(() => cell(any())).join('')); anim(strip(c), [{ transform: `translateY(${-H * 3}px)` }, { transform: 'translateY(12px)', offset: .6 }, { transform: 'translateY(-5px)', offset: .82 }, { transform: 'none' }], { duration: 210, easing: 'ease-out' }); Snd.set(); anim($('#mach'), [{ transform: 'translateY(5px)' }, { transform: 'none' }], { duration: 90 }); }
 /* 節奏都在這裡，單位毫秒。gap：每欄停下的間隔，end：全停好後看盤面的時間，turn：出招後每個段落之間的停頓倍率（打擊動作本身不變慢）。
      常出現的 3 連一定要短，長的聽牌只留給 5 連；一把最多聽牌一次 */
-  const FEEL = { up: 520, gap: 185, end: 260, turn: 1.4, crawl: { 3: 260, 4: 420, 5: 1300, mv: 450 }, hang: { 3: 40, 4: 80, 5: 260, mv: 80 }, fall: .3,
+  const FEEL = { up: 520, gap: 185, end: 190, turn: 1.4, crawl: { 3: 260, 4: 420, 5: 1300, mv: 450 }, hang: { 3: 40, 4: 80, 5: 260, mv: 80 }, fall: .3,
     odds: { 3: .3, 4: .15, 5: .04, mv: .15 }, skip3: .55 };      // odds：湊成的機會低於這個就不聽牌，直接停；skip3：3 連再隨機略過這麼多次。聽牌太常出現就只剩卡      // fall：大的有多少機會改成「先裝沒中，中間那欄再掉一格」
   /* 預兆：先看這把的真實結果，再照機率挑強弱，所以不會騙人。索引 0～3 = 無、裂光、雷擊、魔王睜眼；睜眼只給 4 連以上或發動招式 */
   const OMEN = { none: [.92, .07, .01, 0], small: [.84, .13, .03, 0], big: [.5, .28, .16, .06], max: [.15, .2, .3, .35] };
@@ -1164,17 +1223,26 @@ const Snd = (() => {
   function drop1(c, ht, big = 0) {
     setReel(c); const s = strip(c); s.insertAdjacentHTML('beforeend', [0, 1, 2].map(() => cell(any())).join('')); const k = 10 + ht * 3 + big * 10;
     anim(s, [{ transform: `translateY(${big ? -H * .5 : -H * 3}px)` }, { transform: `translateY(${k}px)`, offset: big ? .4 : .6 }, { transform: `translateY(${-k * .4}px)`, offset: .8 }, { transform: 'none' }], { duration: big ? 170 : 200, easing: 'ease-out' });
-    anim($('#mach'), [{ transform: `translateY(${4 + ht * 2 + big * 7}px)` }, { transform: 'none' }], { duration: 100 + ht * 12 + big * 60, easing: 'ease-out' }); big ? Snd.slam(ht) : Snd.thunk(ht);
+    anim($('#mach'), [{ transform: `translateY(${4 + ht * 2 + big * 7}px)` }, { transform: 'none' }], { duration: 100 + ht * 12 + big * 60, easing: 'ease-out' }); big ? Snd.slam(ht) : Snd.thunk(ht, c);
     if (!TEST && (ht || big)) { const x = cellX(c), col = HEAT[Math.min(4, ht)]; burst(x, 588, 3 + ht * 3 + big * 12, [col, '#fff'], 5 + ht * 1.5 + big * 6); fx(200, e => { cx.globalAlpha = (1 - e) * (.22 + big * .3); cx.fillStyle = col; cx.fillRect(x - 58, 332, 116, H * 3); }); }
   }
   /* 聽牌：最後一欄慢慢爬，到定位前發抖，再砸進來（中）或滑過去（沒中） */
   async function crawl(c, lv, txt, hit, ht) {
-    const ms = FEEL.crawl[lv], hang = FEEL.hang[lv], n = lv === 5 ? 9 : lv === 3 ? 4 : 5, s = strip(c), big = lv !== 3; $('#pre').innerHTML = `<span class="tp">${txt}</span>`; reels[c].classList.add('hot'); $('#reels').classList.add('tense'); heat(lv === 5 ? 4 : big ? 3 : 2);
+    if (lv === 5) return rush5(c, txt, hit, ht); const ms = FEEL.crawl[lv], hang = FEEL.hang[lv], n = lv === 3 ? 4 : 5, s = strip(c), big = lv !== 3; $('#pre').innerHTML = `<span class="tp">${txt}</span>`; reels[c].classList.add('hot'); $('#reels').classList.add('tense'); heat(lv === 5 ? 4 : big ? 3 : 2);
     if (big) Snd.tense(); Snd.riser(lv === 'mv' ? 4 : lv, (ms + hang) / 1000 / rate()); const back = zoom(lv === 5 ? 1.09 : big ? 1.05 : 1.025, cellX(c) - 460, ms);
     reels[c].classList.remove('spin'); s.innerHTML = S.B.cells.slice(c * 3, c * 3 + 3).map(cell).join('') + Array.from({ length: n + 3 }, () => cell(any())).join(''); const a = anim(s, [{ transform: `translateY(${-H * (n + .5)}px)` }, { transform: `translateY(${-H * .5}px)` }], { duration: ms, easing: 'cubic-bezier(.2,.6,.45,1)', fill: 'forwards' });
     const step = ms / (n + 1); for (let i = 0; i <= n; i++) { Snd.tick(); if (big && i % 2 === 0) Snd.beat(.35 + i / n * .4); if (lv === 5 && i % 2) shake(2 + i * .6, 90); await wait(step * (.6 + .8 * i / n)); }
     const j = anim(s, Array.from({ length: 9 }, (_, i) => ({ transform: `translateY(${-H * .5 + (i % 2 ? 5 : -5)}px)` })), { duration: hang, fill: 'forwards' }); await wait(hang); Snd.stopRiser(); if (a) a.cancel(); if (j) j.cancel(); back(); reels[c].classList.remove('hot'); $('#reels').classList.remove('tense'); $('#pre').innerHTML = '';
     if (hit) { drop1(c, ht + 1, 1); flash(lv === 5 ? .6 : big ? .32 : .14, 220); if (big) { ring(cellX(c), 460, lv === 5 ? 420 : 260, HEAT[lv === 5 ? 4 : 3], 10); shake(lv === 5 ? 18 : 10, 220); } } else { setReel(c); Snd.slip(); anim(s, [{ transform: `translateY(${-H * .5}px)` }, { transform: 'translateY(9px)', offset: .75 }, { transform: 'none' }], { duration: lv === 5 ? 280 : 150, easing: 'ease-in-out' }); await wait(lv === 5 ? 200 : 100); }
+  }
+  /* 5 連的聽牌：從原速加到兩倍，再平順地慢到每秒 7 格，最後半格邊滑邊砸進來。全程不停，停住會像當掉 */
+  async function rush5(c, txt, hit, ht) {
+    const ms = FEEL.crawl[5], V0 = 19, V1 = 36, V2 = 7, up = .28, v = t => t < up ? V0 + (V1 - V0) * t / up : V2 + (V1 - V2) * (1 - (t - up) / (1 - up)) ** 1.7, N2 = 60, at = [0]; for (let i = 1; i <= N2; i++) at.push(at[i - 1] + v((i - .5) / N2) * ms / 1000 / N2); const L = at[N2], n = Math.ceil(L), s = strip(c), mark = `<span class="tp">${txt}</span>`;
+    $('#pre').innerHTML = mark; reels[c].classList.add('hot'); $('#reels').classList.add('tense'); heat(4); Snd.tense(); Snd.riser(5, ms / 1000 / rate()); const back = zoom(1.1, cellX(c) - 460, ms); reels[c].classList.remove('spin');
+    s.innerHTML = S.B.cells.slice(c * 3, c * 3 + 3).map(cell).join('') + Array.from({ length: n + 3 }, () => cell(any())).join(''); const a = anim(s, at.map((d, i) => ({ transform: `translateY(${-H * (L - d + .5)}px)`, offset: i / N2 })), { duration: ms, fill: 'forwards' });
+    for (let t = 0, i = 0; t < ms; i++) { const q = t / ms, gap = Math.max(48, 1000 / v(q)); Snd.tick(); if (i % 3 === 0) Snd.beat(.4 + q * .45); if (q > .4 && i % 2) shake(2 + q * 5, 80); const d = Math.min(gap, ms - t); await wait(d); t += d; }
+    Snd.stopRiser(); if (a) a.cancel(); back(); reels[c].classList.remove('hot'); $('#reels').classList.remove('tense'); $('#pre').innerHTML = '';
+    if (hit) { drop1(c, ht + 1, 1); flash(.6, 240); ring(cellX(c), 460, 420, HEAT[4], 12); shake(18, 260); } else { setReel(c); Snd.slip(); anim(s, [{ transform: `translateY(${-H * .5}px)` }, { transform: 'translateY(10px)', offset: .7 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' }); await wait(200); }
   }
   /* 不甘心：沒發動招式的時候，押掉的血飛進魔王的槽裡 */
   function rage(v = S.grudge) { const e = $('#rage'); e.querySelector('s').style.transform = `scaleX(${v / 100})`; e.classList.toggle('full', v >= 100); e.querySelector('b').textContent = v >= 100 ? '下一把必中大的' : '不甘心'; $('#lord').classList.toggle('mad', v >= 100); }
@@ -1185,14 +1253,14 @@ const Snd = (() => {
   }
   /* 收手卻沒中：盤面一路碎過去 */
   async function crumble() {
-    if (TEST) return; for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) { const v = S.B && lastCells[c * 3 + r], e = strip(c).children[r]; if (!v || !e) continue; Snd.crumble(c * 3 + r); burst(cellX(c), cellY(r), 4, [TINT[v.id] || '#b9c1dd', '#fff'], 6); anim(e.firstElementChild, [{ transform: 'none', opacity: 1 }, { transform: `scale(1.35) rotate(${c % 2 ? 9 : -9}deg)`, opacity: 0 }], { duration: 230, easing: 'ease-out', fill: 'forwards' }); await wait(34); }
-    shake(5, 160); await wait(200);
+    if (TEST) return; for (let c = 0; c < 5; c++) for (let r = 0; r < 3; r++) { const v = S.B && lastCells[c * 3 + r] && lastCells[c * 3 + r].id !== 'holy' && lastCells[c * 3 + r], e = strip(c).children[r]; if (!v || !e) continue; Snd.crumble(c * 3 + r); burst(cellX(c), cellY(r), 4, [TINT[v.id] || '#b9c1dd', '#fff'], 6); anim(e.firstElementChild, [{ transform: 'none', opacity: 1 }, { transform: `scale(1.35) rotate(${c % 2 ? 9 : -9}deg)`, opacity: 0 }], { duration: 230, easing: 'ease-out', fill: 'forwards' }); await wait(25); }
+    shake(5, 160); await wait(110);
   }
   let lastCells = [];
   /* 5 連：整個畫面被切開 */
   function rip(c) { if (TEST) return; Snd.rip(); flash(.36, 200); for (const [w, col, d] of [[60, c, 0], [22, '#fff', 0], [8, c, 70]]) fx(420, e => { const q = out3(e / .28), k = e < .3 ? 1 : 1 - (e - .3) / .7; cx.globalAlpha = k; cx.strokeStyle = col; cx.shadowColor = c; cx.shadowBlur = 26; cx.lineWidth = w * k * k + 1; cx.beginPath(); cx.rect(428, 50, 852, 670); cx.clip(); cx.beginPath(); cx.moveTo(400, 610); cx.lineTo(400 + 900 * q, 610 - 520 * q); cx.stroke(); }, d); if (opt.shake) anim($('#shake'), [{ transform: 'none' }, { transform: 'translate(-14px,10px) rotate(-.5deg)', offset: .15 }, { transform: 'translate(10px,-7px) rotate(.35deg)', offset: .45 }, { transform: 'none' }], { duration: 330 }); }
   async function spin(cols) {
-    const B = S.B, R = G.resolve(S), jam = B.jam, last = cols[cols.length - 1]; $('#pre').innerHTML = ''; wires([]); moves(); $('#reels').classList.remove('dim'); calm(); heat(-1); if (B.sure) rage(0); await omen(pickOmen(R, B.sure));
+    const B = S.B, R = G.resolve(S), jam = B.jam, last = cols[cols.length - 1]; $('#pre').innerHTML = ''; wires([]); moves(); $('#reels').classList.remove('dim'); calm(); heat(-1); if (B.sure) rage(0); await omen(pickOmen(R, B.sure)); seals();
     Snd.lever(); anim($('#mach'), [{ transform: 'translateY(9px)' }, { transform: 'translateY(-3px)', offset: .5 }, { transform: 'none' }], { duration: 240 }); anim($('#lord .lf'), [{ transform: 'none' }, { transform: 'translateX(-16px) rotate(-10deg) scale(1.12)', offset: .5 }, { transform: 'none' }], { duration: 420 });
     /* 逆轉：把中間那欄先往上錯開一格，看起來沒中；全部停好後再掉回來 */
     let fake = null; if (!TEST && isBig(R) && cols.length === 5 && jam < 0 && Math.random() < FEEL.fall) { const f = B.cells.slice(), x = any(); [f[6], f[7], f[8]] = [B.cells[7], B.cells[8], x && B.cells.some(q => q && q.u === x.u) ? null : x]; if (!G.lines(S, f).length) fake = f; }
@@ -1228,7 +1296,7 @@ const Snd = (() => {
   }
   function up() {
     if (busy) { skip = true; return; } if (!G.canRaise(S) || allHeld()) return Snd.no();
-    return guard(async () => { const cols = COLS.filter(i => !held[i] && i !== S.B.jam), c = G.raiseCost(S); if (!G.raise(S, held)) return; coach(''); c ? paid(c) : mine(); intent(); bag(); say(SAY.raise, 'd'); fly(800, 300, `整盤 ${x(G.raiseMul(S, S.B.raises) * (S.relics.includes('nail') ? 1 + S.B.kept * G.WAY.nail : 1))}`, '#ffd45a', 40); await wait(260); await spin(cols); });
+    return guard(async () => { const cols = COLS.filter(i => !held[i] && i !== S.B.jam), c = G.raiseCost(S); if (!G.raise(S, held)) return; coach(''); c ? paid(c) : mine(); intent(); bag(); say(SAY.raise, 'd'); fly(800, 300, `倍率 ${plus(G.raiseMul(S, S.B.raises) + (S.relics.includes('nail') ? S.B.kept * G.WAY.nail : 0))}`, '#ffd45a', 40); await wait(260); await spin(cols); });
   }
   function toggle(i) { if (busy || S.B.phase !== 'choose' || i === S.B.jam) return; held[i] = !held[i]; held[i] ? Snd.hold() : Snd.unhold(); anim(reels[i], [{ transform: 'scale(.96)' }, { transform: 'none' }], { duration: 110 }); preview(); controls(); }
 
@@ -1243,10 +1311,10 @@ const Snd = (() => {
   }
   /* 大招：線上的東西先飛到盤面上方聚成一束、對準敵人，往後一縮再砸過去。全程都在動 */
   const COIL = .34;
-  function volley(id, at, tx, ty, ms, z) {
+  function volley(id, at, tx, ty, ms, z, hold = COIL) {
     const from = at.length ? at.map(i => [cellX(Math.floor(i / 3)), cellY(i % 3)]) : [[KN.x + 90, KN.y]], c = TINT[id], p = img('i_' + id), m = (from.length - 1) / 2, blade = id === 'sword' || id === 'dagger';
-    from.forEach(([x0, y0], i) => { const gx = tx + (i - m) * 74, gy = ty + 172 + Math.abs(i - m) * 16, pos = e => { if (e < COIL) { const u = out3(e / COIL); return [x0 + (gx - x0) * u, y0 + (gy - y0) * u]; } const t = (e - COIL) / (1 - COIL), u = t * t * (4.4 * t - 3.4); return [gx + (tx - gx) * u, gy + (ty - gy) * u]; };
-      fx(ms, e => { const [x, y] = pos(e), [a, b] = pos(Math.max(0, e - .1)), s = z * (1 + .4 * Math.min(1, e / COIL)), g = cx.createLinearGradient(a, b, x, y); g.addColorStop(0, c + '00'); g.addColorStop(1, c); cx.lineCap = 'round';
+    from.forEach(([x0, y0], i) => { const gx = tx + (i - m) * 74, gy = ty + 172 + Math.abs(i - m) * 16, pos = e => { if (e < hold) { const u = out3(e / hold); return [x0 + (gx - x0) * u, y0 + (gy - y0) * u]; } const t = (e - hold) / (1 - hold), u = t * t * (4.4 * t - 3.4); return [gx + (tx - gx) * u, gy + (ty - gy) * u]; };
+      fx(ms, e => { const [x, y] = pos(e), [a, b] = pos(Math.max(0, e - .1)), s = z * (1 + .4 * Math.min(1, e / hold)), g = cx.createLinearGradient(a, b, x, y); g.addColorStop(0, c + '00'); g.addColorStop(1, c); cx.lineCap = 'round';
         if (Math.hypot(x - a, y - b) > 20) for (const [col, w, o] of [[g, s * .9, .4], [g, s * .5, 1], ['#ffffff', s * .14, .8]]) { cx.globalAlpha = o; cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath(); cx.moveTo(a, b); cx.lineTo(x, y); cx.stroke(); }
         cx.globalAlpha = 1; if (p && p.complete && p.naturalWidth) { cx.translate(x, y); cx.rotate(blade ? Math.atan2(ty - y - 1, tx - x) + Math.PI / 4 : (i % 2 ? -1 : 1) * e * 6); cx.drawImage(p, -s / 2, -s / 2, s, s); } }); });
     at.forEach(i => { const e = strip(Math.floor(i / 3)).children[i % 3]; anim(e && e.firstElementChild, [{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 240, easing: 'ease-out' }); });
@@ -1273,12 +1341,12 @@ const Snd = (() => {
   /* 最後一擊。p：0～1 的力道。打中：背景閃白＋敵人黑影一瞬間 → 敵人全白狂抖、鏡頭一路推近、集中線（停的只有敵人的位置，畫面不停） → 炸開、打飛、彈回來 */
   async function finish(v, p, c, big) {
     const b = $('#body'), st = $('#stage').classList, X = FOE.x, Y = FOE.y, a = 8 + p * 15, stop = big ? 70 + p * 75 : 30 + p * 40, z = big ? p * .07 : 0, sq = k => `scale(${1 + .12 * k + p * .1},${1 - .1 * k - p * .08})`; Snd.heavy(p); b.classList.add('flash');
-    if (big) { st.add('imp'); setTimeout(() => st.remove('imp'), 38 / rate()); rush(X, Y, stop + 40); if (opt.shake) anim($('#shake'), [{ transform: 'none' }, { transform: `scale(${1 + z})` }], { duration: stop + 16, easing: 'cubic-bezier(.2,.8,.4,1)' }); }
+    if (big) { st.add('imp'); setTimeout(() => st.remove('imp'), 38 / rate()); rush(X, Y, stop + 40); if (opt.shake) anim($('#shake'), [{ transform: 'none' }, { transform: `scale(${1 + z})` }], { duration: stop + 16, easing: 'cubic-bezier(.2,.8,.4,1)', composite: 'add' }); }
     const n = Math.max(3, Math.round(stop / 16)); anim(b, Array.from({ length: n + 1 }, (_, i) => ({ transform: `translate(${(i % 2 ? -1 : 1) * a * (1 - i / n * .5)}px,${(i % 3 - 1) * p * 5}px) ${sq(1 - i / n * .4)}` })), { duration: stop + 16 }); await wait(stop); b.classList.remove('flash'); st.remove('fin', 'imp');
     Snd.blow(p); const num = fly(X, Y - 4, v, '#fff', 58 + p * 62, 'dmg'); if (num) anim(num, [{ scale: 1.15 }, { scale: .9, offset: .5 }, { scale: 1.06, offset: .75 }, { scale: 1 }], { duration: 260, easing: 'ease-out' });
     ring(X, Y, 130 + p * 190, c); if (big) setTimeout(() => ring(X, Y + 10, 210 + p * 240, '#fff', 8), 70 / rate()); burst(X, Y, 10 + Math.round(p * 34), ['#fff', c, '#ff5a4a'], 10 + p * 17); if (big) burst(X, Y + 40, Math.round(p * 18), [c, '#fff'], 7 + p * 9);
     anim(b, [{ transform: sq(1) }, { transform: `translate(${18 + p * 74}px,${-10 - p * 46}px) rotate(${5 + p * 17}deg) scale(.97,1.05)`, offset: .2, easing: 'cubic-bezier(.4,0,.9,.6)' }, { transform: `translate(${10 + p * 34}px,0) rotate(${2 + p * 4}deg) scale(1.1,.86)`, offset: .52, easing: 'ease-out' }, { transform: `translate(${4 + p * 12}px,${-3 - p * 9}px) scale(.99,1.03)`, offset: .7 }, { transform: 'none' }], { duration: 340 + p * 300 });
-    const q = 6 + p * 25; if (opt.shake) anim($('#shake'), [{ transform: `scale(${1 + z})` }, ...[1, 2, 3, 4, 5, 6, 7].map(i => ({ transform: `translate(${q * (i % 2 ? -1 : 1) * (1 - i / 8)}px,${(i % 3 - 1) * q * .7 * (1 - i / 8)}px) scale(${1 + z * (1 - i / 7) * .7})` })), { transform: 'none' }], { duration: 240 + p * 220 }); await wait(110 + p * 130);
+    const q = 6 + p * 25; if (opt.shake) anim($('#shake'), [{ transform: `scale(${1 + z})` }, ...[1, 2, 3, 4, 5, 6, 7].map(i => ({ transform: `translate(${q * (i % 2 ? -1 : 1) * (1 - i / 8)}px,${(i % 3 - 1) * q * .7 * (1 - i / 8)}px) scale(${1 + z * (1 - i / 7) * .7})` })), { transform: 'none' }], { duration: 240 + p * 220, composite: 'add' }); await wait(110 + p * 130);
   }
   /* 打中先停一下（停多久看打掉牠幾成血），再震開 */
   async function hitFoe(d, f = d) {
@@ -1307,9 +1375,57 @@ const Snd = (() => {
       weapon(h.id, h.len, p * .5, tx, ty, .62); drop(h.v); Snd.hit(5 + p * 14); jolt(dx < 0 ? 1 : -1, p); fly(FOE.x + dx, FOE.y + dy, h.v || '擋住', h.v ? '#fff' : '#8cc8ff', 32 + p * 20, 'dmg'); burst(tx, ty, 7, ['#fff', TINT[h.id]], 8); shake(3 + p * 6, 120); await wait(gap(i) * .4);
     }
     /* 最大的一條。力道看打掉幾成血，但連得長、打破一段、打倒都保底夠重 */
-    const h = hs[n], c = TINT[h.id], p = Math.max(pw(total), h.len > 4 ? .95 : h.len > 3 ? .55 : 0, r.kill || r.stop ? .7 : 0, n ? .35 : 0), slow = n || h.len > 3 || p > .4, ms = slow ? 250 : 130; wires([h]); if (h === five) { await shout(h.id); rip(c); await wait(90); }
+    const h = hs[n], c = TINT[h.id], p = Math.max(pw(total), h.len > 4 ? .95 : h.len > 3 ? .55 : 0, r.kill || r.stop ? .7 : 0, n ? .35 : 0), slow = n || h.len > 3 || p > .4, ms = slow ? 250 : 130; wires([h]); if (h === five) { await shout(h.id); rip(c); await wait(230); }
     if (slow) { $('#stage').classList.add('fin'); gather(h.at, c, ms * .5); Snd.charge(ms / 1000 / opt.spd); volley(h.id, h.at, FOE.x, FOE.y, ms + 8, 62 + p * 26); } else { slash([h], 160); bolt(h.id, h.at, FOE.x, FOE.y, ms + 8, 60 + p * 30); }
     await wait(ms); drop(1e9); weapon(h.id, h.len, p, FOE.x, FOE.y, 1.15); await finish(h.v, p, c, slow); wires(r.lines);
+  }
+  /* ===== RPG 招式式（節奏和結構照技能 slot-feel 樣張的 rpg）=====
+     圖示離開盤面打敵人，每一下跳數字，中央的總傷害一路往上衝。整盤倍率是相加的，所以每一項倍率本身就是一擊，打出它貢獻的那份。
+     mul：每項倍率間隔；coil：聚起來多久；hits／gap：最後一擊前的連打；hold：總傷害停留。3 連常出現，一定要短 */
+  const RPG = { 3: { icon: 135, rest: 210, mul: 330, size: 74, hold: 0 }, 4: { icon: 110, rest: 240, mul: 430, size: 104, coil: 420, hits: 4, gap: 88, hold: 260 }, 5: { icon: 100, rest: 250, mul: 540, size: 140, coil: 900, hits: 8, gap: 104, hold: 420 } };
+  let camK = 1, camA = null; const cam = (k, ms, ease = 'cubic-bezier(.3,0,.4,1)') => { if (!opt.shake || TEST) return; const a = anim($('#shake'), [{ transform: `scale(${camK})` }, { transform: `scale(${k})` }], { duration: ms, easing: ease, fill: 'forwards' }); if (camA) { const o = camA; setTimeout(() => o.cancel(), 0); } camA = a; camK = k; };
+  const cineOff = () => { $('#stage').classList.remove('cine', 'void'); if (camK !== 1) { const k = camK; if (camA) camA.cancel(); camA = null; camK = 1; anim($('#shake'), [{ transform: `scale(${k})` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)' }); } };
+  /* 中央的總傷害。v 變大時跳上去，t：0～1 越後面越大越紅 */
+  const TONE = ['#ffffff', '#ffe9a8', '#ffc24a', '#ff7a5a', '#ff4f9a'];
+  function bigNum(v, t, lv, slam = 0) { const e = $('#big'), z = 46 + (RPG[lv].size - 46) * t; e.textContent = v.toLocaleString('en-US'); e.style.fontSize = `${z}px`; e.style.color = TONE[Math.min(4, Math.floor(t * 4.99))]; e.style.opacity = 1; anim(e, [{ transform: `translate(-50%,-50%) scale(${1.35 + t * .3 + slam}) rotate(${(Math.random() - .5) * 5}deg)` }, { transform: 'translate(-50%,-50%) scale(.95)', offset: .55 }, { transform: 'translate(-50%,-50%)' }], { duration: 210 + slam * 160, easing: 'ease-out' }); }
+  /* 倍率的名牌：從左欄飛向敵人，撞上去留在旁邊 */
+  function tag(txt, pct, side, c, ms) { if (stalled()) return; const e = document.createElement('div'); e.className = 'mtag'; e.innerHTML = `<span>${txt}</span><b>${pct}</b>`; e.style.setProperty('--c', c); $('#stage').append(e); const X = FOE.x + side * 250, Y = 150 + Math.random() * 60; e.animate([{ transform: 'translate(300px,262px) translate(-50%,-50%) scale(.5)', opacity: 0 }, { transform: `translate(${(300 + X) / 2}px,${Y - 46}px) translate(-50%,-50%) scale(1.05)`, opacity: 1, offset: .22 }, { transform: `translate(${X}px,${Y}px) translate(-50%,-50%) scale(1.28)`, opacity: 1, offset: .36 }, { transform: `translate(${X}px,${Y}px) translate(-50%,-50%)`, opacity: 1, offset: .48 }, { transform: `translate(${X + side * 12}px,${Y - 6}px) translate(-50%,-50%)`, opacity: 1, offset: .8 }, { transform: `translate(${X + side * 30}px,${Y - 22}px) translate(-50%,-50%)`, opacity: 0 }], { duration: (ms * 1.9 + 260) / rate(), easing: 'ease-out' }).onfinish = () => e.remove(); }
+  /* 聚力：光往中間收 */
+  const draw = (X, Y, ms, c) => fx(ms, e => { cx.translate(X, Y); cx.lineCap = 'round'; cx.strokeStyle = c; cx.lineWidth = 3; for (let i = 0; i < 40; i++) { const a = i * 2.4, r = 520 * (1 - (e * 2 + i / 40) % 1); cx.globalAlpha = .7 * e; cx.beginPath(); cx.moveTo(Math.cos(a) * r, Math.sin(a) * r * .7); cx.lineTo(Math.cos(a) * (r + 58), Math.sin(a) * (r + 58) * .7); cx.stroke(); } });
+  /* 整個畫面裂成兩半：背景和敵人畫成一張圖，切兩半往外推再合起來。不要複製整個場景，帶濾鏡的格子會把記憶體撐爆 */
+  async function split(c) {
+    if (!opt.shake || TEST || stalled()) { flash(.3, 200); return wait(200); } const W = 852, Hh = 670, v = document.createElement('div'), tall = $('#foe').classList.contains('tall'), bg = img('bg' + S.B.z), en = img('m_' + S.B.key); v.id = 'rift'; v.style.setProperty('--c', c);
+    const half = poly => { const k = document.createElement('canvas'); k.width = W; k.height = Hh; const g = k.getContext('2d'); g.fillStyle = '#0d0a1e'; g.fillRect(0, 0, W, Hh); if (bg && bg.complete && bg.naturalWidth) { const z = Math.max(W / bg.naturalWidth, Hh / bg.naturalHeight); g.globalAlpha = .38; g.drawImage(bg, (W - bg.naturalWidth * z) / 2, 0, bg.naturalWidth * z, bg.naturalHeight * z); g.globalAlpha = 1; } if (en && en.complete && en.naturalWidth) { const h = tall ? 250 : 200, w = h * en.naturalWidth / en.naturalHeight; g.drawImage(en, 372 - w / 2, 205 - h, w, h); } k.style.clipPath = poly; v.append(k); return k; };
+    const a = half('polygon(0 0,852px 0,852px 90px,0 590px)'), b = half('polygon(852px 90px,852px 670px,0 670px,0 590px)'); $('#shake').after(v);
+    const mv = (e, k) => anim(e, [{ transform: 'none' }, { transform: `translate(${-34 * k}px,${-56 * k}px)`, offset: .6, easing: 'ease-in' }, { transform: `translate(${-38 * k}px,${-61 * k}px)`, offset: .84 }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.1,.9,.2,1)' }); mv(a, 1); mv(b, -1); try { await wait(590); } finally { v.remove(); }
+  }
+  async function rpg(r, cells, e0, e1, g0) {
+    const B = S.B, total = r.net, ls = r.lines.filter(l => SYM[l.id].t === 'dmg').sort((a, b) => a.len - b.len || a.odds - b.odds), top = ls[ls.length - 1], lv = top.len > 3 ? top.len : r.moves.length ? 4 : 3, F = RPG[lv], duo = r.moves.includes('duo'), heavy = lv > 3, weak = r.foe === 2, f = r.foe === .5 ? .5 : 1, bl = l => l.odds * r.bet * f, sumB = ls.reduce((a, l) => a + bl(l), 0), Q = [];
+    /* 先把這次傷害拆成一下一下，加起來剛好等於實際傷害 */
+    if (r.chip) Q.push({ t: 'chip', v: r.chip * f }); for (const l of ls) if (!heavy || duo && lv === 4 || l !== top) Q.push({ t: 'line', l, v: bl(l) }); for (const m of r.m) Q.push({ t: 'mul', n: mulName(m[0]), p: plus(m[1]), v: sumB * (m[1] - 1) });
+    if (duo && lv === 5) Q.push({ t: 'duo', v: r.more / r.foe * f }); if (weak) Q.push({ t: 'weak', v: Q.reduce((a, q) => a + q.v, 0) }); if (heavy) Q.push(duo && lv === 4 ? { t: 'end', at: [...new Set(ls.flatMap(l => l.at))], v: r.more / r.foe * f * (weak ? 2 : 1) } : { t: 'end', at: top.at, v: bl(top) * (weak ? 2 : 1) });
+    { let arm = Math.max(0, r.dmg - r.net), sum = 0, raw = 0; for (const q of Q) { raw += q.v; const u = Math.min(r.dmg, Math.round(raw)) - sum; sum += u; q.v = u; } Q[Q.length - 1].v += r.dmg - sum; for (const q of Q) { const c = Math.min(arm, q.v); q.v -= c; arm -= c; } }
+    let hp = e0, got = 0, n = 0; const steps = Q.length + (heavy ? F.hits : 0), prog = () => Math.min(1, n / steps), lineC = TINT[top.id], X = FOE.x, Y = FOE.y;
+    const land = (v, k, id, o = {}) => { n++; got += v; hp = Math.max(e1, hp - v); foe(hp, hp > e1 ? g0 : undefined); const [dx, dy] = SPOT[n % SPOT.length], x0 = X + dx * .5, y0 = Y + dy * .45, c = o.c || TINT[id]; weapon(id, 3, k * .6, x0, y0, .6 + k * .32); ring(x0, y0, 70 + k * 130, c, 8); burst(x0, y0, 8 + Math.round(k * 22), ['#fff', c], 8 + k * 9); Snd.hit(8 + k * 30); jolt(dx < 0 ? 1 : -1, .25 + k * .6); shake(4 + k * 11, 150); if (v && !o.quiet) fly(X + dx * 1.25, Y + dy, v.toLocaleString('en-US'), '#fff', 32 + k * 26, 'dmg'); bigNum(got, prog(), lv); if (k > .45) flash(.08 + k * .12, 140, c); };
+    const st = $('#stage').classList; st.add('cine'); wires(r.lines); Snd.cast(r.top); cam(heavy ? 1.05 : 1.025, 260); await wait(heavy ? 240 : 170);
+    for (const [qi, q] of Q.entries()) {
+      const late = qi / Math.max(1, Q.length - 1);
+      if (q.t === 'chip') { const id = cells[r.loose[0]].id; r.loose.slice(0, 7).forEach((i, k) => bolt(cells[i].id, [i], X + (k % 3 - 1) * 50, Y + 20, 150 + k * 12, 34)); await wait(150); land(q.v, .1, id); await wait(heavy ? 90 : 60); }
+      else if (q.t === 'line') {      // 圖示一個個飛出去，各打一下
+        const l = q.l, each = Math.floor(q.v / l.len); wires([l]); Snd.link(3); for (let i = 0; i < l.len; i++) { bolt(l.id, [l.at[i]], X + (i - 1) * 34, Y + (i % 2 ? 16 : -14), F.icon + 40, 58 + i * 8); await wait(F.icon + 30); land(i === l.len - 1 ? q.v - each * (l.len - 1) : each, .16 + i * .15, l.id); await wait(Math.max(20, 62 - i * 16)); } await wait(heavy ? 90 : 40); }
+      else if (q.t === 'mul' || q.t === 'weak' || q.t === 'duo') {      // 倍率：名牌飛過去撞上敵人，越後面越重
+        const k = .3 + late * .5, c = HEAT[Math.min(4, 1 + Math.round(late * 3))], ms = F.mul * (q.t === 'mul' ? 1 : 1.15); wires(r.lines); tag(q.t === 'weak' ? '破綻' : q.t === 'duo' ? '追擊' : q.n, q.t === 'weak' ? '×2' : q.t === 'duo' ? '再補一擊' : q.p, qi % 2 ? 1 : -1, c, ms); Snd.charge(ms * .34 / 1000 / opt.spd); cam(Math.min(1.16, camK + .018), ms * .5); heat(Math.min(4, 1 + Math.round(late * 3))); await wait(ms * .34); Snd.stack(qi, heavy); land(q.v, k, top.id, { c }); await wait(ms * .66); }
+      else {      // 收尾：全部聚起來、後縮、砸過去
+        const lines5 = lv === 5; st.add('void'); wires(duo && !lines5 ? ls : [top]); if (lines5) await shout(top.id); Snd.riser(lv, F.coil / 1000 / rate()); draw(X, Y + 130, F.coil * .8, lineC); volley(top.id, q.at, X, Y, F.coil, lines5 ? 86 : 72, .74); cam(lines5 ? 1.2 : 1.12, F.coil); await wait(F.coil); Snd.stopRiser(); flash(lines5 ? .5 : .28, 180, lineC); rush(X, Y, 180);
+        const cut0 = Math.floor(q.v * (lines5 ? .3 : .5) / F.hits); for (let i = 0; i < F.hits; i++) { land(cut0, .35 + i / F.hits * .45, duo && !lines5 ? ls[i % ls.length].id : top.id, { c: i % 2 ? HEAT[4] : lineC }); await wait(F.gap - i * (lines5 ? 5 : 2)); }
+        const left = q.v - cut0 * F.hits; if (lines5) { st.add('black'); cam(1.32, 380); rip(lineC); await wait(330); st.remove('black'); Snd.slash(); await split(lineC); } else { cam(camK + .04, 120); Snd.slash(); cut(X, Y + 20, 330, -.6, '#ffffff'); cut(X, Y + 20, 330, Math.PI + .6, lineC, 50); await wait(150); }
+        got += left; hp = e1; foe(hp); weapon(top.id, lv, 1, X, Y, 1.3);
+      }
+    }
+    /* 總傷害砸出來 */
+    hp = e1; foe(hp); const P2 = lv === 5 ? 1 : lv === 4 ? .6 : Math.min(.45, .15 + total / (B.max * 1.4) * .3); st.remove('void'); bigNum(total, 1, lv, heavy ? .9 : .35); Snd.total(P2); if (heavy) { await finish('', P2, lineC, true); } else { jolt(1, .9); burst(X, Y, 20, ['#fff', lineC], 13); ring(X, Y, 200, lineC); shake(9, 200); await wait(150); }
+    if (lv === 5) { cam(1.1, 400); for (let i = 0; i < 6; i++) { const x0 = X + (Math.random() - .5) * 560, y0 = 90 + Math.random() * 380; blast(x0, y0, 90 + Math.random() * 60); ring(x0, y0, 190, i % 2 ? HEAT[4] : lineC, 10); burst(x0, y0, 14, [lineC, HEAT[4], '#fff'], 14); shake(7, 130); i % 2 || Snd.boom(.45); if (i % 3 === 0) bigNum(total, 1, 5, .1); await wait(128); } }
+    if (F.hold) await wait(F.hold); cineOff(); const e = $('#big'); anim(e, [{ opacity: 1, transform: 'translate(-50%,-50%)' }, { opacity: 0, transform: 'translate(-50%,-90%) scale(.9)' }], { duration: 300, easing: 'ease-in' }); e.style.opacity = 0; heat(-1); wires(r.lines);
   }
   /* 各種武器的打擊特效。k：圖案，len：幾連，p：0～1 的力道 */
   async function weapon(k, len, p, X = FOE.x, Y = FOE.y, m = 1) {
@@ -1324,17 +1440,17 @@ const Snd = (() => {
   function go() {
     if (busy) { skip = true; return; } if (S.B.phase !== 'choose') return;
     return guard(async () => {
-      const B = S.B, cells = B.cells, e0 = B.hp, g0 = B.gates.slice(), out = G.strike(S), { r, hits } = out, five = r.lines.filter(l => l.len === 5).sort((a, b) => b.odds - a.odds)[0], name5 = async t => { const ls = r.lines.filter(l => SYM[l.id].t === t); if (ls.length) wires(ls); if (five && ls.includes(five)) await shout(five.id); }; held = held.map(() => false); $('#pre .re')?.remove(); coach(''); $('#stage').classList.remove('allin');
-      const big = r.top === 5 || r.net >= B.max * .6; if (r.lines.length) await cast(r);
-      if (r.chip) { r.loose.forEach(i => fly(cellX(Math.floor(i / 3)), cellY(i % 3), r.each, '#ffe9b0', 34)); Snd.pop(0); await wait(200 * FEEL.turn); }
+      const B = S.B, cells = B.cells, e0 = B.hp, g0 = B.gates.slice(), bet0 = B.bet, foe0 = B.intent.weak ? 2 : B.intent.guard ? .5 : 1, out = G.strike(S), { r, hits } = out, five = r.lines.filter(l => l.len === 5).sort((a, b) => b.odds - a.odds)[0], name5 = async t => { const ls = r.lines.filter(l => SYM[l.id].t === t); if (ls.length) wires(ls); if (five && ls.includes(five)) await shout(five.id); }; held = held.map(() => false); $('#pre .re')?.remove(); coach(''); $('#stage').classList.remove('allin');
+      const big = r.top === 5 || r.net >= B.max * .6; const war = r.lines.some(l => SYM[l.id].t === 'dmg'); r.bet = bet0; r.foe = foe0; if (r.lines.length && !war) await cast(r);
+      if (r.chip && !war) { r.loose.forEach(i => fly(cellX(Math.floor(i / 3)), cellY(i % 3), r.each, '#ffe9b0', 34)); Snd.pop(0); await wait(190); }
       face(r.dmg ? 'a' : r.block ? 'g' : 'n');
       { const a = out.log, i = a.findIndex(e => e.t === 'block'), j = a.findIndex(e => e.t === 'hurt' || e.t === 'heal'); if (j >= 0 && i > j) a.splice(j, 0, a.splice(i, 1)[0]); }      // 先盾、再補血、最後攻擊
       for (const ev of out.log) {
-        if (ev.t === 'miss') { mood('w'); lastCells = cells; await crumble(); banner(r.chip ? '只有擦傷……' : '沒中……', 640, '#b9c1dd'); say(SAY.miss, 'w'); await wait(170 * FEEL.turn); }
+        if (ev.t === 'miss') { mood('w'); lastCells = cells; await crumble(); banner(r.chip ? '只有擦傷……' : '沒中……', 640, '#b9c1dd'); say(SAY.miss, 'w'); await wait(110); }
         else if (ev.t === 'hurt') { mine(ev.hp); fly(KN.x, KN.y - 40, `−${ev.v}`, '#ff8a7d'); await wait(120 * FEEL.turn); }
         else if (ev.t === 'heal') { await name5('heal'); Snd.cure(); light(KN.x, KN.y, 14 + r.top * 4); mine(ev.hp); fly(KN.x, KN.y - 40, `+${ev.v}`, '#8df09a', 44); await wait(260 * FEEL.turn); }
         else if (ev.t === 'block') { await name5('block'); Snd.ward(); barrier(KN.x + 96, KN.y + 30, 110 + r.top * 8); fly(KN.x + 80, KN.y + 40, `格擋 ${ev.v}`, '#8cc8ff', 36); await wait(200 * FEEL.turn); }
-        else if (ev.t === 'hit') { if (ev.armor) fly(FOE.x + 130, FOE.y + 40, `護甲擋 ${ev.armor}`, '#8cc8ff', 28); if (!ev.v) { Snd.block(); await wait(260 * FEEL.turn); continue; } const many = hits.filter(h => h.id).length > 1; await combo(r, hits, e0, ev.ehp, g0, ev.v, five && SYM[five.id].t === 'dmg' ? hits.findLast(h => h.id === five.id && h.len === 5) : null, cells); if (big) say(SAY.jack, 'l'); if (big && ev.ehp) { document.querySelectorAll('.fly.dmg').forEach(e => e.remove()); await banner(many ? `會心一擊 ${ev.v}` : '會心一擊！', 560, '#e6ccff'); } await wait(180 * FEEL.turn); }
+        else if (ev.t === 'hit') { if (ev.armor) fly(FOE.x + 130, FOE.y + 40, `護甲擋 ${ev.armor}`, '#8cc8ff', 28); if (!ev.v) { Snd.block(); await wait(260 * FEEL.turn); continue; } if (war && !TEST) { await rpg(r, cells, e0, ev.ehp, g0); if (big) say(SAY.jack, 'l'); continue; } const many = hits.filter(h => h.id).length > 1; await combo(r, hits, e0, ev.ehp, g0, ev.v, five && SYM[five.id].t === 'dmg' ? hits.findLast(h => h.id === five.id && h.len === 5) : null, cells); if (big) say(SAY.jack, 'l'); if (big && ev.ehp) { document.querySelectorAll('.fly.dmg').forEach(e => e.remove()); await banner(many ? `會心一擊 ${ev.v}` : '會心一擊！', 560, '#e6ccff'); } await wait(180 * FEEL.turn); }
         else if (ev.t === 'sip') { Snd.poison(); foe(ev.ehp); fly(FOE.x, FOE.y, `${ev.drain ? '吸血' : '喝掉'} ${ev.v}`, '#ff8a7d', 38); await wait(420 * FEEL.turn); }
         else if (ev.t === 'back' && ev.foe) { face('g'); Snd.block(); shoot('shield', ev.v); await wait(170 * FEEL.turn); foe(ev.ehp); await hitFoe(ev.v); await wait(140 * FEEL.turn); }
         else if (ev.t === 'back') { Snd.heal(); blood(ev.v, 1); mine(ev.hp); fly(KN.x, KN.y - 40, `拿回 ${ev.v}`, '#8df09a', 40); await wait(300 * FEEL.turn); }
@@ -1380,10 +1496,10 @@ const Snd = (() => {
   /* 一組戰利品：拿了之後，連線機率和 3 連賠率各變成多少（變好綠色、變差紅色） */
   const pct = v => `${Math.round(v * 100)}%`, diff = (t, a, b, f) => `<div><span>${t}</span><span>${a === null ? '' : `${f(a)} → `}<b class="${a === null ? '' : b > a ? 'dfu' : b < a ? 'dn' : ''}">${f(b)}</b></span></div>`;
   const packCard = (id, i, extra = '', cls = 'mid') => {
-    const p = PACK[id], k = Object.keys(p.add)[0], w = k === 'wild', n = G.count(S, k), key = w ? '' : k, old = w || n;
-    return `<button class="card pick ${cls}">${num(i)}<div class="pk">${icons(p.add)}</div><h4>${p.name}</h4><div class="d">${SYM[k].desc}</div><div class="df">${diff(w ? '任何連線' : '連線機率', old ? G.rate(S, key) : null, G.rate(S, key, p.add), pct)}${w ? '' : diff('3 連賠率', n ? G.odds(S, k, 3, n) : null, G.odds(S, k, 3, n + p.add[k]), x)}</div>${extra}</button>`;
+    const p = PACK[id], k = Object.keys(p.add)[0], got = G.gain(S, p.add), top8 = G.room2(S, k) <= p.add[k], k0 = G.kinds(S), k1 = G.kinds(S, got), w = k === 'wild', n = G.count(S, k), lack = CFG.kindNeed - n - (got[k] || 0), key = w ? '' : k, old = w || n;
+    return `<button class="card pick ${cls}">${num(i)}<div class="pk">${got[k] ? icons(got) : ART.icon(k)}</div><h4>${p.name}</h4><div class="d">${SYM[k].desc}${got[k] && top8 ? `<p class="cap">拿了就帶滿 ${G.most(k)} ${w ? '片' : '件'}</p>` : got[k] ? '' : '<p class="cap">已經帶滿了</p>'}${k1 > k0 ? `<p class="cap kn">湊成 ${k1} 種武器，整盤倍率 ${plus(G.kindMul(k1))}</p>` : SYM[k].t === 'dmg' && lack > 0 ? `<p class="cap">再 ${lack} 件就算一種武器</p>` : ''}</div><div class="df">${diff(w ? '任何連線' : '連線機率', old ? G.rate(S, key) : null, G.rate(S, key, got), pct)}${w ? '' : diff('3 連賠率', n ? G.odds(S, k, 3, n) : null, G.odds(S, k, 3, n + (got[k] || 0)), x)}</div>${extra}</button>`;
   };
-  const dfNote = '<p class="dfn"><b>連線機率</b>：丟一次就中的機會　<b>賠率</b>：押 1 滴血換幾點效果<br>同一種帶越多，越容易中，但賠得越少</p>';
+  const dfNote = `<p class="dfn"><b>連線機率</b>：丟一次就中的機會　<b>賠率</b>：押 1 滴血換幾點效果<br>同一種帶越多，越容易中，但賠得越少。最多 ${CFG.most} 件，幸運草 ${CFG.mostWild} 片<br><b>武器種類</b>：同一種帶 ${CFG.kindNeed} 件才算，每多一種，整盤倍率 +${Math.round(CFG.kindAdd * 100)}%</p>`;
   const itemCard = (id, i, extra = '', cls = 'mid') => `<button class="card pick ${cls}">${num(i)}<span class="tag r2">道具</span>${ART.icon(ITEM[id].ic)}<h4>${ITEM[id].name}</h4><div class="d">${G.itemDesc(id, G.zone(S))}</div>${extra}</button>`;
   const relCard = (id, i, extra = '', cls = '') => `<button class="card pick ${cls}">${num(i)}<span class="tag r3">${RELIC[id].boon ? '魔王之力' : '寶物'}</span><div class="seal">${ART.seal(id, RELIC[id].ch)}</div><h4>${RELIC[id].name}</h4><div class="d">${RELIC[id].desc}</div>${extra}</button>`;
   function title() {
@@ -1395,7 +1511,7 @@ const Snd = (() => {
   /* 起手：主力 × 附加，隨機三組 */
   function begin() { seq++; busy = false; S = G.newRun(TEST && !window.SEED ? 7 : window.SEED || (Date.now() ^ Math.random() * 1e9) >>> 0); hush(); face('n'); $('#knight').classList.remove('low'); startUI(G.starts(S)); }
   function startUI(st) {
-    scene = 'start'; redraw = null; top(); mine(); coach('盾裡本來就有<b>劍、盾、紅心各 3</b>。同一種帶越多，越容易連線，但<b>賠率越低</b>。<b>同時中兩種線</b>會發動招式。');
+    scene = 'start'; redraw = null; top(); mine(); coach('盾裡本來就有<b>劍、盾、紅心各 3</b>，還有 1 片幸運草。同一種帶越多，越容易連線，但<b>賠率越低</b>，最多帶 10 件。<b>同時中兩種線</b>會發動招式。');
     ov(`<h2>出發前，選一組行囊</h2><div class="row">${st.map(({ core, twist }, i) => `<button class="card pick wide">${num(i)}<div class="pk">${icons(CORE[core].add)}</div><h4>${CORE[core].name}</h4><div class="tw"><b>＋ ${TWIST[twist].name}</b>${TWIST[twist].desc}</div></button>`).join('')}</div>${againBtn()}`);
     onPick(i => { G.begin(S, st[i]); coach(''); enter(G.doors(S)[0]); }); again(() => startUI(G.starts(S)));
   }
@@ -1404,8 +1520,8 @@ const Snd = (() => {
   const again = f => { $('.again').onclick = () => { if (!G.canAgain(S)) return Snd.no(); S.hp -= CFG.again; Snd.over(); mine(); f(); fly(KN.x, KN.y - 60, `−${CFG.again}`, '#ff8a7d', 38); }; };
   function enter(d) {
     hush(); mood('n'); redraw = null; if (d.type === 'event') return event(d.key); if (d.type === 'shop') return shop(G.shop(S)); if (d.type === 'rest') return rest();
-    G.startFight(S, d.key, d.trait); scene = 'battle'; pick = Math.min(pick, 1); ov(''); $('#foe').className = (['boss', 'knight', 'goblin', 'griffin'].includes(d.key) ? 'tall' : '') + (d.trait ? ' elite' : ''); const b = $('#body'); b.getAnimations().forEach(a => a.cancel()); b.className = 'idle'; b.innerHTML = ART.enemy(d.key); heat(-1); $('#fname h2').textContent = S.B.name;
-    held = held.map(() => false); COLS.forEach(c => { strip(c).innerHTML = [0, 1, 2].map(() => cell(c === S.B.jam ? 'jam' : any())).join(''); }); $('#knight').classList.remove('low'); all(); const L = TALK.start[d.key]; say(d.trait ? TALK.elite[d.trait] : [L[Math.min(S.met[d.key], L.length) - 1]], 'n', 4800);
+    G.startFight(S, d.key, d.trait); scene = 'battle'; pick = Math.min(pick, 1); ov(''); $('#foe').className = (['boss', 'knight', 'goblin', 'griffin'].includes(d.key) ? 'tall' : '') + (d.trait ? ' elite' : ''); const b = $('#body'); b.getAnimations().forEach(a => a.cancel()); b.className = 'idle'; b.innerHTML = ART.enemy(d.key); heat(-1); cineOff(); $('#big').style.opacity = 0; $('#seals').innerHTML = ''; $('#fname h2').textContent = S.B.name;
+    img('m_' + d.key); img('bg' + S.B.z); held = held.map(() => false); COLS.forEach(c => { strip(c).innerHTML = [0, 1, 2].map(() => cell(c === S.B.jam ? 'jam' : any())).join(''); }); $('#knight').classList.remove('low'); all(); const L = TALK.start[d.key]; say(d.trait ? TALK.elite[d.trait] : [L[Math.min(S.met[d.key], L.length) - 1]], 'n', 4800);
     anim(b, [{ transform: 'translateY(-260px)' }, { transform: 'none', offset: .6 }, { transform: 'scale(1.12,.86)', offset: .75 }, { transform: 'none' }], { duration: 420 });
   }
   function next() { S.B = null; S.step++; saved.set(G.save(S)); doorsUI(); }      // 每到一站就存檔
@@ -1417,22 +1533,22 @@ const Snd = (() => {
   /* 打贏：（頭目先看劇情）→ 寶物或魔王之力 → 三組收藏＋一件道具選一 */
   function won() {
     store.set('bet_seen', 1); if (S.step === G.PLAN.length - 1) return over(true); const boss = ENEMY[S.B.key].boss, key = S.B.key, z = S.B.z, w = G.reward(S); scene = 'reward'; hush(); top(); mine(); coach('');
-    const offer = o => { scene = 'reward'; redraw = null; top(); ov(`<h2>選一樣帶走</h2><p class="up">獲得 ${w.gold} 金幣${w.heal ? `，休息回了 ${w.heal} 滴血` : ''}</p><div class="row tight">${o.packs.map((k, i) => packCard(k, i)).join('')}${itemCard(o.item, 3)}</div>${dfNote}<div class="row">${againBtn()}${skipBtn('都不拿')}</div>`); onPick(i => { if (i === 3) return take(o.item, next); G.add(S, PACK[o.packs[i]].add); next(); }); $('.skip').onclick = next; again(() => offer(G.offer(S))); };
+    const offer = o => { scene = 'reward'; redraw = null; top(); ov(`<h2>選一樣帶走</h2><p class="up">獲得 ${w.gold} 金幣${w.heal ? `，休息回了 ${w.heal} 滴血` : ''}</p><div class="row tight">${o.packs.map((k, i) => packCard(k, i)).join('')}${itemCard(o.item, o.packs.length)}</div>${dfNote}<div class="row">${againBtn()}${skipBtn('都不拿')}</div>`); onPick(i => { if (i === o.packs.length) return take(o.item, next); G.add(S, PACK[o.packs[i]].add); next(); }); $('.skip').onclick = next; again(() => offer(G.offer(S))); };
     const treasure = (list, t) => list.length ? (ov(`<h2>${t}</h2><div class="row">${list.map((k, i) => relCard(k, i)).join('')}</div>`), onPick(i => { S.relics.push(list[i]); offer(w); })) : offer(w);
     if (!boss) return treasure(w.relics, '打贏精英！選一個寶物'); const c = TALK.clear[key]; mood('l'); face('w'); Snd.win(); $('#knight').classList.remove('low');
     ov(`<div style="width:220px;height:202px">${ART.enemy(key)}</div><h2>${CHAP(z)} 結束　${c.t}</h2><p>${c.p}</p><p class="sv">她好好睡了一覺：生命上限 +${CFG.clearMax}，血補滿了。下一章可以押更多血。</p>${goBtn('封印鬆動了')}`); onPick(() => treasure(w.boons, '你想起了一種力量　選一個'));
   }
-  function pickSym(t, ok, back, bt = '返回') {
-    const ks = Object.keys(SYM).filter(k => G.count(S, k)); redraw = null; ov(`<h2>${t}</h2><div class="row" style="max-width:800px;gap:12px">${ks.map(k => `<button class="card mini pick" data-tip="${k}">${ART.icon(k)}<b>×${G.count(S, k)}</b></button>`).join('')}</div>${skipBtn(bt)}`); onPick(i => ok(ks[i])); $('.skip').onclick = back;
+  function pickSym(t, ok, back, bt = '返回', more = false) {      // more：要多拿一件，帶滿的不能選
+    const ks = Object.keys(SYM).filter(k => G.count(S, k)); redraw = null; ov(`<h2>${t}</h2><div class="row" style="max-width:800px;gap:12px">${ks.map(k => `<button class="card mini pick" data-tip="${k}" ${more && !G.room2(S, k) ? 'disabled' : ''}>${ART.icon(k)}<b>×${G.count(S, k)}${more && !G.room2(S, k) ? ' 滿' : ''}</b></button>`).join('')}</div>${skipBtn(bt)}`); onPick(i => ok(ks[i])); $('.skip').onclick = back;
   }
   function rest() {
     scene = 'rest'; redraw = rest; const h = Math.min(S.maxHp - S.hp, Math.round(S.maxHp * CFG.campHeal)), cr = G.canRemove(S), c = (i, ic, t, d, off) => `<button class="card pick" ${off ? 'disabled' : ''}>${num(i)}<div style="height:20px"></div>${ART.icon(ic)}<h4>${t}</h4><div class="d">${d}</div></button>`;
     ov(`<h2>營火　三選一</h2><div class="row">${c(0, 'heart', '睡一覺', `回復 ${h} 滴血。`, !h)}${c(1, 'bomb', '丟掉', cr ? '移除一件，其他收藏更容易連線，賠率也會變高。' : `盾裡最少要有 ${CFG.minPool} 件。`, !cr)}${c(2, 'mirror', '複製', '挑一件收藏，多拿一件一樣的。')}</div>${skipBtn('直接上路')}`);
-    onPick(i => { if (i === 0) { S.hp += h; Snd.heal(); next(); } if (i === 1) pickSym('移除哪一件？', k => { G.removeSym(S, k); next(); }, rest); if (i === 2) pickSym('複製哪一件？', k => { G.add(S, { [k]: 1 }); next(); }, rest); }); $('.skip').onclick = next;
+    onPick(i => { if (i === 0) { S.hp += h; Snd.heal(); next(); } if (i === 1) pickSym('移除哪一件？', k => { G.removeSym(S, k); next(); }, rest); if (i === 2) pickSym('複製哪一件？', k => { G.add(S, { [k]: 1 }); next(); }, rest, '返回', true); }); $('.skip').onclick = next;
   }
   function shop(sh) {
     scene = 'shop'; redraw = () => shop(sh); top(); mine(); const P = CFG.price, rp = G.removePrice(S), it = [], h = Math.round(S.maxHp * CFG.shopHeal), pay = (n, f) => () => { S.gold -= n; Snd.coin(); f(); }, back = () => shop(sh);
-    sh.packs.forEach(o => it.push({ h: i => packCard(o.id, i, price(P.pack), 'sm'), off: o.sold || S.gold < P.pack, buy: pay(P.pack, () => { o.sold = 1; G.add(S, PACK[o.id].add); back(); }) }));
+    sh.packs.forEach(o => it.push({ h: i => packCard(o.id, i, price(P.pack), 'sm'), off: o.sold || S.gold < P.pack || !Object.keys(G.gain(S, PACK[o.id].add)).length, buy: pay(P.pack, () => { o.sold = 1; G.add(S, PACK[o.id].add); back(); }) }));
     sh.items.forEach(o => it.push({ h: i => itemCard(o.id, i, price(P.item), 'sm'), off: o.sold || S.gold < P.item, buy: () => { const had = S.items.join(); take(o.id, () => { if (S.items.join() !== had) { S.gold -= P.item; o.sold = 1; Snd.coin(); } back(); }); } }));
     if (sh.relic) it.push({ h: i => relCard(sh.relic.id, i, price(P.relic), 'sm'), off: sh.relic.sold || S.gold < P.relic, buy: pay(P.relic, () => { sh.relic.sold = 1; S.relics.push(sh.relic.id); back(); }) });
     const svc = (ic, t, d, p) => i => `<button class="card pick sm">${num(i)}${ART.icon(ic)}<h4>${t}</h4><div class="d">${d}</div>${price(p)}</button>`;
@@ -1457,7 +1573,7 @@ const Snd = (() => {
     onPick(() => {
       if (o.relics.length) { ov(`<h2>選一個寶物</h2><div class="row">${o.relics.map((k, i) => relCard(k, i)).join('')}</div>`); return onPick(i => { S.relics.push(o.relics[i]); next(); }); }
       if (o.items.length) { ov(`<h2>選一件道具</h2><div class="row">${o.items.map((k, i) => itemCard(k, i)).join('')}</div>${skipBtn('都不拿')}`); onPick(i => take(o.items[i], next)); return $('.skip').onclick = next; }
-      if (rm) return pickSym('讓石像帶走哪一件？', k => { G.removeSym(S, k); next(); }, next, '不要了'); if (g.copy) return pickSym('複製哪一件？', k => { G.add(S, { [k]: 1 }); next(); }, next, '不要了'); next();
+      if (rm) return pickSym('讓石像帶走哪一件？', k => { G.removeSym(S, k); next(); }, next, '不要了'); if (g.copy) return pickSym('複製哪一件？', k => { G.add(S, { [k]: 1 }); next(); }, next, '不要了', true); next();
     });
   }
   /* 輸了：最後三回合的帳，加一句建議 */
@@ -1484,7 +1600,7 @@ const Snd = (() => {
   reels.forEach((r, i) => r.onclick = () => scene === 'battle' && (busy ? skip = true : toggle(i))); holds.forEach((h, i) => h.onclick = () => toggle(i));
   $('#tSnd').onclick = () => { Snd.on = !Snd.on; store.set('snd', Snd.on ? 1 : 0); opts(); }; $('#tShk').onclick = () => { opt.shake = !opt.shake; store.set('shake', opt.shake ? 1 : 0); opts(); }; $('#tSpd').onclick = () => { opt.spd = opt.spd === 1 ? 1.5 : opt.spd === 1.5 ? 2 : 1; store.set('spd', opt.spd); opts(); };
   document.addEventListener('mouseover', e => {
-    const t = e.target.closest('[data-tip]'), tip = $('#tip'); if (!t || busy && t.closest('#mach')) return hideTip(); const [a, b] = t.dataset.tip.split(':'), d = b ? a === 'g' ? { name: '不甘心', desc: '沒發動招式就會累積，完全沒中加得更多，重丟也算。滿了之後，下一次下注必中大的：發動招式，武器帶 4 件以上還會 4 連。' } : (a === 'i' ? ITEM : a === 'r' ? RELIC : a === 'm' ? MIX : SYM)[b] : SYM[a]; tip.innerHTML = `<b>${d.name}</b>${a === 'i' ? G.itemDesc(b, S ? G.zone(S) : 0) : a === 'm' ? d.desc() : d.desc}`; tip.style.display = 'block';
+    const t = e.target.closest('[data-tip]'), tip = $('#tip'); if (!t || busy && t.closest('#mach')) return hideTip(); const [a, b] = t.dataset.tip.split(':'), d = b ? a === 'k' ? b === 'calc' ? { name: '傷害怎麼算', desc: calcTip() } : { name: '整盤倍率', desc: mulTip() } : a === 'g' ? { name: '不甘心', desc: '沒發動招式就會累積，完全沒中加得更多，重丟也算。滿了之後，下一次下注必中大的：發動招式，武器帶 4 件以上還會 4 連。' } : (a === 'i' ? ITEM : a === 'r' ? RELIC : a === 'm' ? MIX : SYM)[b] : SYM[a]; tip.innerHTML = `<b>${d.name}</b>${a === 'i' ? G.itemDesc(b, S ? G.zone(S) : 0) : a === 'm' ? d.desc() : d.desc}`; tip.style.display = 'block';
     const q = t.getBoundingClientRect(), z = $('#stage').getBoundingClientRect(), px = (q.left - z.left) / scale, y = (q.top - z.top) / scale; tip.style.left = Math.min(1018, Math.max(8, px)) + 'px'; tip.style.top = (y > 130 ? y - tip.offsetHeight - 8 : y + q.height / scale + 8) + 'px';
   });
   if (QUIET) window.T = { get S() { return S; }, get scene() { return scene; }, get busy() { return busy; }, get held() { return held; }, all, begin, enter, doorsUI, over, won, useItem, spinBet, up, go, title, resume, shop, rest, event, mem, setS: v => S = v };

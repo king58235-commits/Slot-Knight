@@ -1,6 +1,6 @@
 
 /* ===== 雙線招式試玩版：接在 bet/style.css 後面 ===== */
-#moves{position:absolute;right:8px;top:58px;width:138px;z-index:3;display:flex;flex-direction:column;gap:4px}#moves h5{margin:0;font-size:12.5px;font-weight:700;color:#fff;text-align:center;text-shadow:0 1px 3px #000,0 0 2px #000}
+#sidebar{position:absolute;right:8px;top:58px;width:138px;z-index:3}#moves{display:flex;flex-direction:column;gap:4px}#moves h5{margin:0;font-size:12.5px;font-weight:700;color:#fff;text-align:center;text-shadow:0 1px 3px #000,0 0 2px #000}
 .mv{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 5px 0 8px;background:#17142ed0;border:1px solid #d8b36a66;border-radius:8px;color:#b9c1dd}.mv b{font-size:14.5px;font-weight:900}.mv span{display:flex;align-items:center}.mv i{display:block;width:27px;height:27px;opacity:.38;filter:grayscale(.7)}.mv i.got{opacity:1;filter:drop-shadow(0 0 5px #ffd45a)}.mv .ic{width:27px;height:27px;object-fit:contain;display:block}.mv u{text-decoration:none;font-size:12px;font-weight:900;margin:0 1px}
 .mv.half{border-color:#d8b36a;color:#f3ecdc}.mv.on{background:#7a5a1e;border-color:#ffd45a;color:#fff;box-shadow:0 0 12px #ffd45a99}
 /* 爽感演出：熱度、閃光、聽牌、不甘心 */
@@ -8,3 +8,19 @@
 #reels.tense .reel:not(.hot) .cell:not(.hit){filter:brightness(.42) saturate(.6)}#reels .cell{transition:filter .15s}#pre .tp{animation:tp .28s ease-in-out infinite alternate}@keyframes tp{to{transform:scale(1.06)}}
 #rage{position:relative;width:122px;height:22px;margin:4px auto 0;border-radius:7px;background:#17142ee6;border:1px solid #d8b36a88;overflow:hidden;cursor:help}#rage s{position:absolute;inset:0;background:linear-gradient(90deg,#7a1f4a,#ff4f7a);transform:scaleX(0);transform-origin:0 50%;transition:transform .12s}#rage b{position:relative;display:block;text-align:center;font:900 13px/20px "Microsoft JhengHei";color:#fff;text-shadow:0 1px 3px #000}
 #rage.full{overflow:visible;border-color:#ffd45a;animation:rg .42s ease-in-out infinite alternate}#rage.full s{border-radius:6px}@keyframes rg{from{box-shadow:0 0 4px #ff4f7a}to{box-shadow:0 0 18px 4px #ff4f7a}}#lord.mad .lf{filter:drop-shadow(0 0 14px #ff4f7a)}
+/* 聖光封印：斜的交叉封條，不用十字，免得和盾搞混 */
+#seals{position:absolute;inset:0;pointer-events:none;z-index:2}#seals i{position:absolute;width:82px;height:78px;margin:-39px 0 0 -41px;border-radius:12px;background:radial-gradient(circle,#4a3f63 0,#221c44 75%);box-shadow:inset 0 0 0 2px #ffe9a8cc,0 0 14px #ffe9a877;overflow:hidden}#seals i::before,#seals i::after{content:"";position:absolute;left:-20px;right:-20px;top:36px;height:6px;background:linear-gradient(90deg,#ffe9a8aa,#fff 50%,#ffe9a8aa);box-shadow:0 0 9px #ffe9a8}#seals i::before{transform:rotate(43deg)}#seals i::after{transform:rotate(-43deg)}
+/* 帶滿上限 */
+#pay td em{font-style:normal;font:900 10px "Microsoft JhengHei";color:#17142e;background:#e6bd62;border-radius:3px;padding:0 2px;margin-left:3px;vertical-align:1px}.pic #ov .card div.d p.cap{margin-top:4px;font-size:13px;color:#ffd45a}.card.mini[disabled]{opacity:.45}
+/* 武器種類 */
+.mv.kd{margin-top:3px;height:30px;cursor:help}.mv.kd span{font:700 17px var(--num);color:#b9c1dd}.mv.kd.got{border-color:#8df09a99;color:#f3ecdc}.mv.kd.got span{color:#8df09a}.pic #ov .card div.d p.cap.kn{color:#8df09a}
+/* 整盤倍率清單與算式 */
+#muls{margin-top:5px;border-radius:8px;overflow:hidden;background:#17142ed0;border:1px solid #d8b36a66;font-weight:700}#muls .mh{display:flex;justify-content:space-between;align-items:center;height:29px;padding:0 7px;background:#2b2456;color:#b9c1dd;font-size:13.5px;cursor:help}#muls .mh b{font:700 18px var(--num)}#muls .mh.got{color:#fff}#muls .mh.got b{color:#ffd45a}
+/* 算式：滑鼠移過去才顯示 */
+#pre .ask{cursor:help;pointer-events:auto}#tip .cr{display:flex;justify-content:space-between;gap:18px;line-height:1.55}#tip .cr b{display:inline;color:#8df09a;font-size:inherit;margin:0}#tip .ce{border-top:1px solid #d8b36a66;margin:5px 0 4px;padding-top:4px;color:#ffd45a;font-weight:700;white-space:nowrap}#tip .ce:empty{padding:0}
+/* RPG 招式式：只有敵人、連線和總傷害亮著 */
+#big{position:absolute;left:800px;top:322px;z-index:44;opacity:0;pointer-events:none;font:900 60px/1 var(--num);white-space:nowrap;-webkit-text-stroke:12px #17142e;paint-order:stroke fill;transform:translate(-50%,-50%)}
+.mtag{position:absolute;left:0;top:0;z-index:43;pointer-events:none;display:flex;align-items:center;gap:9px;padding:5px 14px 6px;border-radius:8px;background:#17142ef2;border:2px solid var(--c);box-shadow:0 0 18px var(--c);color:#fff;font:900 20px "Microsoft JhengHei";white-space:nowrap}.mtag b{font:900 27px/1 var(--num);color:#ffd45a}
+#wall::after,#pay,#intent,#note,#act,.holds,#lord,#pre{transition:opacity .16s}#stage.cine #wall::after{opacity:.62}#stage.cine.void #wall::after{opacity:.84}#stage.cine.black #wall::after{opacity:.97}#stage.cine #pay,#stage.cine #intent,#stage.cine #note,#stage.cine #act,#stage.cine .holds,#stage.cine #lord{opacity:.18}#stage.cine #pre{opacity:0}#stage.cine #reels .cell:not(.hit){filter:brightness(.3) saturate(.5)}#stage.cine .reel::before{filter:brightness(.5)}#stage.cine.void #reels{opacity:.45}
+#rift{position:absolute;inset:50px 0 0 428px;overflow:hidden;z-index:40;background:linear-gradient(147deg,var(--c) 30%,#fff 50%,var(--c) 70%)}
+#rift canvas{position:absolute;inset:0}
