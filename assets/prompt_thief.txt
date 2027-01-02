@@ -1,0 +1,108 @@
+Generate one image. Portrait (vertical) 3:4. One single game character: an adult woman rogue, 22 years old, the classic agile thief class of a Japanese fantasy RPG. Shown from the mid-thighs up, front view, body and face toward the viewer. Nothing cropped at the left, right or top; generous margin.
+
+Face: fresh and lively, soft rounded face, big bright eyes, small nose, playful confident grin with one tiny fang. Hair: short messy silver-white hair with a few longer strands at the nape, a thin dark headband, amber eyes.
+
+Outfit, practical adventurer clothing, clean and heroic, tasteful, not sexualized: a long deep-red scarf wrapped around the neck with two long tails; a sleeveless fitted dark-teal cropped vest with a high collar and brown leather trim that ends above the waist, bare midriff with the navel visible; dark fitted shorts over opaque dark leggings; a wide brown leather belt with two small pouches and a brass buckle; fingerless leather gloves and bandage wraps on the forearms.
+
+Pose: relaxed ready stance with a slight twist of the hips, weight on one leg. Her hand on the viewer-left side is raised near her shoulder, holding one short curved dagger in a reverse grip, blade pointing down and outward to the viewer-left. Her hand on the viewer-right side rests on her belt at the hip. The long scarf tails fly out to the viewer-right.
+
+Anatomy: exactly one figure, two arms, two hands, five fingers on each hand, both shoulders visible. Arms do not cross in front of the torso. Exactly one dagger in hand; a second dagger is sheathed at her belt. No sack, no bag of loot, no cape, no hood.
+
+Style: contemporary Japanese light-novel / Korean mobile RPG character art: thin slightly uneven warm dark-brown lines, soft matte slightly muted colors, gentle painterly cel shading, hair drawn with fine strands, delicate warm amber rim light on one side, simple matte metal. Not western comic, not 3D, not chibi, not realistic.
+
+Background: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no gradient, no scenery, no particles. No magenta, pink or purple on the character.
+No text, no watermark, no border, no casino symbols.
+
+
+===== t_attack（第一步，附 assets/raw/t_idle.png 當參考圖）=====
+Generate one image. Portrait (vertical) 3:4. The attached image is the approved character: an adult woman rogue, 22 years old, from a fantasy RPG. Draw the SAME person again: same face, same short messy silver-white hair and dark brown headband, amber eyes, long deep-red scarf with two tails, dark-teal cropped vest with zipper and leather trim, bare midriff, dark shorts over opaque dark leggings, brown belt with two pouches and a sheathed second dagger, fingerless gloves, bandage wraps on both forearms. Clean, heroic, tasteful, not sexualized. Same drawing style, line quality and colors, same framing from the mid-thighs up, same head size as the attached image; the thighs leave the image at the bottom edge in the middle. Use the attached image only for identity, outfit and style. Do NOT copy its pose.
+
+POSE: a dagger slash in a low agile stance toward the viewer-right. Her WHOLE body is turned the same way in a three-quarter view facing the viewer-right: head, chest, belly, hips and knees all point to the right side of the image, with no twist at the waist, body leaning slightly forward. Her right arm, the arm nearer to the viewer, is raised in front of her at shoulder height with the elbow clearly bent about 110 degrees, forearm pointing to the right, holding the short curved dagger in a reverse grip so that the blade comes out of the little-finger side of the fist and points forward and down to the lower right. Her left hand is open and held low in front of her belly for balance. Scarf tails stream to the viewer-left. Fierce excited grin, looking to the viewer-right.
+
+Anatomy is the top priority: exactly one figure, two arms, two hands, five fingers on each hand. Upper arm and forearm of each arm have equal believable length, elbows bend the right way, wrists are straight, the neck is not over-rotated. The dagger handle is fully enclosed by the palm and all four fingers with the thumb wrapped over them; the blade is straight in line with the handle.
+Background: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no gradient, no scenery, no particles, no motion lines, no slash effects. No magenta, pink or purple on the character.
+No text, no watermark, no border. Nothing cropped at the left, right or top edge; leave a clear margin around the dagger tip and scarf.
+
+
+===== t_attack（第二步，附第一步的圖，只改左手）=====
+Edit the attached image. Portrait (vertical) 3:4, same size and framing. Keep EVERYTHING exactly as it is: face, hair, headband, scarf, vest, belt, pouches, shorts, legs, body pose, the right arm near the viewer and its reverse-grip dagger, line style, colors, lighting, and the flat pure magenta #FF00FF background.
+Change ONLY her other arm, the far left arm whose open hand is at the lower right in front of her belly. Keep the same forearm position, but replace the open hand with a loosely closed fist seen from the thumb side: knuckles pointing to the viewer-right, the thumb on TOP of the fist folded over the index finger, the other fingers curled underneath.
+Anatomy: exactly two arms and two hands, five fingers per hand, same fingerless brown glove with cuff and same bandage wrap on that forearm, straight natural wrist.
+No text, no watermark, no effects, no extra objects.
+
+
+===== t_hurt（附 assets/raw/t_idle.png 當參考圖）=====
+Generate one image. Portrait (vertical) 3:4. The attached image is the approved character: an adult woman rogue, 22 years old, from a fantasy RPG. Draw exactly the SAME person again: same face, same short messy silver-white hair and dark brown headband, amber eyes, long deep-red scarf with two tails, dark-teal cropped vest with zipper and leather trim, bare midriff, dark shorts over opaque dark leggings, brown belt with two pouches and a sheathed second dagger, fingerless gloves, bandage wraps on both forearms. Clean, heroic, tasteful, not sexualized. Same drawing style, line quality, colors, same framing (from the mid-thighs up), same head size as the attached image, feet of the frame aligned: the thighs leave the image at the bottom edge in the middle.
+
+POSE: she has just been hit and is thrown slightly back toward the viewer-left. Shoulders hunched, one eye squeezed shut, teeth clenched in pain. Her hand on the viewer-left side presses against her own side at the ribs; her hand on the viewer-right side is raised beside her for balance, still holding the dagger pointing down. Scarf tails swing to the viewer-right. No blood, no wounds, clothes intact.
+
+Anatomy: exactly one figure, two arms, two hands, five fingers on each hand, both shoulders visible, natural elbows and wrists. Arms do not cross in front of the torso.
+Background: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no gradient, no scenery, no particles, no motion lines, no slash effects. No magenta, pink or purple on the character.
+No text, no watermark, no border. Nothing cropped at the left, right or top edge.
+
+
+===== t_win（附 assets/raw/t_idle.png 當參考圖）=====
+Generate one image. Portrait (vertical) 3:4. The attached image is the approved character: an adult woman rogue, 22 years old, from a fantasy RPG. Draw the SAME person again: same face, same short messy silver-white hair and dark brown headband, amber eyes, long deep-red scarf with two tails, dark-teal cropped vest with zipper and leather trim, bare midriff, dark shorts over opaque dark leggings, brown belt with two pouches and a sheathed second dagger, fingerless gloves, bandage wraps on both forearms. Clean, heroic, tasteful, not sexualized. Same drawing style, line quality and colors, same framing from the mid-thighs up, same head size as the attached image; the thighs leave the image at the bottom edge in the middle. Use the attached image only for identity, outfit and style. Do NOT copy its pose.
+
+POSE: cheerful victory, front view. Eyes sparkling, one eye winking, big happy open-mouth smile with one tiny fang. Her hand on the viewer-right side is raised beside her cheek making a clear V sign with index and middle finger, palm toward the viewer. Her arm on the viewer-left side hangs relaxed, slightly away from her body with a softly bent elbow, hand at hip height firmly gripping the short curved dagger in a normal forward grip, blade pointing down and outward to the lower left. Relaxed weight on one leg. Scarf tails flow to the viewer-right behind her.
+
+Anatomy is the top priority: exactly one figure, two arms, two hands, five fingers on each hand. Upper arm and forearm of each arm have equal believable length, elbows bend the right way, wrists are straight, the neck is not over-rotated. The dagger handle is fully enclosed by the palm and all four fingers with the thumb wrapped over them; the blade is straight in line with the handle.
+Background: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no gradient, no scenery, no particles, no motion lines, no slash effects. No magenta, pink or purple on the character.
+No text, no watermark, no border. Nothing cropped at the left, right or top edge; leave a clear margin around the dagger tip and scarf.
+
+
+===== t_down（附 assets/raw/t_idle.png 當參考圖）=====
+Generate one image. Portrait (vertical) 3:4. The attached image is the approved character: an adult woman rogue, 22 years old, from a fantasy RPG. Draw exactly the SAME person again: same face, same short messy silver-white hair and dark brown headband, amber eyes, long deep-red scarf with two tails, dark-teal cropped vest with zipper and leather trim, bare midriff, dark shorts over opaque dark leggings, brown belt with two pouches and a sheathed second dagger, fingerless gloves, bandage wraps on both forearms. Clean, heroic, tasteful, not sexualized. Same drawing style, line quality, colors, same framing (from the mid-thighs up), same head size as the attached image, feet of the frame aligned: the thighs leave the image at the bottom edge in the middle.
+
+POSE: beaten but not broken. She slumps with lowered shoulders, head slightly tilted down, face still visible, tired wry half smile, one eye half closed, hair messier, a smudge of dust on one cheek. Both arms hang loosely at her sides; her hand on the viewer-left side holds the dagger loosely, pointing at the ground. The scarf hangs down limply. No blood, no wounds, clothes intact but dusty.
+
+Anatomy: exactly one figure, two arms, two hands, five fingers on each hand, both shoulders visible, natural elbows and wrists. Arms do not cross in front of the torso.
+Background: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no gradient, no scenery, no particles, no motion lines, no slash effects. No magenta, pink or purple on the character.
+No text, no watermark, no border. Nothing cropped at the left, right or top edge.
+
+
+########## 全身版（2027-01-02 改成和女騎士同規格）##########
+上面的提示詞畫的是半身圖；下面把各張半身圖往下延伸成全身。半身的攻擊圖另存 t_cut.png，給切入演出用。
+
+===== t_idle（附半身 t_idle）=====
+Generate one image. Portrait (vertical) 2:3. The attached image is the approved character, cut off at the thighs. Draw the SAME picture again but zoomed out so that her WHOLE body is visible from the top of the hair to the soles of her boots, with empty margin below the boots and around her.
+Keep exactly the same: face, expression, hair, headband, scarf and its two tails, vest, midriff, belt, pouches, shorts, gloves, arm wraps, daggers, both arms and hands, upper-body pose, drawing style, line quality, colors and lighting. Opaque dark leggings continue down the legs.
+NEW lower legs: natural standing pose that continues the thighs, weight on one leg, feet about shoulder width apart, both feet flat on the same invisible ground. She wears practical mid-calf brown leather adventurer boots with a folded cuff, two small brass buckles and flat soles, same brown leather as her belt.
+Proportions: adult heroine about 6.5 to 7 heads tall, long natural legs, knees halfway between hip and ankle.
+Anatomy: one figure, two arms, two legs, two feet, five fingers per hand.
+Background: one perfectly flat solid pure magenta #FF00FF everywhere, no ground line, no shadow, no gradient, no scenery. No magenta, pink or purple on the character. No text, no watermark, no border. Nothing cropped on any side.
+
+===== t_attack（附半身 t_attack、全身 t_idle）=====
+Generate one image. Portrait (vertical) 2:3. TWO attached images. Image 1 is the picture to extend: the character is cut off at the thighs. Image 2 shows the same character full body; use it ONLY for the design of her lower legs and boots and for her leg length.
+Draw image 1 again but zoomed out so that her WHOLE body is visible from the top of the hair to the soles of her boots, with empty margin below the boots and on every side.
+Keep exactly the same as image 1: face, expression, hair, headband, scarf and the direction of its tails, vest, midriff, belt, pouches, sheathed dagger, shorts, gloves, arm wraps, the dagger in her hand, both arms and hands, upper-body pose, drawing style, line quality, colors and lighting. Opaque dark leggings continue down the legs.
+NEW lower legs: a fast lunge toward the viewer-right that continues the thighs of image 1. Her front leg, on the viewer-right, is bent at the knee about 110 degrees with the shin vertical and the boot flat on the ground, toe pointing to the viewer-right. Her back leg, on the viewer-left, is stretched out behind her to the lower left, almost straight, pushing off with the ball of the foot, heel slightly raised. She wears the same mid-calf brown leather boots with folded cuff and two brass buckles as in image 2.
+Proportions: the same adult heroine and the same leg length as image 2; knees halfway between hip and ankle; both legs equally long.
+Anatomy: one figure, two arms, two legs, two feet, five fingers per hand. Knees bend forward only, feet point the same way as the knees.
+Background: one perfectly flat solid pure magenta #FF00FF everywhere, no ground line, no shadow, no gradient, no scenery, no motion lines. No magenta, pink or purple on the character. No text, no watermark, no border. Nothing cropped on any side.
+
+===== t_hurt（附全身 t_idle、半身 t_hurt）=====
+Generate one image. Portrait (vertical) 2:3. TWO attached images of the same character. Image 1 is the full-body standing picture: it defines the EXACT figure size, head size, leg length, boots and position in the frame. Image 2 is cut off at the thighs and defines the expression and the upper-body pose to use.
+Draw the character full body at the same scale as image 1: the top of her hair is close to the top edge of the picture (about 3% from the top) and the soles of her boots are close to the bottom edge (about 3% from the bottom), so that she fills almost the full height. Only a very small empty margin above the hair and below the boots.
+Upper body exactly as in image 2: pained expression with one eye shut and clenched teeth, hunched shoulders, hand on her side at the ribs, the other hand holding the dagger pointing down, scarf tails to the viewer-right. Same hair, headband, scarf, vest, bare midriff, belt, pouches, sheathed dagger, shorts, opaque dark leggings, gloves, arm wraps, same drawing style, line quality, colors and lighting.
+Legs: as LONG as in image 1, from hip to sole slightly more than half of her total height. She leans back from a blow: the leg on the viewer-left is straight and carries her weight, the knee on the viewer-right is softly bent with that boot a little forward, both boots on the same invisible ground. Same mid-calf brown leather boots with folded cuff and two brass buckles.
+Anatomy: one figure, two arms, two legs, two feet, five fingers per hand. Knees bend forward only, feet point the same way as the knees.
+Background: one perfectly flat solid pure magenta #FF00FF everywhere, no ground line, no shadow, no gradient, no scenery, no motion lines. No magenta, pink or purple on the character. No text, no watermark, no border. Nothing cropped on any side.
+
+===== t_win（附半身 t_win、全身 t_idle）=====
+Generate one image. Portrait (vertical) 2:3. TWO attached images. Image 1 is the picture to extend: the character is cut off at the thighs. Image 2 shows the same character full body; use it ONLY for the design of her lower legs and boots and for her leg length.
+Draw image 1 again but zoomed out so that her WHOLE body is visible from the top of the hair to the soles of her boots, with empty margin below the boots and on every side.
+Keep exactly the same as image 1: face, expression, hair, headband, scarf and the direction of its tails, vest, midriff, belt, pouches, sheathed dagger, shorts, gloves, arm wraps, the dagger in her hand, both arms and hands, upper-body pose, drawing style, line quality, colors and lighting. Opaque dark leggings continue down the legs.
+NEW lower legs: a relaxed cheerful standing pose that continues the thighs of image 1: the legs are close together, one leg straight and carrying her weight, the other knee softly bent in front of it, both boots on the same invisible ground. She wears the same mid-calf brown leather boots with folded cuff and two brass buckles as in image 2.
+Proportions: the same adult heroine and the same leg length as image 2; knees halfway between hip and ankle; both legs equally long.
+Anatomy: one figure, two arms, two legs, two feet, five fingers per hand. Knees bend forward only, feet point the same way as the knees.
+Background: one perfectly flat solid pure magenta #FF00FF everywhere, no ground line, no shadow, no gradient, no scenery, no motion lines. No magenta, pink or purple on the character. No text, no watermark, no border. Nothing cropped on any side.
+
+===== t_down（附半身 t_down、全身 t_idle）=====
+Generate one image. Portrait (vertical) 2:3. TWO attached images. Image 1 is the picture to extend: the character is cut off at the thighs. Image 2 shows the same character full body; use it ONLY for the design of her lower legs and boots and for her leg length.
+Draw image 1 again but zoomed out so that her WHOLE body is visible from the top of the hair to the soles of her boots, with empty margin below the boots and on every side.
+Keep exactly the same as image 1: face, expression, hair, headband, scarf and the direction of its tails, vest, midriff, belt, pouches, sheathed dagger, shorts, gloves, arm wraps, the dagger in her hand, both arms and hands, upper-body pose, drawing style, line quality, colors and lighting. Opaque dark leggings continue down the legs.
+NEW lower legs: tired standing pose that continues the thighs of image 1: knees slightly bent and a little inward, feet apart, both boots flat on the same invisible ground, some dust on leggings and boots. She wears the same mid-calf brown leather boots with folded cuff and two brass buckles as in image 2.
+Proportions: the same adult heroine and the same leg length as image 2; knees halfway between hip and ankle; both legs equally long.
+Anatomy: one figure, two arms, two legs, two feet, five fingers per hand. Knees bend forward only, feet point the same way as the knees.
+Background: one perfectly flat solid pure magenta #FF00FF everywhere, no ground line, no shadow, no gradient, no scenery, no motion lines. No magenta, pink or purple on the character. No text, no watermark, no border. Nothing cropped on any side.

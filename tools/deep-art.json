@@ -1,0 +1,6 @@
+{ "t_idle": { "x": 500, "scale": 0.545, "foot": 1014 },
+  "t_attack": { "x": 560, "scale": 0.503, "foot": 1014 },
+  "t_hurt": { "x": 475, "scale": 0.545, "foot": 1014 },
+  "t_win": { "x": 492, "scale": 0.527, "foot": 1014 },
+  "t_down": { "x": 492, "scale": 0.55, "foot": 1014 },
+  "t_cut": { "x": 600, "scale": 0.52, "y": -50 } }

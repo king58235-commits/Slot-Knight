@@ -4,13 +4,15 @@
 
 目前是驗證手感的原型。單檔 HTML，直接雙擊 `index.html` 就能玩，或開[公開網頁](https://king58235-commits.github.io/Slot-Knight/)。
 
-- `index.html`：現在的正式版（程式在 `src/mix/`）
+- `index.html`：正式版。首頁三個入口：女騎士、盜賊、合作（網址加 `#knight`、`#thief`、`#team` 可以直接進去）
 - `bet-classic.html`：上一版首頁，下注三章版（`src/bet/`），規則和存檔都獨立
 - `classic.html`：更早的五格舊版，規則和存檔都獨立
-- `bet.html`、`mix.html`：以前的檔名，只會轉到 `index.html`
+- `bet.html`、`mix.html`、`trial.html`、`team.html`：以前的檔名，只會轉到 `index.html`
+
+程式怎麼分：首頁 `src/home/`，單人（女騎士、盜賊）`src/deep/`，合作 `src/team/`，切入演出 `src/deep/cut.js`、聲音和部分樣式 `src/mix/` 共用。`node tools/build.cjs` 把它們合成一頁：兩套規則各自包在 `RULES`，畫面包在 `GAME`，選好入口才啟動；回首頁是整頁重開（`HOME.back`）。女騎士和盜賊各存一份進度（`SLOT`），女騎士沿用舊位置，以前的存檔接得上。
 
 ## 正式版（`index.html`）
-用血當籌碼的拉霸戰鬥，三章 24 站。程式在 `src/mix/`。下注、加注、背包、寶物、路線、血分段和按鍵沿用上一版（見下一段），以下是不一樣的地方。
+用血當籌碼的拉霸戰鬥，三章 24 站。程式在 `src/deep/`；`src/mix/` 的規則和畫面是還沒有盜賊時的版本，現在只留來比對（`deep-test` 會逐回合驗證女騎士和它一致）。下注、加注、背包、寶物、路線、血分段和按鍵沿用上一版（見下一段），以下是不一樣的地方。
 
 - 只有一樣的圖案才連線（幸運草除外）。同時中兩種線會發動招式，三招一直有效，可以一起發動：反擊（武器線＋盾線，擋下的傷害 3 倍打回去）、追擊（兩種武器線，再補一擊，威力是較弱那種的 4 倍）、吸血（骷髏線＋紅心線，骷髏不反噬，傷害的 15% 變成血）。
 - 上限：同一種最多 10 件、幸運草最多 3 片（`CFG.most`、`mostWild`），帶滿就不再出現；開局就有 1 片幸運草，獎勵至少有一張是主力武器（`ownPack`），武器獎勵每組比上一版少一件。試過 8 件 2 片，太難連線、爽感變差。沒有上限時第三章平均有 4～5 片幸運草、主力 13～15 件，丟一次就中 9 成以上。目標是出手時 9 成左右有中，三章差不多。
@@ -20,12 +22,25 @@
 - 效能：裂開畫面（`split`）只畫背景和敵人一張圖，不要複製整個 `#shake`，帶濾鏡的格子會讓頁面當掉；視窗被遮住時（`stalled`）不產生特效，並有 `MAXFX`、`MAXP` 上限。測試時設 `window.FORCE = 1` 可強制播放。
 - 聽牌：5 連先衝再慢，不停住（`rush5`）；停輪聲從左排到右。
 - 賠率：超過 4 件後越多越低，連線越長降得越快（`slope`、`steep`），但 5 連一定賠得比 3 連多。擦傷＝固定值＋押的血的四成（`chipBet`）；固定值不能調高，模擬過會變成每次押最小最好贏（`BET=small` 可檢查）。盾的賠率六成，敵人的血 1／1.3／1.45 倍（`foeHp`）。招式數值在 `MOVE`。
-- 建置 `node tools/build.cjs`、測試 `node tools/mix-test.cjs`、模擬 `node tools/mix-sim.cjs 500`。
+- 建置 `node tools/build.cjs`、測試 `node tools/deep-test.cjs`、模擬 `WHO=knight node tools/deep-sim.cjs 500`。
 - 聖光封印：教會獅鷲和初代勇者的其中一招，這一回合封住 4／5 格（`ENEMY` 的 `holy`），不能連線。封哪幾格在下注前就顯示，重丟也不會動，下一回合消失；不甘心滿了的那一把會衝破，磁鐵能解開一格。用意是偶爾提醒玩家盤面會有空格，所以不要做成常駐。
 - 不甘心：每丟一次沒中加 34、有線但沒發動招式加 12（重丟也算），滿 100 後下一次下注必中大的（`sure`：發動招式，武器有 4 件以上就給 4 連）。跨戰鬥保留，寫進存檔。後期幾乎每把都有線，所以不能只算沒中；目前模擬每章約滿 1～2 次。
 - 爽感演出取自技能 slot-feel 樣張的節奏，改成魔王的演法，不用旋律和中獎字眼：停輪越熱越重、最後一欄聽牌、裂光／雷擊／魔王睜眼三種預兆（先看真實結果再挑，睜眼一定是大的）、先裝沒中再掉一格的逆轉、沒中時盤面碎掉、5 連切開畫面。節奏和頻率改 `ui.js` 的 `FEEL`、`OMEN`（`gap` 停輪間隔、`end` 看盤面、`turn` 段落停頓），連擊間隔在 `LEAD`；關掉「震動」時閃光會變弱。聲音在 `src/mix/audio.js`，和舊版的分開。
 - 平衡目標：專心配一種打法（堆一種、兩種武器、配盾、骷髏配紅心）的模擬通關率差距在 15 個百分點內；什麼都拿會比較低。模擬不代表真人。
 - 第一版是「不同圖案排成特定順序也算連線」，試玩覺得不直覺，已放棄。
+
+## 盜賊
+
+- 盜賊＝一場戰鬥交換任意兩格一次（`swap`、`thiefUse`），出招後最長那條線休息 `thiefBack` 回合再回來（`toll`、`rob`、`B.away`）；加注重丟前可以反悔。角色數值在 `WHO`，袋裡至少留 `thiefMin` 件（不然會有空格）。5 連的招式名用角色切入顯示：演出在左欄、名稱固定在左側直書，寫在 `src/deep/cut.js`，兩個試玩版共用（`shout`、`bond` 呼叫）。盜賊立繪是全身，和女騎士同高；`t_cut` 是切入專用的半身大圖。
+- 盜賊立繪：`assets/raw/t_*.png`，提示詞 `assets/prompt_thief.txt`，其他姿勢都附 `t_idle.png` 當參考；`python tools/deep-art.py` 去背。
+- 測試 `node tools/deep-test.cjs`、模擬 `TH=smart node tools/deep-sim.cjs 300 duo`（`TH`＝never／always／big／smart／human，`WHO=knight` 換女騎士）。
+
+## 合作
+兩份現成的收藏（盜賊、女騎士）直接打一場頭目，不存檔。程式在 `src/team/`。樣式 `src/team/style.css` 平常關著，進合作才打開。
+
+- 各欄只從主人的收藏抽（`own`、`roll`，收藏標 `o`）；跨兩人的線是聯手或合體技（`cross`、`CFG.pair`、`bond`）；守欄 `post`、換位 `shift`、換手次數 `teamSwap`；兩份紀錄在 `TEAM`，頭目是 `ENEMY.boss`。賠率用兩人的平均件數算（`rank`）。
+- 合體技切入畫面是 `ui.js` 的 `bond`。
+- 測試 `node tools/team-test.cjs`、模擬 `TH=human node tools/team-sim.cjs 500`（`GD=0` 不守欄、`CUT=3` 盜賊管三欄、`BET=small`、`ATK=1.2` 攻擊倍數）。
 
 ## 上一版首頁：下注三章版（`bet-classic.html`）
 用血當籌碼的版本，三章 24 站，和 `classic.html` 各自獨立。

@@ -1,0 +1,32 @@
+
+/* ===== 選角試玩版：接在 mix/style.css 後面 ===== */
+/* 換手：右下角，貼著盤面 */
+#hand{position:absolute;left:1142px;top:618px;width:130px;z-index:4;display:none;transition:opacity .16s}#hand.on{display:block}#stage.cine #hand{opacity:.18}#hand p{margin:0;text-align:center;font:700 13px/24px "Microsoft JhengHei";color:#ffd0ad;background:#17142ed9;border-radius:8px 8px 0 0}
+#bHand{width:130px;height:40px;font-size:17px;padding:0 6px;white-space:nowrap}#bHand.go{outline:2px solid #ffb37a;outline-offset:1px}#bHand[disabled]{opacity:1;color:#b9c1dd}
+#loot{text-align:center;font:700 13px/22px "Microsoft JhengHei";color:#ffe0c2;cursor:help;text-shadow:0 1px 3px #000}#loot b{font:700 16px var(--num);color:#ffb37a}
+/* 選角色 */
+.pic #ov.whos{align-items:center;padding:10px;gap:14px}.pic #ov.whos .card{width:400px;min-height:500px;padding:10px 10px 6px}.wp{position:relative;width:356px;height:288px;flex:none;overflow:hidden;border-radius:10px;background:linear-gradient(#3a3470,#1c1838)}.wp .en.kn{position:absolute;visibility:visible;max-width:none;left:50%;transform:translateX(-50%)}.wp.thief .en.kn{width:640px;height:auto;top:-106px}.wp.knight .en.kn{width:640px;height:auto;top:-96px}
+.pic .whos .card .num{z-index:3}.whos .card h4{font-size:24px;margin:12px 0 6px}.whos .card h4 em{font-style:normal;font-size:17px;color:#ffd45a}.pic .whos .card .d{text-align:left;padding:0 10px}.whos .d p{margin:0 0 5px;font-size:16.5px;line-height:1.5;color:#f3ecdc}.whos .d p.cost{color:#ffc4a0}.whos .d p.cost::before{content:"代價　";color:#ff9a6a;font-weight:900}.whos .d small{font-size:14px;color:#b9c1dd}
+#grid{position:absolute;inset:0;pointer-events:none;z-index:4}#grid button,#grid i{position:absolute;width:123px;height:86px;box-sizing:border-box;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 4px;font-style:normal}
+#grid button{pointer-events:auto;cursor:pointer;background:#0b081c66;border:2px solid #ffffff22;color:#fff}#grid button:hover:not([disabled]){border-color:#fff;background:#0b081c22}#grid button[disabled]{cursor:default;background:#0b081cb0}#grid button.up{border-color:#ffb37a;background:#0b081c22}#grid button.me{border:3px solid #fff;background:#ffb37a44}#grid button.top{border:3px solid #ffd45a;box-shadow:0 0 14px #ffd45a99}
+#grid button b,#grid button em{font:700 14px/18px "Microsoft JhengHei";background:#17142ee0;border-radius:5px;padding:0 6px;font-style:normal;white-space:nowrap}#grid button.up b{color:#ffd45a}#grid button em{color:#a9d4ff;margin-top:1px}
+#grid i.mine{border:2px dashed #ffb37a;background:#c4521e2e}#grid i.mine b{font:900 13px/18px "Microsoft JhengHei";color:#fff;background:#b4471a;border-radius:5px;padding:0 7px}
+.loot{position:absolute;left:0;top:0;z-index:45;pointer-events:none;filter:drop-shadow(0 0 8px #ffb37a)}.loot .ic{width:72px;height:72px;object-fit:contain;display:block}
+.pic #ov.split #endk.tf[data-f]{left:10px;bottom:4px;width:640px;height:680px}
+#knight[data-who=thief] .kp-d,#knight .m0 .kp-d{top:0;bottom:0}
+/* 招式切入（cut.js）：左欄 428×608，人和武器可以衝出右邊。血條留在外面 */
+#tally{display:none}
+#cut{position:absolute;left:0;top:50px;width:428px;height:608px;z-index:46;display:none;pointer-events:none}#cut.on{display:block}
+#cut .bk{position:absolute;inset:0;background:#0d0a1ee0}
+#cut .pn,#cut .st,#cut .in,#cut .wh{position:absolute;inset:0}#cut .wh{clip-path:inset(-60px -520px 0 -700px)}
+#cut .st{background:#fff;clip-path:polygon(46px 0,428px 0,388px 100%,0 100%)}
+#cut .in{background:linear-gradient(200deg,color-mix(in srgb,var(--k) 88%,#fff),color-mix(in srgb,var(--k) 72%,#2a1746) 45%,#1b1238 96%);clip-path:polygon(52px 0,421px 0,381px 100%,7px 100%);overflow:hidden}
+#cut u{position:absolute;left:0;background:linear-gradient(90deg,#fff,#fff0);border-radius:9px}
+#cut img{position:absolute;width:1060px;max-width:none;transform-origin:30% 45%}#cut .me{filter:drop-shadow(0 0 7px #17142e)}#cut .g{filter:brightness(0) invert(1);opacity:0}
+#cut .thief img{left:-330px;top:-262px}#cut .knight img{left:-291px;top:-132px}
+#cut .n2.p0{clip-path:polygon(-700px -60px,950px -60px,950px 128px,-700px 514px)}#cut .n2.p1{clip-path:polygon(-700px 514px,950px 128px,950px 608px,-700px 608px)}
+#cut .n2.thief img{width:820px;left:-196px;top:-206px}#cut .n2.knight img{width:820px;left:-143px;top:188px}
+#cut .seam{position:absolute;left:0;top:0;width:428px;height:100%;background:#fff;clip-path:polygon(20px 341px,411px 250px,410px 258px,19px 350px);transform-origin:0 50%}
+#cut .nm{position:absolute;left:8px;top:26px;writing-mode:vertical-rl;display:flex;flex-direction:column-reverse;align-items:flex-start}
+#cut .nm b{font:900 98px/1 "Microsoft JhengHei";letter-spacing:6px;color:#fff;-webkit-text-stroke:16px #17142e;paint-order:stroke fill;filter:drop-shadow(0 0 9px var(--c))}#cut .nm span{display:inline-block}
+#cut .nm small{font:900 34px/1.25 "Microsoft JhengHei";letter-spacing:5px;color:#ffe08a;-webkit-text-stroke:9px #17142e;paint-order:stroke fill}
