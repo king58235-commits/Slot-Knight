@@ -61,9 +61,9 @@
   $('#stage').innerHTML = `<div id="shake"><div id="wall"></div>
     <div id="foe"><div id="fname"><h2></h2></div><div id="ehp"><div class="bar"><u></u><s></s><div class="gts"></div><em></em></div><div class="bdg"></div></div><div id="body" class="idle"></div><div id="intent"></div><div id="note"></div></div>
     <table id="pay"></table><div id="pre"></div><div id="tally"></div>
-    <div id="mach"><div id="reels">${COLS.map(i => `<div class="reel" data-i="${i}"><div class="win"><div class="strip"></div></div></div>`).join('')}</div><div id="seals"></div><svg id="wires" viewBox="0 0 680 312"></svg><div id="grid"></div>
+    <div id="mach"><div id="reels">${COLS.map(i => `<div class="reel" data-i="${i}"><div class="win"><div class="strip"></div></div></div>`).join('')}</div><div id="seals"></div><svg id="wires" viewBox="0 0 680 312"></svg><div id="grid"></div><div id="side"></div><div id="posts"></div>
       <div class="holds">${COLS.map(i => `<button class="hold" data-i="${i}">${i + 1} 留著</button>`).join('')}</div></div>
-    <div id="hand"><p>一場一次</p><button class="btn" id="bHand"></button><div id="loot" data-tip="g:loot"></div></div><div id="lord" data-f="n"><div class="lf">${ART.lord()}</div><i>魔王（你）</i><div id="pot"></div><div id="rage" data-tip="g:grudge"><s></s><b>不甘心</b></div><div id="lsay"></div></div><div id="act"></div></div>
+    <div id="hand"><p></p><button class="btn" id="bHand"></button><div id="loot" data-tip="g:loot"></div></div><div id="lord" data-f="n"><div class="lf">${ART.lord()}</div><i>魔王（你）</i><div id="pot"></div><div id="rage" data-tip="g:grudge"><s></s><b>不甘心</b></div><div id="lsay"></div></div><div id="act"></div></div>
     <div id="kside"><div class="rl" id="rl"></div><div id="sidebar"><div id="moves"></div><div id="muls"></div></div><div id="knight" class="idle" data-f="n"></div><div id="ouch"></div><div id="khud"><div id="ksay"></div><div id="coach"></div><div id="bag"></div><div id="me"><div class="bdg"></div><div class="bar"><u></u><s></s><em></em></div></div></div></div>
     <div id="top"><b>盾裡住著魔王</b><div id="path"></div><div id="pow"></div><div id="gold"></div><button class="tbtn" id="tSpd"></button><button class="tbtn" id="tShk">震動</button><button class="tbtn" id="tSnd">音效</button><button class="tbtn" id="tHome">選單</button></div>
     <div id="ov"></div><div id="heat"></div><div id="red"></div><div id="flash"></div><div id="big"></div><div id="ban"></div><div id="cut"></div><canvas id="fx" width="1280" height="720"></canvas><div id="tip"></div>`;
@@ -252,6 +252,9 @@
     const B = S.B; let t = ''; if (mode) return coach(mode.a < 0 ? '先點<b>第一格</b>。發亮的格子，換了會更好。' : '再點要<b>交換的另一格</b>。數字是換完後的結果。');
     if (B.phase === 'choose' && G.toll(S).length) return coach(`出招後，<b>${names(G.toll(S).map(i => B.cells[i].id))}</b> 會休息 ${CFG.thiefBack} 回合再回來。${B.swap.lock ? '' : '現在還能按 <b>T</b> 反悔。'}`);
     if (B.phase === 'choose' && B.swap && !B.swap.lock) return coach('換好了。現在還能按 <b>T</b> 反悔。');
+    if (B.phase === 'choose' && B.post >= 0) return coach(`第 ${B.post + 1} 欄<b>下回合原封不動</b>，穿過它的線賠率 ×${CFG.guard}。`);
+    if (B.phase === 'bet' && B.keep >= 0 && B.turn < 4) return coach(`守住的那欄還在。這回合穿過它的線，賠率 ×<b>${CFG.guard}</b>；重丟它就沒了。`);
+    if (B.phase === 'choose' && !isT() && !store.get('guard') && (S.step || B.turn > 1)) return coach(`按 <b>G</b>，或點欄位下面的「<b>守</b>」，把一欄留到<b>下回合</b>。穿過它的線賠率 ×${CFG.guard}。`);
     if (B.phase === 'choose' && !B.raises && !store.get('thief') && !G.thiefNo(S)) return coach(`按 <b>T</b> 可以交換<b>任意兩格</b>，<b>一場戰鬥一次</b>。出招後，最長那條線上的東西會休息 ${CFG.thiefBack} 回合。`);
     if (S.hp < S.maxHp * .4 && S.items.includes('potion') && !store.get('bet_drunk')) return coach(`血不夠押了？按 <b>${KEY[S.items.indexOf('potion')]}</b> 喝藥水，不花回合。`); if (B.phase === 'bet' && Object.keys(B.seal).length) return coach(S.grudge >= 100 ? '<b>不甘心</b>滿了，這一把會<b>衝破聖光</b>，必中大的。要押多少？' : '牠用<b>聖光</b>封住了幾格，這回合比較難中。看清楚位置再決定押多少。'); if (B.phase === 'bet' && S.grudge >= 100) return coach('<b>不甘心</b>滿了，這一把<b>必中大的</b>。要押多少？'); if (S.step || store.get('bet_seen')) { if (B.intent.weak && B.phase === 'bet' && B.turn < 4) t = '牠露出<b>破綻</b>，現在正是押大的時候。'; return coach(t); }
     if (B.phase === 'bet' && S.grudge >= 100) return coach('魔王<b>不甘心</b>滿了，這一把<b>必中大的</b>。要押多少？');
@@ -276,10 +279,19 @@
   const resting = () => { const n = S.B.away.length; $('#loot').innerHTML = n ? `休息中 <b>${n}</b> 件` : ''; };
   const cellEl = i => strip(Math.floor(i / 3)).children[i % 3];
   function hand() {
-    const B = S.B, on = scene === 'battle' && B && isT(); $('#hand').classList.toggle('on', !!on); if (!on) return;
-    const why = G.thiefNo(S), back = !busy && B.swap && !B.swap.lock, b = $('#bHand'); b.disabled = busy || !!why && !back; b.classList.toggle('go', !!mode); b.innerHTML = back ? '反悔 <kbd>T</kbd>' : mode ? '不換了 <kbd>T</kbd>' : B.swap || B.swaps >= CFG.thiefUse ? '這場換過了' : '換兩格 <kbd>T</kbd>';
+    const B = S.B, on = scene === 'battle' && B; $('#hand').classList.toggle('on', !!on); side(); if (!on) return; $('#hand p').textContent = isT() ? '一場一次' : B.post >= 0 ? `守住第 ${B.post + 1} 欄` : '守欄';
+    if (!isT()) { const b = $('#bHand'); b.disabled = busy || B.phase !== 'choose'; b.className = 'btn'; b.innerHTML = B.post >= 0 ? '換一欄 <kbd>G</kbd>' : '守一欄 <kbd>G</kbd>'; b.onclick = nextGuard; resting(); return; }
+    $('#bHand').onclick = swapMode; const why = G.thiefNo(S), back = !busy && B.swap && !B.swap.lock, b = $('#bHand'); b.disabled = busy || !!why && !back; b.classList.toggle('go', !!mode); b.innerHTML = back ? '反悔 <kbd>T</kbd>' : mode ? '不換了 <kbd>T</kbd>' : B.swap || B.swaps >= CFG.thiefUse ? '這場換過了' : '換兩格 <kbd>T</kbd>';
     resting();
   }
+  /* 女騎士的守欄：每欄下面的「守」，和守住之後的標示 */
+  function side() {
+    const B = S.B, x = n => `${14 + n * STEP}px`, kn = scene === 'battle' && B && !isT(); $('#side').innerHTML = (kn && B.keep >= 0 ? `<em style="left:${x(B.keep)}">守住　賠率 ×${CFG.guard}</em>` : '') + (kn && B.post >= 0 ? `<em class="next" style="left:${x(B.post)}">下回合留著</em>` : '');
+    reels.forEach((r, i) => r.classList.toggle('kept', !!kn && B.keep === i)); $('#posts').innerHTML = kn && B.phase === 'choose' && !busy ? COLS.filter(i => i !== B.jam).map(i => `<button data-c="${i}" class="${B.post === i ? 'on' : ''}" style="left:${14 + i * STEP + 89}px" aria-label="守住第 ${i + 1} 欄">守</button>`).join('') : ''; $('#posts').querySelectorAll('button').forEach(b => b.onclick = () => guardCol(+b.dataset.c));
+  }
+  function guardCol(i) { if (busy || scene !== 'battle' || !G.post(S, i)) return Snd.no(); S.B.post === i ? (Snd.block(), store.set('guard', 1)) : Snd.unhold(); hand(); teach(); }
+  /* G 鍵：依序輪流，最後一欄再按就取消 */
+  function nextGuard() { const B = S.B, a = COLS.filter(i => i !== B.jam); if (busy || B.phase !== 'choose') return; const k = a.indexOf(B.post); k === a.length - 1 ? guardCol(B.post) : guardCol(a[k + 1]); }
   function grid() {
     const el = $('#grid'), B = S.B; el.className = mode ? 'pick' : ''; if (busy || B.phase !== 'choose') { el.innerHTML = ''; return; } const pos = i => `left:${14 + Math.floor(i / 3) * STEP}px;top:${10 + i % 3 * H}px`;
     if (!mode) { el.innerHTML = G.toll(S).map(i => `<i class="mine" style="${pos(i)}"><b>休息</b></i>`).join(''); return; }
@@ -414,7 +426,7 @@
     return guard(async () => {
       const s = stakes()[pick], n = S.hp <= 1 ? 0 : s.n; held = held.map(() => false); if (!G.bet(S, n)) return Snd.no(); coach('');
       if (n) { paid(n); if (s.all) { controls(); pick = 1; say(SAY.all, 'd'); await banner('全押', 900, '#ff6a5a'); } else { if (n >= 10) say(SAY.big, 'd'); await wait(260); } }
-      await spin(COLS.filter(c => c !== S.B.jam));
+      { const k = S.B.keep; if (k >= 0) { setReel(k); held[k] = true; } await spin(COLS.filter(c => c !== S.B.jam && c !== k)); }
     });
   }
   function up() {
@@ -698,7 +710,7 @@
   /* 輸了：最後三回合的帳，加一句建議 */
   const recap = () => `<div class="rc"><h3>最後 ${S.hist.length} 回合</h3><table><tr><th>回合</th><th>付出的血</th><th>連線</th><th>傷害</th><th>被打</th><th>剩下</th></tr>${S.hist.map(h => `<tr><td>${h.name === S.B.name ? '' : `<small>${h.name}</small>`}第 ${h.turn}</td><td class="r">${h.paid || '免費'}${h.paid > h.bet ? `<small>加注 ${h.paid - h.bet}</small>` : h.all ? '<small>全押</small>' : ''}</td><td>${h.top ? `${h.top} 連` : '沒連線'}</td><td>${h.dmg}</td><td class="r">${h.lost || '－'}</td><td>${h.hp}</td></tr>`).join('')}</table><p class="tip">${G.advice(S)}</p><p class="sum">整趟的血：押掉 <b>${S.stats.bet}</b>（加注占 ${S.stats.up}）　被打掉 <b>${S.stats.took}</b>　賺回 <b class="g">${S.stats.back}</b></p></div>`;
   function over(win) {
-    scene = 'over'; redraw = null; saved.set(''); hush(); P = []; A = []; const s = S.stats, at = G.place(S.step); ov(`<div class="hero${isT() ? ' tf' : ''}" data-f="${win ? 'w' : 'h'}" id="endk">${heroPic(win ? 'e' : 'd')}</div><div class="txt"><h1 style="font-size:60px">${win ? isT() ? '全部到手' : '契約解開了' : '血輸光了'}</h1><p>${win ? isT() ? '袋子快滿出來了，只剩一個麻煩賣不掉。<br>「……你怎麼還在？」「住習慣了。」' : '盾牌空了，輕得有點不習慣。<br>「……你怎麼還在？」「本王行李多，搬家要時間。」' : `倒在${CHAP(at.z)}第 ${at.i + 1} 站，${S.B.name}面前。<br>${isT() ? '「東西散了一地……」「先撿本王。」' : '「就差一把……」「你每次都這樣說。」'}`}</p><div class="stats"><div><b>${s.hit}</b>最大一擊</div><div><b>${x(s.odds)}</b>最高賠率</div><div><b>${s.jack}</b>五連次數</div>${win ? `<div><b>${s.bet}</b>總共押了</div>` : ''}<div><b>${s.all}</b>全押次數</div>${isT() ? `<div><b>${S.swaps || 0}</b>換手次數</div>` : ''}</div>${win ? '' : recap()}<div class="row rs">${S.relics.map(r => `<div class="seal" data-tip="r:${r}">${ART.seal(r, RELIC[r].ch)}</div>`).join('')}</div>${goBtn(win ? '再走一趟' : '再來一輪')}<button class="btn" id="bHome" style="height:40px;font-size:17px">換人玩</button></div>`, 1); onPick(() => begin()); $('#bHome').onclick = HOME.back;
+    scene = 'over'; redraw = null; saved.set(''); hush(); P = []; A = []; const s = S.stats, at = G.place(S.step); ov(`<div class="hero${isT() ? ' tf' : ''}" data-f="${win ? 'w' : 'h'}" id="endk">${heroPic(win ? 'e' : 'd')}</div><div class="txt"><h1 style="font-size:60px">${win ? isT() ? '全部到手' : '契約解開了' : '血輸光了'}</h1><p>${win ? isT() ? '袋子快滿出來了，只剩一個麻煩賣不掉。<br>「……你怎麼還在？」「住習慣了。」' : '盾牌空了，輕得有點不習慣。<br>「……你怎麼還在？」「本王行李多，搬家要時間。」' : `倒在${CHAP(at.z)}第 ${at.i + 1} 站，${S.B.name}面前。<br>${isT() ? '「東西散了一地……」「先撿本王。」' : '「就差一把……」「你每次都這樣說。」'}`}</p><div class="stats"><div><b>${s.hit}</b>最大一擊</div><div><b>${x(s.odds)}</b>最高賠率</div><div><b>${s.jack}</b>五連次數</div>${win ? `<div><b>${s.bet}</b>總共押了</div>` : ''}<div><b>${s.all}</b>全押次數</div>${isT() ? `<div><b>${S.swaps || 0}</b>換手次數</div>` : `<div><b>${S.posts || 0}</b>守欄次數</div>`}</div>${win ? '' : recap()}<div class="row rs">${S.relics.map(r => `<div class="seal" data-tip="r:${r}">${ART.seal(r, RELIC[r].ch)}</div>`).join('')}</div>${goBtn(win ? '再走一趟' : '再來一輪')}<button class="btn" id="bHome" style="height:40px;font-size:17px">換人玩</button></div>`, 1); onPick(() => begin()); $('#bHome').onclick = HOME.back;
   }
 
   /* ===== 輸入 ===== */
@@ -707,7 +719,7 @@
     if (k === 'm' || k === 'M') return $('#tSnd').click(); { const q = 'qwe'.indexOf(k.toLowerCase()); if (q >= 0 && k.length === 1) return useItem(q); }
     if (scene === 'battle') {
       if (busy) { if (k === ' ' || k === 'Enter') skip = true; return; }
-      if (k === 't' || k === 'T') return swapMode(); if (mode) { if (k === 'Escape') swapMode(); return; }
+      if (k === 't' || k === 'T') return isT() ? swapMode() : undefined; if ((k === 'g' || k === 'G') && !isT()) return nextGuard(); if (mode) { if (k === 'Escape') swapMode(); return; }
       if (S.B.phase === 'bet') { if (k === ' ') spinBet(); else if (k >= '1' && k <= '4') choose(+k - 1); }
       else if (k === 'Enter') go(); else if (k === 'r' || k === 'R') up(); else if (k >= '1' && k <= '5') toggle(+k - 1); else if (k === ' ') anim($('#act'), [{ transform: 'scale(1.03)' }, { transform: 'none' }], { duration: 160 });   // 空白鍵不加注，免得連按誤花血
       return;
@@ -717,12 +729,12 @@
     const ps = [...document.querySelectorAll('#ov .pick')]; if ((k === ' ' || k === 'Enter') && ps.length === 1) return ps[0].click(); if (k >= '1' && k <= '9' && ps[+k - 1]) ps[+k - 1].click();
   });
   addEventListener('pointerdown', () => Snd.init(), true); document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.blur(); });
-  $('#bHand').onclick = swapMode; reels.forEach((r, i) => r.onclick = () => scene === 'battle' && (busy ? skip = true : toggle(i))); holds.forEach((h, i) => h.onclick = () => toggle(i));
+  reels.forEach((r, i) => r.onclick = () => scene === 'battle' && (busy ? skip = true : toggle(i))); holds.forEach((h, i) => h.onclick = () => toggle(i));
   HOME.button($('#tHome'), () => scene === 'battle'); $('#tSnd').onclick = () => { Snd.on = !Snd.on; store.set('snd', Snd.on ? 1 : 0); opts(); }; $('#tShk').onclick = () => { opt.shake = !opt.shake; store.set('shake', opt.shake ? 1 : 0); opts(); }; $('#tSpd').onclick = () => { opt.spd = opt.spd === 1 ? 1.5 : opt.spd === 1.5 ? 2 : 1; store.set('spd', opt.spd); opts(); };
   document.addEventListener('mouseover', e => {
     const t = e.target.closest('[data-tip]'), tip = $('#tip'); if (!t || busy && t.closest('#mach')) return hideTip(); const [a, b] = t.dataset.tip.split(':'), d = b ? a === 'k' ? b === 'calc' ? { name: '傷害怎麼算', desc: calcTip() } : { name: '整盤倍率', desc: mulTip() } : b === 'loot' ? { name: '休息中', desc: S.B.away.map(x => x.t).filter((t, i, a) => a.indexOf(t) === i).map(t => `${names(S.B.away.filter(x => x.t === t).map(x => x.c.id))}<br>再等 ${Math.max(1, t - S.B.turn + 1)} 回合`).join('<br>') } : a === 'g' ? { name: '不甘心', desc: '沒發動招式就會累積，完全沒中加得更多，重丟也算。滿了之後，下一次下注必中大的：發動招式，武器帶 4 件以上還會 4 連。' } : (a === 'i' ? ITEM : a === 'r' ? RELIC : a === 'm' ? MIX : SYM)[b] : SYM[a]; tip.innerHTML = `<b>${d.name}</b>${a === 'i' ? G.itemDesc(b, S ? G.zone(S) : 0) : a === 'm' ? d.desc() : d.desc}`; tip.style.display = 'block';
     const q = t.getBoundingClientRect(), z = $('#stage').getBoundingClientRect(), px = (q.left - z.left) / scale, y = (q.top - z.top) / scale; tip.style.left = Math.min(1018, Math.max(8, px)) + 'px'; tip.style.top = (y > 130 ? y - tip.offsetHeight - 8 : y + q.height / scale + 8) + 'px';
   });
-  if (QUIET) window.G = G, window.T = { swapMode, pickCell, get mode() { return mode; }, get S() { return S; }, get scene() { return scene; }, get busy() { return busy; }, get held() { return held; }, all, begin, enter, doorsUI, over, won, useItem, spinBet, up, go, resume, shop, rest, event, mem, setS: v => S = v };
+  if (QUIET) window.G = G, window.T = { guardCol, nextGuard, swapMode, pickCell, get mode() { return mode; }, get S() { return S; }, get scene() { return scene; }, get busy() { return busy; }, get held() { return held; }, all, begin, enter, doorsUI, over, won, useItem, spinBet, up, go, resume, shop, rest, event, mem, setS: v => S = v };
   opts(); BOOT.run ? resume(BOOT.run) : begin(BOOT.who);
 })();

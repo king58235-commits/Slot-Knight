@@ -4,12 +4,9 @@
 #knight .mem{position:absolute;inset:0;transform-origin:50% 100%}#knight .m0{transform:translate(64px,-42px) scale(.86)}#knight .m1{transform:translate(-92px,-40px) scale(.88)}#sidebar{top:10px}
 /* 欄位的主人 */
 #side{position:absolute;inset:0;pointer-events:none;z-index:3}#side i{position:absolute;top:-9px;height:18px;border-radius:9px;font:900 13px/18px "Microsoft JhengHei";text-align:center;color:#fff;box-shadow:0 1px 5px #0009}#side .o0{background:#b3303a}#side .o1{background:#2f6fb0}.reel.o0 .win{box-shadow:inset 0 0 0 2px #ff6a6a77}.reel.o1 .win{box-shadow:inset 0 0 0 2px #7fc0ff77}
-#side em{position:absolute;top:244px;width:123px;height:22px;font:900 13px/22px "Microsoft JhengHei";text-align:center;color:#17142e;background:#ffd45a;border-radius:6px;box-shadow:0 0 10px #ffd45a88}#side em.next{background:#a9d4ff;box-shadow:0 0 10px #7fc0ff88}
-#posts{position:absolute;inset:0;pointer-events:none;z-index:3}#posts button{position:absolute;top:277px;width:34px;height:28px;border-radius:5px;pointer-events:auto;cursor:pointer;background:#2f6fb0;color:#fff;border:1px solid #a9d4ff;font:900 15px/26px "Microsoft JhengHei";padding:0}#posts button:hover{background:#4a8fd6}#posts button.on{background:#a9d4ff;color:#17142e}.pic .reel.o1~.x,.holds .hold{transition:none}
 #pay s,#pay u{display:inline-block;width:18px;text-align:center;text-decoration:none;color:#ff9a9a}#pay u{color:#9fd0ff}#stage.cine #side,#stage.cine #posts{opacity:.15}
 #pre .duo{background:#ffc2dc!important;font:900 17px/34px "Microsoft JhengHei"!important}#pre .duo.big{background:#ff5f9e!important;color:#fff!important;box-shadow:0 0 16px #ff5f9e}
 /* 合體技切入 */
 /* 開場、結束 */
 .rec{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}.rec span{display:flex;align-items:center;font:700 18px var(--num);color:#ffd45a}.rec .ic{width:30px!important;height:30px!important;margin-right:3px}.pic #ov.whos .card{min-height:440px;cursor:default}.pic #ov.whos .card:hover{filter:none}.pic #ov.whos .wp{height:250px}
 .pic #ov.split #endk.tf[data-f]{left:-100px;z-index:1}.pic #ov.split .hero.tk{left:90px;bottom:-4px;width:640px;height:680px}
-#reels.dim .reel.kept .cell{opacity:1}.reel.kept .win{box-shadow:inset 0 0 0 3px #ffd45a!important}

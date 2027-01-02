@@ -5,7 +5,7 @@ const HOME = (() => {
   const $ = s => document.querySelector(s), QUIET = /[?&](test|quiet)\b/.test(location.search), read = k => { try { return localStorage.getItem('slot3mix_' + k) || ''; } catch (e) { return ''; } };
   const old = who => QUIET ? null : RULES.solo.load(read(SLOT[who])), at = S => { const p = RULES.solo.place(S.step); return `第${'一二三'[p.z]}章　第 ${p.i + 1} 站`; }, pic = n => `<img src="${IMG[n]}" alt="" draggable="false">`;
   const MODES = [
-    { id: 'knight', name: '女騎士', tag: '穩紮穩打', art: pic('k_idle'), desc: '留住想要的欄，加注湊線。<br>第一次玩，從這裡開始。' },
+    { id: 'knight', name: '女騎士', tag: '守欄', art: pic('k_idle'), desc: '守住一欄，留到下回合再用。<br>第一次玩，從這裡開始。' },
     { id: 'thief', name: '盜賊', tag: '換手', art: pic('t_idle'), desc: '每場戰鬥一次，交換任意兩格。<br>敵人的血比較多。' },
     { id: 'team', name: '合作', tag: '合體技', art: pic('k_idle') + pic('t_idle'), desc: '兩人同場，打一場頭目。<br>連線跨過兩人，就能發動合體技。' },
   ];

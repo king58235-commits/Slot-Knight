@@ -285,6 +285,11 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #cut .nm{position:absolute;left:8px;top:26px;writing-mode:vertical-rl;display:flex;flex-direction:column-reverse;align-items:flex-start}
 #cut .nm b{font:900 98px/1 "Microsoft JhengHei";letter-spacing:6px;color:#fff;-webkit-text-stroke:16px #17142e;paint-order:stroke fill;filter:drop-shadow(0 0 9px var(--c))}#cut .nm span{display:inline-block}
 #cut .nm small{font:900 34px/1.25 "Microsoft JhengHei";letter-spacing:5px;color:#ffe08a;-webkit-text-stroke:9px #17142e;paint-order:stroke fill}
+/* 守欄：女騎士單人和合作共用 */
+#side{position:absolute;inset:0;pointer-events:none;z-index:3}#stage.cine #side,#stage.cine #posts{opacity:.15}
+#side em{position:absolute;top:244px;width:123px;height:22px;font:900 13px/22px "Microsoft JhengHei";text-align:center;color:#17142e;background:#ffd45a;border-radius:6px;box-shadow:0 0 10px #ffd45a88}#side em.next{background:#a9d4ff;box-shadow:0 0 10px #7fc0ff88}
+#posts{position:absolute;inset:0;pointer-events:none;z-index:3}#posts button{position:absolute;top:277px;width:34px;height:28px;border-radius:5px;pointer-events:auto;cursor:pointer;background:#2f6fb0;color:#fff;border:1px solid #a9d4ff;font:900 15px/26px "Microsoft JhengHei";padding:0}#posts button:hover{background:#4a8fd6}#posts button.on{background:#a9d4ff;color:#17142e}.pic .reel.o1~.x,.holds .hold{transition:none}
+#reels.dim .reel.kept .cell{opacity:1}.reel.kept .win{box-shadow:inset 0 0 0 3px #ffd45a!important}
 /* 首頁：三個入口 */
 #home{position:absolute;inset:0;z-index:60;background-size:cover;background-position:center;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center}
 #home h1{margin:26px 0 0;font:900 54px/1.2 "Microsoft JhengHei";letter-spacing:6px;text-shadow:0 4px 0 #17142e,0 0 26px #b066ff99}#home>p{margin:6px 0 16px;font:400 19px/1.6 "Microsoft JhengHei";color:#e6e2f5}
@@ -306,15 +311,12 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #knight .mem{position:absolute;inset:0;transform-origin:50% 100%}#knight .m0{transform:translate(64px,-42px) scale(.86)}#knight .m1{transform:translate(-92px,-40px) scale(.88)}#sidebar{top:10px}
 /* 欄位的主人 */
 #side{position:absolute;inset:0;pointer-events:none;z-index:3}#side i{position:absolute;top:-9px;height:18px;border-radius:9px;font:900 13px/18px "Microsoft JhengHei";text-align:center;color:#fff;box-shadow:0 1px 5px #0009}#side .o0{background:#b3303a}#side .o1{background:#2f6fb0}.reel.o0 .win{box-shadow:inset 0 0 0 2px #ff6a6a77}.reel.o1 .win{box-shadow:inset 0 0 0 2px #7fc0ff77}
-#side em{position:absolute;top:244px;width:123px;height:22px;font:900 13px/22px "Microsoft JhengHei";text-align:center;color:#17142e;background:#ffd45a;border-radius:6px;box-shadow:0 0 10px #ffd45a88}#side em.next{background:#a9d4ff;box-shadow:0 0 10px #7fc0ff88}
-#posts{position:absolute;inset:0;pointer-events:none;z-index:3}#posts button{position:absolute;top:277px;width:34px;height:28px;border-radius:5px;pointer-events:auto;cursor:pointer;background:#2f6fb0;color:#fff;border:1px solid #a9d4ff;font:900 15px/26px "Microsoft JhengHei";padding:0}#posts button:hover{background:#4a8fd6}#posts button.on{background:#a9d4ff;color:#17142e}.pic .reel.o1~.x,.holds .hold{transition:none}
 #pay s,#pay u{display:inline-block;width:18px;text-align:center;text-decoration:none;color:#ff9a9a}#pay u{color:#9fd0ff}#stage.cine #side,#stage.cine #posts{opacity:.15}
 #pre .duo{background:#ffc2dc!important;font:900 17px/34px "Microsoft JhengHei"!important}#pre .duo.big{background:#ff5f9e!important;color:#fff!important;box-shadow:0 0 16px #ff5f9e}
 /* 合體技切入 */
 /* 開場、結束 */
 .rec{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}.rec span{display:flex;align-items:center;font:700 18px var(--num);color:#ffd45a}.rec .ic{width:30px!important;height:30px!important;margin-right:3px}.pic #ov.whos .card{min-height:440px;cursor:default}.pic #ov.whos .card:hover{filter:none}.pic #ov.whos .wp{height:250px}
 .pic #ov.split #endk.tf[data-f]{left:-100px;z-index:1}.pic #ov.split .hero.tk{left:90px;bottom:-4px;width:640px;height:680px}
-#reels.dim .reel.kept .cell{opacity:1}.reel.kept .win{box-shadow:inset 0 0 0 3px #ffd45a!important}
 </style>
 </head>
 <body>
@@ -610,11 +612,12 @@ const CUT = (() => {
 <script>
 const RULES = { solo: (() => {
 /* 正式版單人的規則：女騎士和盜賊。純邏輯，瀏覽器與 Node 共用。
-   女騎士的玩法和舊版（src/mix）逐回合一致。盜賊＝一場戰鬥可以交換任意兩格一次，出招後最長的那條線休息 2 回合再回來 */
+   女騎士＝每回合可以守住一欄留到下回合；不守的話和舊版（src/mix）逐回合一致。盜賊＝一場戰鬥可以交換任意兩格一次，出招後最長的那條線休息 2 回合再回來 */
 const G = (() => {
   /* ===== 可調參數：[a, b, c] 都是第一／二／三章 ===== */
   const CFG = {
     C: 5, R: 3, maxHp: 70,
+    guard: 1.5, guardUse: 99,         // 女騎士守欄：穿過那一欄的線賠率乘多少（和合作一樣）；一場戰鬥能守幾次，99＝不限
     thiefBack: 2,                      // 盜賊：換手後，用過的那條線休息幾回合（不會永久消失）
     thiefUse: 1,                       // 一場戰鬥能換幾次。不限次數就會每場一直換，沒有時機可言
     thiefMin: 15,                      // 盜賊：休息時袋裡至少留這麼多件，不然盤面會有空格；不夠就少休息幾件
@@ -821,7 +824,7 @@ const G = (() => {
   };
   const packAdd = (S, id) => { const a = { ...PACK[id].add }; for (const k in a) if (k !== 'wild') a[k] += WHO[S.who].extra; return a; };
   function newRun(seed, who = 'knight') {
-    const S = { who, rs: seed | 0, hp: CFG.maxHp, maxHp: CFG.maxHp, pool: [], relics: [], items: ['potion'], gold: 0, power: 0, grudge: 0, swaps: 0, step: 0, removed: 0, met: {}, lastN: ['slime'], lastT: '', seenEv: [], hist: [], B: null, stats: { ...ZERO } };
+    const S = { who, rs: seed | 0, hp: CFG.maxHp, maxHp: CFG.maxHp, pool: [], relics: [], items: ['potion'], gold: 0, power: 0, grudge: 0, swaps: 0, posts: 0, step: 0, removed: 0, met: {}, lastN: ['slime'], lastT: '', seenEv: [], hist: [], B: null, stats: { ...ZERO } };
     S.rng = mulberry(S); add(S, WHO[who].start); return S;
   }
   /* 存檔只在站與站之間，不含戰鬥。讀不懂的一律回傳 null */
@@ -830,7 +833,7 @@ const G = (() => {
     try {
       const { v, ...d } = JSON.parse(txt);
       if (v !== SAVE && v !== 'mix5' || ![d.rs, d.hp, d.maxHp, d.gold, d.step, d.removed, d.power, d.grudge].every(Number.isFinite) || !PLAN[d.step] || d.hp <= 0 || d.pool.length < 3 || !d.pool.every(k => SYM[k]) || !d.relics.every(k => RELIC[k]) || !d.items.every(k => ITEM[k])) return null;
-      const S = { ...d, swaps: d.swaps || 0, who: WHO[d.who] ? d.who : 'knight', hist: d.hist || [], stats: { ...ZERO, ...d.stats }, B: null, pool: d.pool.map(mk) }; S.rng = mulberry(S); return S;
+      const S = { ...d, swaps: d.swaps || 0, posts: d.posts || 0, who: WHO[d.who] ? d.who : 'knight', hist: d.hist || [], stats: { ...ZERO, ...d.stats }, B: null, pool: d.pool.map(mk) }; S.rng = mulberry(S); return S;
     } catch (e) { return null; }
   }
   /* 起手三選一 */
@@ -868,7 +871,7 @@ const G = (() => {
   function startFight(S, key = 'slime', trait = '') {
     const d = ENEMY[key], lv = level(S), hp = Math.round(d.hp * (d.boss ? 1 : (1 + lv * CFG.hpGrow[0] + lv * lv * CFG.hpGrow[1]) * CFG.hpZ[zone(S)]) * CFG.foeHp[zone(S)] * WHO[S.who].foe * (trait ? CFG.eliteHp : 1));
     S.met[key] = (S.met[key] || 0) + 1; if (trait) S.lastT = trait; if (!d.boss) S.lastN = [...S.lastN, key].slice(-2);
-    S.B = { key, trait, z: zone(S), name: (trait ? TRAIT[trait].name : '') + d.name, hp, max: hp, gates: (d.gate || CFG[trait ? 'gateE' : 'gateN'][zone(S)]).map(g => Math.round(hp * g)), broke: 0, calmFor: 0, armor: 0, turn: 0, bag: S.pool.slice(), away: [], swaps: 0, cells: Array(N).fill(null), phase: 'bet', bet: 0, all: false, paid: 0, spent: 0, raises: 0, jam: -1, freeUp: false, oil: has(S, 'oil'), mirror: false, guard: 0, lastRule: '', intent: null, kept: 0, last: 0, calm: false };
+    S.B = { key, trait, z: zone(S), name: (trait ? TRAIT[trait].name : '') + d.name, hp, max: hp, gates: (d.gate || CFG[trait ? 'gateE' : 'gateN'][zone(S)]).map(g => Math.round(hp * g)), broke: 0, calmFor: 0, armor: 0, turn: 0, bag: S.pool.slice(), away: [], swaps: 0, keep: -1, post: -1, posts: 0, cells: Array(N).fill(null), phase: 'bet', bet: 0, all: false, paid: 0, spent: 0, raises: 0, jam: -1, freeUp: false, oil: has(S, 'oil'), mirror: false, guard: 0, lastRule: '', intent: null, kept: 0, last: 0, calm: false };
     S.B.calmFor = CFG.tired + S.B.gates.length; nextTurn(S); return S.B;
   }
   function nextTurn(S) {
@@ -880,7 +883,7 @@ const G = (() => {
     if (it.rule) { const rs = Object.keys(RULE).filter(r => r !== B.lastRule); it.rule = B.lastRule = rs[Math.floor(S.rng() * rs.length)]; }
     B.jam = it.jam ? (S.rng() < .5 ? 0 : 4) : -1; B.armor = B.trait === 'hard' ? CFG.armor[B.z] : 0;
     B.seal = {}; if (it.holy) for (const i of shuffle(S.rng, Array.from({ length: N }, (_, i) => i).filter(i => Math.floor(i / 3) !== B.jam)).slice(0, it.holy)) B.seal[i] = mk('holy');
-    B.intent = it; B.bet = B.paid = B.raises = B.guard = B.kept = 0; B.all = B.freeUp = B.mirror = false; B.swap = null; B.phase = 'bet';
+    B.intent = it; B.bet = B.paid = B.raises = B.guard = B.kept = 0; B.all = B.freeUp = B.mirror = false; B.swap = null; B.keep = B.post === B.jam ? -1 : B.post; B.post = -1; B.phase = 'bet';
   }
   /* 血分段：打到段落就停住，多的傷害不算。回傳這一下有沒有打破一段 */
   const room = B => B.hp - (B.gates[0] || 0);
@@ -897,6 +900,7 @@ const G = (() => {
   }
   /* 必中大的：排出一招（兩種線），武器夠 4 件就給 4 連；湊不出兩種線時只給武器 4 連。都排不出來就回傳 null */
   function sure(S) {
+    if (S.B.keep >= 0) { for (let t = 0; t < 3000; t++) { const c = roll(S, S.B.cells, stay(S)), ls = lines(S, c); if (active(ls).length && ls.some(l => l.len >= 4 && SYM[l.id].t === 'dmg')) return c; } S.B.keep = -1; }      // 守住的欄不動，重丟到有為止；真的湊不出來才放掉
     const B = S.B, rule = B.intent.rule, J = B.jam, by = {}; for (const c of S.B.bag) if (c.id !== 'slime') (by[c.id] ||= []).push(c);
     const free = [0, 1, 2, 3, 4].filter(c => c !== J), have = (k, n) => by[k] && by[k].length >= n && !(rule === 'noheal' && k === 'heart'), ks = Object.keys(by).filter(k => k !== 'wild'), arm = ks.filter(k => SYM[k].t === 'dmg'), plans = [], w = k => have(k, 4) ? 4 : 3, val = (k, n) => odds(S, k, n);
     /* 每種排法估一個分數，挑最好的：武器盡量 4 連，再配第二種線 */
@@ -912,7 +916,7 @@ const G = (() => {
     const B = S.B; if (B.phase !== 'bet') return false;
     if (S.hp <= 1) B.bet = bets(S)[0];
     else { if (!canBet(S, n)) return false; B.all = n === allIn(S); if (B.all) S.stats.all++; B.bet = n; S.hp -= n; B.paid = n; B.spent += n; S.stats.bet += n; }
-    const big = S.grudge >= 100 ? sure(S) : null; B.sure = !!big; B.phase = 'choose'; if (big) { B.seal = {}; B.cells = big; S.grudge = 0; B.sulk = 0; } else { B.cells = roll(S, B.cells, [0, 0, 0, 0, 0]); sulk(S); } return true;
+    const big = S.grudge >= 100 ? sure(S) : null; B.sure = !!big; B.phase = 'choose'; if (big) { B.seal = {}; B.cells = big; S.grudge = 0; B.sulk = 0; } else { B.cells = roll(S, B.cells, stay(S)); sulk(S); } return true;
   }
   const raiseMul = (S, n) => 1 + (CFG.raise + (has(S, 'blood') ? .25 : 0)) * n;
   const maxRaise = S => Math.max(0, Math.min(S.B.intent.cap || 9, has(S, 'chain') ? 1 : 9, CFG.maxRaise - (S.B.trait === 'quick' ? 1 : 0)));
@@ -920,7 +924,7 @@ const G = (() => {
   function raiseCost(S) { const B = S.B; if (B.freeUp || B.oil || freeFirst(S)) return 0; return Math.ceil(B.bet * (has(S, 'fin') ? .7 : 1) * (B.intent.rule === 'tax' ? 2 : 1)); }
   const canRaise = S => { const c = raiseCost(S); return S.B.phase === 'choose' && S.B.raises < maxRaise(S) && (!c || S.B.paid > 0 && S.hp > c); };
   function pay(S) { const B = S.B, c = raiseCost(S); if (!c) { if (freeFirst(S)) ; else if (B.freeUp) B.freeUp = false; else B.oil = false; } S.hp -= c; B.paid += c; B.spent += c; S.stats.bet += c; S.stats.up += c; B.raises++; return c; }
-  function raise(S, hold) { const B = S.B; if (!canRaise(S) || hold.every((h, i) => h || i === B.jam)) return false; pay(S); B.kept = kept(S, hold); B.cells = roll(S, B.cells, hold); B.sure = false; if (B.swap) B.swap.lock = true; sulk(S); return true; }
+  function raise(S, hold) { const B = S.B; if (!canRaise(S) || hold.every((h, i) => h || i === B.jam)) return false; pay(S); if (B.keep >= 0 && !hold[B.keep]) B.keep = -1; B.kept = kept(S, hold); B.cells = roll(S, B.cells, hold); B.sure = false; if (B.swap) B.swap.lock = true; sulk(S); return true; }
 
   /* ===== 結算（預覽也用這個） ===== */
   function lines(S, cells) {
@@ -930,7 +934,7 @@ const G = (() => {
       let best = null; const ids = L.map(i => cells[i] && cells[i].id);
       for (const id of new Set(ids)) { if (!id || id === 'wild' || SYM[id].t === 'junk' || rule === 'noheal' && id === 'heart') continue;
         for (let i = 0; i < L.length;) { let j = i, real = 0; while (j < L.length && (ids[j] === id || ids[j] === 'wild')) { real += ids[j] === id; j++; }
-          if (j - i >= (rule === 'no3' ? 4 : 3) && real) { const at = L.slice(i, j), o = odds(S, id, j - i, n[id]) * (has(S, 'core') && at.includes(7) ? WAY.core : 1); if (!best || o > best.odds) best = { id, len: j - i, odds: o, at }; } i = Math.max(j, i + 1); } }
+          if (j - i >= (rule === 'no3' ? 4 : 3) && real) { const at = L.slice(i, j), o = odds(S, id, j - i, n[id]) * (has(S, 'core') && at.includes(7) ? WAY.core : 1) * (S.B && S.B.keep >= 0 && at.some(i => Math.floor(i / 3) === S.B.keep) ? CFG.guard : 1); if (!best || o > best.odds) best = { id, len: j - i, odds: o, at }; } i = Math.max(j, i + 1); } }
       if (best) out.push(best);
     }
     return out;
@@ -957,10 +961,14 @@ const G = (() => {
   }
   /* 出招，順便記下最近三回合，給結束畫面回顧 */
   function strike(S) {
-    const B = S.B; if (B.phase !== 'choose') return null; const { turn, bet, raises, paid, all, name } = B, hs = hits(S, resolve(S)), at = toll(S), us = at.map(i => B.cells[i].u), used = !!B.swap, o = act(S), sum = (t, k = 'v') => o.log.reduce((a, e) => a + (e.t === t ? e[k] || 0 : 0), 0), i = o.log.findIndex(e => e.t === 'attack'), st = S.stats;
+    const B = S.B; if (B.phase !== 'choose') return null; const { turn, bet, raises, paid, all, name } = B, hs = hits(S, resolve(S)), at = toll(S), us = at.map(i => B.cells[i].u), used = !!B.swap, guarded = B.post >= 0, o = act(S), sum = (t, k = 'v') => o.log.reduce((a, e) => a + (e.t === t ? e[k] || 0 : 0), 0), i = o.log.findIndex(e => e.t === 'attack'), st = S.stats;
     const h = { turn, name, bet, raises, paid, all, top: o.r.top, dmg: o.r.net, block: o.r.block, heal: o.r.heal, back: o.log.reduce((a, e) => a + (e.t === 'back' && !e.foe ? e.v : 0), 0) + sum('gate', 'got'), lost: sum('attack', 'd') + sum('hurt') + sum('reflect'), hp: S.hp, over: o.end === 'lose' ? o.log[i].d - (i ? o.log[i - 1].hp : S.hp0) + 1 : 0 };
-    st.took += h.lost - Math.max(0, h.over - 1); st.back += Math.min(h.heal, S.maxHp) + h.back + sum('win', 'got'); S.hist = [...S.hist, h].slice(-3); delete S.hp0; o.hits = hs; if (used) B.swaps++, S.swaps++; o.robAt = at; o.robbed = o.end === 'lose' ? [] : rob(S, us, turn); return o;
+    st.took += h.lost - Math.max(0, h.over - 1); st.back += Math.min(h.heal, S.maxHp) + h.back + sum('win', 'got'); S.hist = [...S.hist, h].slice(-3); delete S.hp0; o.hits = hs; if (used) B.swaps++, S.swaps++; if (guarded) B.posts++, S.posts++; o.robAt = at; o.robbed = o.end === 'lose' ? [] : rob(S, us, turn); return o;
   }
+  /* ===== 女騎士的守欄：出招前選一欄，下回合第一次丟不會動，穿過它的線賠率 ×guard；那回合重丟它就失效 ===== */
+  const stay = S => [0, 1, 2, 3, 4].map(i => i === S.B.keep ? 1 : 0);
+  function guardNo(S) { const B = S.B; if (!B || S.who !== 'knight') return '這個角色不會'; if (B.phase !== 'choose') return '丟出盤面後才能守'; return B.posts >= CFG.guardUse ? '這場守過了' : ''; }
+  function post(S, col) { const B = S.B; if (guardNo(S) || !(col >= 0 && col < 5) || col === B.jam) return false; B.post = B.post === col ? -1 : col; return true; }
   /* ===== 盜賊的換手 ===== */
   const canSwapCell = (S, i) => { const c = S.B.cells[i]; return !!c && c.id !== 'holy' && Math.floor(i / 3) !== S.B.jam; };
   /* 不能換的話回傳原因，可以換回傳空字串 */
@@ -1070,7 +1078,7 @@ const G = (() => {
     let n = 0; for (const k in by) n += by[k].n; return { len: top, id: by[top].id, p: by[top].n / tries, any: n / tries, move };
   }
 
-  return { WHO, packAdd, thiefNo, canSwapCell, swap, unswap, toll, swapMap, MOVE, need, active, weaker, mults, sure, gain, most, room2, kinds, kindMul, CFG, SYM, ITEM, RELIC, ENEMY, TRAIT, RULE, PLAN, ZONE, PACK, CORE, TWIST, EVENT, LINES, N, itemDesc, place, zone, level, power, has, newRun, save, load, starts, begin, add, count, odds, rate, doors, startFight, foeAtk, room, bets, canBet, allIn, bet, maxRaise, raiseMul, raiseCost, canRaise, raise, kept, WAY, advice, roll, lines, resolve, strike, full, cantUse, use, drop, reward, offer, canAgain, removePrice, canRemove, removeSym, shop, pickItem, pickRelic, evHp, choose, reach };
+  return { WHO, guardNo, post, stay, packAdd, thiefNo, canSwapCell, swap, unswap, toll, swapMap, MOVE, need, active, weaker, mults, sure, gain, most, room2, kinds, kindMul, CFG, SYM, ITEM, RELIC, ENEMY, TRAIT, RULE, PLAN, ZONE, PACK, CORE, TWIST, EVENT, LINES, N, itemDesc, place, zone, level, power, has, newRun, save, load, starts, begin, add, count, odds, rate, doors, startFight, foeAtk, room, bets, canBet, allIn, bet, maxRaise, raiseMul, raiseCost, canRaise, raise, kept, WAY, advice, roll, lines, resolve, strike, full, cantUse, use, drop, reward, offer, canAgain, removePrice, canRemove, removeSym, shop, pickItem, pickRelic, evHp, choose, reach };
 })();
 if (typeof module !== 'undefined') module.exports = G;
 
@@ -1610,9 +1618,9 @@ const GAME = { solo(G, BOOT) {
   $('#stage').innerHTML = `<div id="shake"><div id="wall"></div>
     <div id="foe"><div id="fname"><h2></h2></div><div id="ehp"><div class="bar"><u></u><s></s><div class="gts"></div><em></em></div><div class="bdg"></div></div><div id="body" class="idle"></div><div id="intent"></div><div id="note"></div></div>
     <table id="pay"></table><div id="pre"></div><div id="tally"></div>
-    <div id="mach"><div id="reels">${COLS.map(i => `<div class="reel" data-i="${i}"><div class="win"><div class="strip"></div></div></div>`).join('')}</div><div id="seals"></div><svg id="wires" viewBox="0 0 680 312"></svg><div id="grid"></div>
+    <div id="mach"><div id="reels">${COLS.map(i => `<div class="reel" data-i="${i}"><div class="win"><div class="strip"></div></div></div>`).join('')}</div><div id="seals"></div><svg id="wires" viewBox="0 0 680 312"></svg><div id="grid"></div><div id="side"></div><div id="posts"></div>
       <div class="holds">${COLS.map(i => `<button class="hold" data-i="${i}">${i + 1} 留著</button>`).join('')}</div></div>
-    <div id="hand"><p>一場一次</p><button class="btn" id="bHand"></button><div id="loot" data-tip="g:loot"></div></div><div id="lord" data-f="n"><div class="lf">${ART.lord()}</div><i>魔王（你）</i><div id="pot"></div><div id="rage" data-tip="g:grudge"><s></s><b>不甘心</b></div><div id="lsay"></div></div><div id="act"></div></div>
+    <div id="hand"><p></p><button class="btn" id="bHand"></button><div id="loot" data-tip="g:loot"></div></div><div id="lord" data-f="n"><div class="lf">${ART.lord()}</div><i>魔王（你）</i><div id="pot"></div><div id="rage" data-tip="g:grudge"><s></s><b>不甘心</b></div><div id="lsay"></div></div><div id="act"></div></div>
     <div id="kside"><div class="rl" id="rl"></div><div id="sidebar"><div id="moves"></div><div id="muls"></div></div><div id="knight" class="idle" data-f="n"></div><div id="ouch"></div><div id="khud"><div id="ksay"></div><div id="coach"></div><div id="bag"></div><div id="me"><div class="bdg"></div><div class="bar"><u></u><s></s><em></em></div></div></div></div>
     <div id="top"><b>盾裡住著魔王</b><div id="path"></div><div id="pow"></div><div id="gold"></div><button class="tbtn" id="tSpd"></button><button class="tbtn" id="tShk">震動</button><button class="tbtn" id="tSnd">音效</button><button class="tbtn" id="tHome">選單</button></div>
     <div id="ov"></div><div id="heat"></div><div id="red"></div><div id="flash"></div><div id="big"></div><div id="ban"></div><div id="cut"></div><canvas id="fx" width="1280" height="720"></canvas><div id="tip"></div>`;
@@ -1801,6 +1809,9 @@ const GAME = { solo(G, BOOT) {
     const B = S.B; let t = ''; if (mode) return coach(mode.a < 0 ? '先點<b>第一格</b>。發亮的格子，換了會更好。' : '再點要<b>交換的另一格</b>。數字是換完後的結果。');
     if (B.phase === 'choose' && G.toll(S).length) return coach(`出招後，<b>${names(G.toll(S).map(i => B.cells[i].id))}</b> 會休息 ${CFG.thiefBack} 回合再回來。${B.swap.lock ? '' : '現在還能按 <b>T</b> 反悔。'}`);
     if (B.phase === 'choose' && B.swap && !B.swap.lock) return coach('換好了。現在還能按 <b>T</b> 反悔。');
+    if (B.phase === 'choose' && B.post >= 0) return coach(`第 ${B.post + 1} 欄<b>下回合原封不動</b>，穿過它的線賠率 ×${CFG.guard}。`);
+    if (B.phase === 'bet' && B.keep >= 0 && B.turn < 4) return coach(`守住的那欄還在。這回合穿過它的線，賠率 ×<b>${CFG.guard}</b>；重丟它就沒了。`);
+    if (B.phase === 'choose' && !isT() && !store.get('guard') && (S.step || B.turn > 1)) return coach(`按 <b>G</b>，或點欄位下面的「<b>守</b>」，把一欄留到<b>下回合</b>。穿過它的線賠率 ×${CFG.guard}。`);
     if (B.phase === 'choose' && !B.raises && !store.get('thief') && !G.thiefNo(S)) return coach(`按 <b>T</b> 可以交換<b>任意兩格</b>，<b>一場戰鬥一次</b>。出招後，最長那條線上的東西會休息 ${CFG.thiefBack} 回合。`);
     if (S.hp < S.maxHp * .4 && S.items.includes('potion') && !store.get('bet_drunk')) return coach(`血不夠押了？按 <b>${KEY[S.items.indexOf('potion')]}</b> 喝藥水，不花回合。`); if (B.phase === 'bet' && Object.keys(B.seal).length) return coach(S.grudge >= 100 ? '<b>不甘心</b>滿了，這一把會<b>衝破聖光</b>，必中大的。要押多少？' : '牠用<b>聖光</b>封住了幾格，這回合比較難中。看清楚位置再決定押多少。'); if (B.phase === 'bet' && S.grudge >= 100) return coach('<b>不甘心</b>滿了，這一把<b>必中大的</b>。要押多少？'); if (S.step || store.get('bet_seen')) { if (B.intent.weak && B.phase === 'bet' && B.turn < 4) t = '牠露出<b>破綻</b>，現在正是押大的時候。'; return coach(t); }
     if (B.phase === 'bet' && S.grudge >= 100) return coach('魔王<b>不甘心</b>滿了，這一把<b>必中大的</b>。要押多少？');
@@ -1825,10 +1836,19 @@ const GAME = { solo(G, BOOT) {
   const resting = () => { const n = S.B.away.length; $('#loot').innerHTML = n ? `休息中 <b>${n}</b> 件` : ''; };
   const cellEl = i => strip(Math.floor(i / 3)).children[i % 3];
   function hand() {
-    const B = S.B, on = scene === 'battle' && B && isT(); $('#hand').classList.toggle('on', !!on); if (!on) return;
-    const why = G.thiefNo(S), back = !busy && B.swap && !B.swap.lock, b = $('#bHand'); b.disabled = busy || !!why && !back; b.classList.toggle('go', !!mode); b.innerHTML = back ? '反悔 <kbd>T</kbd>' : mode ? '不換了 <kbd>T</kbd>' : B.swap || B.swaps >= CFG.thiefUse ? '這場換過了' : '換兩格 <kbd>T</kbd>';
+    const B = S.B, on = scene === 'battle' && B; $('#hand').classList.toggle('on', !!on); side(); if (!on) return; $('#hand p').textContent = isT() ? '一場一次' : B.post >= 0 ? `守住第 ${B.post + 1} 欄` : '守欄';
+    if (!isT()) { const b = $('#bHand'); b.disabled = busy || B.phase !== 'choose'; b.className = 'btn'; b.innerHTML = B.post >= 0 ? '換一欄 <kbd>G</kbd>' : '守一欄 <kbd>G</kbd>'; b.onclick = nextGuard; resting(); return; }
+    $('#bHand').onclick = swapMode; const why = G.thiefNo(S), back = !busy && B.swap && !B.swap.lock, b = $('#bHand'); b.disabled = busy || !!why && !back; b.classList.toggle('go', !!mode); b.innerHTML = back ? '反悔 <kbd>T</kbd>' : mode ? '不換了 <kbd>T</kbd>' : B.swap || B.swaps >= CFG.thiefUse ? '這場換過了' : '換兩格 <kbd>T</kbd>';
     resting();
   }
+  /* 女騎士的守欄：每欄下面的「守」，和守住之後的標示 */
+  function side() {
+    const B = S.B, x = n => `${14 + n * STEP}px`, kn = scene === 'battle' && B && !isT(); $('#side').innerHTML = (kn && B.keep >= 0 ? `<em style="left:${x(B.keep)}">守住　賠率 ×${CFG.guard}</em>` : '') + (kn && B.post >= 0 ? `<em class="next" style="left:${x(B.post)}">下回合留著</em>` : '');
+    reels.forEach((r, i) => r.classList.toggle('kept', !!kn && B.keep === i)); $('#posts').innerHTML = kn && B.phase === 'choose' && !busy ? COLS.filter(i => i !== B.jam).map(i => `<button data-c="${i}" class="${B.post === i ? 'on' : ''}" style="left:${14 + i * STEP + 89}px" aria-label="守住第 ${i + 1} 欄">守</button>`).join('') : ''; $('#posts').querySelectorAll('button').forEach(b => b.onclick = () => guardCol(+b.dataset.c));
+  }
+  function guardCol(i) { if (busy || scene !== 'battle' || !G.post(S, i)) return Snd.no(); S.B.post === i ? (Snd.block(), store.set('guard', 1)) : Snd.unhold(); hand(); teach(); }
+  /* G 鍵：依序輪流，最後一欄再按就取消 */
+  function nextGuard() { const B = S.B, a = COLS.filter(i => i !== B.jam); if (busy || B.phase !== 'choose') return; const k = a.indexOf(B.post); k === a.length - 1 ? guardCol(B.post) : guardCol(a[k + 1]); }
   function grid() {
     const el = $('#grid'), B = S.B; el.className = mode ? 'pick' : ''; if (busy || B.phase !== 'choose') { el.innerHTML = ''; return; } const pos = i => `left:${14 + Math.floor(i / 3) * STEP}px;top:${10 + i % 3 * H}px`;
     if (!mode) { el.innerHTML = G.toll(S).map(i => `<i class="mine" style="${pos(i)}"><b>休息</b></i>`).join(''); return; }
@@ -1963,7 +1983,7 @@ const GAME = { solo(G, BOOT) {
     return guard(async () => {
       const s = stakes()[pick], n = S.hp <= 1 ? 0 : s.n; held = held.map(() => false); if (!G.bet(S, n)) return Snd.no(); coach('');
       if (n) { paid(n); if (s.all) { controls(); pick = 1; say(SAY.all, 'd'); await banner('全押', 900, '#ff6a5a'); } else { if (n >= 10) say(SAY.big, 'd'); await wait(260); } }
-      await spin(COLS.filter(c => c !== S.B.jam));
+      { const k = S.B.keep; if (k >= 0) { setReel(k); held[k] = true; } await spin(COLS.filter(c => c !== S.B.jam && c !== k)); }
     });
   }
   function up() {
@@ -2247,7 +2267,7 @@ const GAME = { solo(G, BOOT) {
   /* 輸了：最後三回合的帳，加一句建議 */
   const recap = () => `<div class="rc"><h3>最後 ${S.hist.length} 回合</h3><table><tr><th>回合</th><th>付出的血</th><th>連線</th><th>傷害</th><th>被打</th><th>剩下</th></tr>${S.hist.map(h => `<tr><td>${h.name === S.B.name ? '' : `<small>${h.name}</small>`}第 ${h.turn}</td><td class="r">${h.paid || '免費'}${h.paid > h.bet ? `<small>加注 ${h.paid - h.bet}</small>` : h.all ? '<small>全押</small>' : ''}</td><td>${h.top ? `${h.top} 連` : '沒連線'}</td><td>${h.dmg}</td><td class="r">${h.lost || '－'}</td><td>${h.hp}</td></tr>`).join('')}</table><p class="tip">${G.advice(S)}</p><p class="sum">整趟的血：押掉 <b>${S.stats.bet}</b>（加注占 ${S.stats.up}）　被打掉 <b>${S.stats.took}</b>　賺回 <b class="g">${S.stats.back}</b></p></div>`;
   function over(win) {
-    scene = 'over'; redraw = null; saved.set(''); hush(); P = []; A = []; const s = S.stats, at = G.place(S.step); ov(`<div class="hero${isT() ? ' tf' : ''}" data-f="${win ? 'w' : 'h'}" id="endk">${heroPic(win ? 'e' : 'd')}</div><div class="txt"><h1 style="font-size:60px">${win ? isT() ? '全部到手' : '契約解開了' : '血輸光了'}</h1><p>${win ? isT() ? '袋子快滿出來了，只剩一個麻煩賣不掉。<br>「……你怎麼還在？」「住習慣了。」' : '盾牌空了，輕得有點不習慣。<br>「……你怎麼還在？」「本王行李多，搬家要時間。」' : `倒在${CHAP(at.z)}第 ${at.i + 1} 站，${S.B.name}面前。<br>${isT() ? '「東西散了一地……」「先撿本王。」' : '「就差一把……」「你每次都這樣說。」'}`}</p><div class="stats"><div><b>${s.hit}</b>最大一擊</div><div><b>${x(s.odds)}</b>最高賠率</div><div><b>${s.jack}</b>五連次數</div>${win ? `<div><b>${s.bet}</b>總共押了</div>` : ''}<div><b>${s.all}</b>全押次數</div>${isT() ? `<div><b>${S.swaps || 0}</b>換手次數</div>` : ''}</div>${win ? '' : recap()}<div class="row rs">${S.relics.map(r => `<div class="seal" data-tip="r:${r}">${ART.seal(r, RELIC[r].ch)}</div>`).join('')}</div>${goBtn(win ? '再走一趟' : '再來一輪')}<button class="btn" id="bHome" style="height:40px;font-size:17px">換人玩</button></div>`, 1); onPick(() => begin()); $('#bHome').onclick = HOME.back;
+    scene = 'over'; redraw = null; saved.set(''); hush(); P = []; A = []; const s = S.stats, at = G.place(S.step); ov(`<div class="hero${isT() ? ' tf' : ''}" data-f="${win ? 'w' : 'h'}" id="endk">${heroPic(win ? 'e' : 'd')}</div><div class="txt"><h1 style="font-size:60px">${win ? isT() ? '全部到手' : '契約解開了' : '血輸光了'}</h1><p>${win ? isT() ? '袋子快滿出來了，只剩一個麻煩賣不掉。<br>「……你怎麼還在？」「住習慣了。」' : '盾牌空了，輕得有點不習慣。<br>「……你怎麼還在？」「本王行李多，搬家要時間。」' : `倒在${CHAP(at.z)}第 ${at.i + 1} 站，${S.B.name}面前。<br>${isT() ? '「東西散了一地……」「先撿本王。」' : '「就差一把……」「你每次都這樣說。」'}`}</p><div class="stats"><div><b>${s.hit}</b>最大一擊</div><div><b>${x(s.odds)}</b>最高賠率</div><div><b>${s.jack}</b>五連次數</div>${win ? `<div><b>${s.bet}</b>總共押了</div>` : ''}<div><b>${s.all}</b>全押次數</div>${isT() ? `<div><b>${S.swaps || 0}</b>換手次數</div>` : `<div><b>${S.posts || 0}</b>守欄次數</div>`}</div>${win ? '' : recap()}<div class="row rs">${S.relics.map(r => `<div class="seal" data-tip="r:${r}">${ART.seal(r, RELIC[r].ch)}</div>`).join('')}</div>${goBtn(win ? '再走一趟' : '再來一輪')}<button class="btn" id="bHome" style="height:40px;font-size:17px">換人玩</button></div>`, 1); onPick(() => begin()); $('#bHome').onclick = HOME.back;
   }
 
   /* ===== 輸入 ===== */
@@ -2256,7 +2276,7 @@ const GAME = { solo(G, BOOT) {
     if (k === 'm' || k === 'M') return $('#tSnd').click(); { const q = 'qwe'.indexOf(k.toLowerCase()); if (q >= 0 && k.length === 1) return useItem(q); }
     if (scene === 'battle') {
       if (busy) { if (k === ' ' || k === 'Enter') skip = true; return; }
-      if (k === 't' || k === 'T') return swapMode(); if (mode) { if (k === 'Escape') swapMode(); return; }
+      if (k === 't' || k === 'T') return isT() ? swapMode() : undefined; if ((k === 'g' || k === 'G') && !isT()) return nextGuard(); if (mode) { if (k === 'Escape') swapMode(); return; }
       if (S.B.phase === 'bet') { if (k === ' ') spinBet(); else if (k >= '1' && k <= '4') choose(+k - 1); }
       else if (k === 'Enter') go(); else if (k === 'r' || k === 'R') up(); else if (k >= '1' && k <= '5') toggle(+k - 1); else if (k === ' ') anim($('#act'), [{ transform: 'scale(1.03)' }, { transform: 'none' }], { duration: 160 });   // 空白鍵不加注，免得連按誤花血
       return;
@@ -2266,13 +2286,13 @@ const GAME = { solo(G, BOOT) {
     const ps = [...document.querySelectorAll('#ov .pick')]; if ((k === ' ' || k === 'Enter') && ps.length === 1) return ps[0].click(); if (k >= '1' && k <= '9' && ps[+k - 1]) ps[+k - 1].click();
   });
   addEventListener('pointerdown', () => Snd.init(), true); document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.blur(); });
-  $('#bHand').onclick = swapMode; reels.forEach((r, i) => r.onclick = () => scene === 'battle' && (busy ? skip = true : toggle(i))); holds.forEach((h, i) => h.onclick = () => toggle(i));
+  reels.forEach((r, i) => r.onclick = () => scene === 'battle' && (busy ? skip = true : toggle(i))); holds.forEach((h, i) => h.onclick = () => toggle(i));
   HOME.button($('#tHome'), () => scene === 'battle'); $('#tSnd').onclick = () => { Snd.on = !Snd.on; store.set('snd', Snd.on ? 1 : 0); opts(); }; $('#tShk').onclick = () => { opt.shake = !opt.shake; store.set('shake', opt.shake ? 1 : 0); opts(); }; $('#tSpd').onclick = () => { opt.spd = opt.spd === 1 ? 1.5 : opt.spd === 1.5 ? 2 : 1; store.set('spd', opt.spd); opts(); };
   document.addEventListener('mouseover', e => {
     const t = e.target.closest('[data-tip]'), tip = $('#tip'); if (!t || busy && t.closest('#mach')) return hideTip(); const [a, b] = t.dataset.tip.split(':'), d = b ? a === 'k' ? b === 'calc' ? { name: '傷害怎麼算', desc: calcTip() } : { name: '整盤倍率', desc: mulTip() } : b === 'loot' ? { name: '休息中', desc: S.B.away.map(x => x.t).filter((t, i, a) => a.indexOf(t) === i).map(t => `${names(S.B.away.filter(x => x.t === t).map(x => x.c.id))}<br>再等 ${Math.max(1, t - S.B.turn + 1)} 回合`).join('<br>') } : a === 'g' ? { name: '不甘心', desc: '沒發動招式就會累積，完全沒中加得更多，重丟也算。滿了之後，下一次下注必中大的：發動招式，武器帶 4 件以上還會 4 連。' } : (a === 'i' ? ITEM : a === 'r' ? RELIC : a === 'm' ? MIX : SYM)[b] : SYM[a]; tip.innerHTML = `<b>${d.name}</b>${a === 'i' ? G.itemDesc(b, S ? G.zone(S) : 0) : a === 'm' ? d.desc() : d.desc}`; tip.style.display = 'block';
     const q = t.getBoundingClientRect(), z = $('#stage').getBoundingClientRect(), px = (q.left - z.left) / scale, y = (q.top - z.top) / scale; tip.style.left = Math.min(1018, Math.max(8, px)) + 'px'; tip.style.top = (y > 130 ? y - tip.offsetHeight - 8 : y + q.height / scale + 8) + 'px';
   });
-  if (QUIET) window.G = G, window.T = { swapMode, pickCell, get mode() { return mode; }, get S() { return S; }, get scene() { return scene; }, get busy() { return busy; }, get held() { return held; }, all, begin, enter, doorsUI, over, won, useItem, spinBet, up, go, resume, shop, rest, event, mem, setS: v => S = v };
+  if (QUIET) window.G = G, window.T = { guardCol, nextGuard, swapMode, pickCell, get mode() { return mode; }, get S() { return S; }, get scene() { return scene; }, get busy() { return busy; }, get held() { return held; }, all, begin, enter, doorsUI, over, won, useItem, spinBet, up, go, resume, shop, rest, event, mem, setS: v => S = v };
   opts(); BOOT.run ? resume(BOOT.run) : begin(BOOT.who);
 })();
 
@@ -3037,7 +3057,7 @@ const HOME = (() => {
   const $ = s => document.querySelector(s), QUIET = /[?&](test|quiet)\b/.test(location.search), read = k => { try { return localStorage.getItem('slot3mix_' + k) || ''; } catch (e) { return ''; } };
   const old = who => QUIET ? null : RULES.solo.load(read(SLOT[who])), at = S => { const p = RULES.solo.place(S.step); return `第${'一二三'[p.z]}章　第 ${p.i + 1} 站`; }, pic = n => `<img src="${IMG[n]}" alt="" draggable="false">`;
   const MODES = [
-    { id: 'knight', name: '女騎士', tag: '穩紮穩打', art: pic('k_idle'), desc: '留住想要的欄，加注湊線。<br>第一次玩，從這裡開始。' },
+    { id: 'knight', name: '女騎士', tag: '守欄', art: pic('k_idle'), desc: '守住一欄，留到下回合再用。<br>第一次玩，從這裡開始。' },
     { id: 'thief', name: '盜賊', tag: '換手', art: pic('t_idle'), desc: '每場戰鬥一次，交換任意兩格。<br>敵人的血比較多。' },
     { id: 'team', name: '合作', tag: '合體技', art: pic('k_idle') + pic('t_idle'), desc: '兩人同場，打一場頭目。<br>連線跨過兩人，就能發動合體技。' },
   ];

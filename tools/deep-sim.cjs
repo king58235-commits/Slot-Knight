@@ -22,6 +22,13 @@ const val = (S, r) => { const B = S.B, a = G.foeAtk(S), safe = B.mirror ? 0 : Ma
 const drink = (S, at) => { const i = S.items.indexOf('potion'); if (i >= 0 && S.hp < S.maxHp * at) G.use(S, i); };
 /* WHO=knight 換女騎士。盜賊：TH=never 不換、always 每次換、big 能打倒或打破一段就換、smart 快死或精英頭目才這樣換（預設）、human 同 smart 但只找得到普通的換法 */
 const TH = process.env.TH || 'smart'; let hr = 7; const rnd = () => (hr = hr * 16807 % 2147483647) / 2147483647;
+/* 女騎士守欄：never 不守、always 有線就守、smart 只在敵人還會撐過這回合，而且是精英、頭目、半血以下才守（次數夠就照守）、human 隨便守一欄有線的 */
+function guard(S, st) {
+  if (TH === 'never' || G.guardNo(S)) return; const B = S.B, r = G.resolve(S); if (r.kill) return; const hard = G.ENEMY[B.key].boss || B.trait || S.hp < S.maxHp * .5; if (TH === 'smart' && G.CFG.guardUse < 3 && !hard) return;
+  const sc = [0, 1, 2, 3, 4].map(c => c === B.jam ? -1 : [0, 1, 2].reduce((a, j) => { const i = c * 3 + j, x = B.cells[i]; return a + (!x ? 0 : x.id === 'wild' ? 2 : r.lines.some(l => l.at.includes(i) && G.SYM[l.id].t === 'dmg') ? 1.5 : WEAPON.includes(x.id) ? C(S, x.id) / 10 : 0); }, 0)); let b = sc.indexOf(Math.max(...sc));
+  if (TH === 'human') { const a = [0, 1, 2, 3, 4].filter(c => c !== B.jam && [0, 1, 2].some(j => r.lines.some(l => l.at.includes(c * 3 + j)))); if (!a.length || rnd() < .4) return; b = a[Math.floor(rnd() * a.length)]; }
+  if (sc[b] >= (TH === 'human' ? 0 : 1.5) && G.post(S, b)) st.posts = (st.posts || 0) + 1;
+}
 function thief(S, st) {
   if (TH === 'never' || G.thiefNo(S)) return; const B = S.B, r0 = G.resolve(S), all = []; for (let i = 0; i < 15; i++) G.swapMap(S, i).forEach(o => o && o.up && o.a < o.b && all.push(o)); if (!all.length) return; all.sort((x, y) => y.v - x.v);
   const o = TH === 'human' ? all[Math.floor(rnd() * Math.min(12, all.length))] : all[0], dead = Math.max(0, G.foeAtk(S) - r0.block) >= S.hp && !r0.kill, big = o.r.kill && !r0.kill || o.r.stop && !r0.stop, hard = G.ENEMY[B.key].boss || B.trait || S.hp < S.maxHp * .5;
@@ -37,7 +44,7 @@ function turn(S, st) {
     for (const h of [near(S), r.lines.length ? cols(r.lines.flatMap(l => l.at)) : null]) { if (!h || h.every((x, i) => x || i === B.jam)) continue; let e = 0; for (let j = 0; j < 12; j++) { const X = { ...S, hp: S.hp - cost, B: { ...B, raises: B.raises + 1, kept: G.kept(S, h), paid: B.paid + cost, spent: B.spent + cost } }; e += val(X, G.resolve(X, G.roll(S, B.cells, h, Math.random))); } e = e / 12 - cost; if (!best || e > best.e) best = { e, h }; }
     if (!best || best.e <= now) break; G.raise(S, best.h); st.up++;
   }
-  if (!G.resolve(S).lines.length) use('magnet'); const r = G.resolve(S); st.turns++; st.miss += !r.lines.length; for (const k of r.moves) st.use[k] = (st.use[k] || 0) + 1; { const z = zs[S.B.z], h = S.B.cells.filter((c, i) => !c && Math.floor(i / 3) !== S.B.jam).length; z[0]++; z[1] += h > 0; z[2] += h; z[3] += !G.thiefNo(S); } thief(S, st); return G.strike(S);
+  if (!G.resolve(S).lines.length) use('magnet'); const r = G.resolve(S); st.turns++; st.miss += !r.lines.length; for (const k of r.moves) st.use[k] = (st.use[k] || 0) + 1; { const z = zs[S.B.z], h = S.B.cells.filter((c, i) => !c && Math.floor(i / 3) !== S.B.jam).length; z[0]++; z[1] += h > 0; z[2] += h; z[3] += !G.thiefNo(S); } thief(S, st); guard(S, st); return G.strike(S);
 }
 function run(seed, p, st) {
   const S = G.newRun(seed, process.env.WHO || 'thief'); { const o = G.starts(S), at = x => { const i = (p.start || []).indexOf(x.core); return i < 0 ? 99 : i; }, c = p.start ? o.slice().sort((a, b) => at(a) - at(b))[0] : o[Math.floor(S.rng() * 3)]; G.begin(S, c); }
@@ -59,7 +66,7 @@ const pc = x => (x * 100).toFixed(0) + '%';
 for (const key of only ? only.split(',') : Object.keys(STRAT)) {
   const st = { turns: 0, miss: 0, up: 0, sure: 0, f: [], die: {}, use: {}, end: [] }; let w = 0; for (let i = 0; i < n; i++) w += run((i + off) * 7919 + 5, STRAT[key], st);
   const f = i => st.f[i] || [0, 0, 0, 0], fights = st.f.reduce((a, x) => a + (x ? x[0] : 0), 0), avg = k => (st.end.reduce((a, x) => a + x[k], 0) / (st.end.length || 1)).toFixed(0);
-  console.log(`[${TH}] 換手 ${((st.thief || 0) / n).toFixed(1)} 次 失去 ${((st.lost || 0) / n).toFixed(1)} 件　${key.padEnd(6)} 通關 ${pc(w / n).padStart(4)}  頭目 ${[7, 15, 23].map(i => pc(f(i)[2] / n)).join('/')}  沒中 ${pc(st.miss / st.turns)}  每場 ${(st.turns / fights).toFixed(1)} 回  每回合加注 ${(st.up / st.turns).toFixed(2)}  必中 ${pc(st.sure / st.turns)}  招式 ${Object.keys(G.MOVE).map(k => `${G.MOVE[k].name} ${pc((st.use[k] || 0) / st.turns)}`).join(' ')}  通關時 ${avg(0)} 件  ${STRAT[key].t}`);
+  console.log(`[${TH}] 換手 ${((st.thief || 0) / n).toFixed(1)} 次 守欄 ${((st.posts || 0) / n).toFixed(1)} 次 失去 ${((st.lost || 0) / n).toFixed(1)} 件　${key.padEnd(6)} 通關 ${pc(w / n).padStart(4)}  頭目 ${[7, 15, 23].map(i => pc(f(i)[2] / n)).join('/')}  沒中 ${pc(st.miss / st.turns)}  每場 ${(st.turns / fights).toFixed(1)} 回  每回合加注 ${(st.up / st.turns).toFixed(2)}  必中 ${pc(st.sure / st.turns)}  招式 ${Object.keys(G.MOVE).map(k => `${G.MOVE[k].name} ${pc((st.use[k] || 0) / st.turns)}`).join(' ')}  通關時 ${avg(0)} 件  ${STRAT[key].t}`);
   if (process.env.V) console.log('   ' + st.f.map((x, i) => x && `${i}:${pc(x[2] / x[0])} ${(x[1] / x[0]).toFixed(1)}回 剩${pc(x[3] / (x[2] || 1))}`).filter(Boolean).join(' | '));
 }
 console.log('　　有空格的回合 ' + zs.map(z => pc(z[1] / (z[0] || 1))).join('/') + '　平均空格 ' + zs.map(z => (z[2] / (z[0] || 1)).toFixed(1)).join('/') + '　能換的回合 ' + zs.map(z => pc(z[3] / (z[0] || 1))).join('/'));
