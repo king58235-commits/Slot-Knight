@@ -11,3 +11,5 @@
 .mode h2{margin:4px 0 4px;font:900 30px/1.3 "Microsoft JhengHei"}.mode h2 em{font-style:normal;font-size:19px;color:#ffd45a}.mode .ds{font:400 17px/1.55 "Microsoft JhengHei";color:#dcd8ef}
 .mode .in>b{margin-top:auto;min-width:220px;padding:0 20px;font:700 20px/42px "Microsoft JhengHei";border-radius:8px;background:#2f2a63;border:1px solid #d8b36a}.mode .in:hover>b{background:#a3182f}
 .mode .re{border:0;background:none;color:#cfc8ea;font:400 16px/24px "Microsoft JhengHei";text-decoration:underline;cursor:pointer}.mode .re:hover{color:#fff}
+/* 首飾試玩有四個入口，卡片縮窄 */
+.mode.priest{--m:#c79a3a}.modes.n4{gap:14px}.modes.n4 .mode{width:298px}.modes.n4 .mode h2{font-size:26px}.modes.n4 .mode h2 em{font-size:17px}.modes.n4 .mode .ds{font-size:15.5px;padding:0 8px}

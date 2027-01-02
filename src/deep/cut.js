@@ -1,7 +1,7 @@
 /* 招式切入：只用左欄（x 0～428），敵人和盤面不遮。人從左邊衝進斜切直條、武器衝出框外，招式名固定在左側直書。
    who 放幾個人就切成幾塊（目前一人、兩人），名稱位置不變。trial 和 team 共用 */
 const CUT = (() => {
-  const PIC = { thief: 't_cut', knight: 'k_attack' }, KEY = { thief: '#e0442f', knight: '#2f86e0' }; let id = 0;
+  const PIC = { thief: 't_cut', knight: 'k_attack', priest: 'p_cut' }, KEY = { thief: '#e0442f', knight: '#2f86e0', priest: '#d9a93c' }; let id = 0;
   /* o：{ who: [...], name, sub, c: 代表色, ms: 總長, shake }。anim、rate 由畫面端傳進來，跟遊戲速度一致 */
   function show(el, o, anim, rate) {
     const me = ++id, n = o.who.length, T = o.ms, at = ms => Math.min(1, ms / T), rnd = (a, b) => a + Math.random() * (b - a);

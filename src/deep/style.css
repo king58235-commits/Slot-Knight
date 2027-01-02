@@ -10,12 +10,12 @@
 #grid{position:absolute;inset:0;pointer-events:none;z-index:4}#grid button,#grid i{position:absolute;width:123px;height:86px;box-sizing:border-box;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 4px;font-style:normal}
 #grid button{pointer-events:auto;cursor:pointer;background:#0b081c66;border:2px solid #ffffff22;color:#fff}#grid button:hover:not([disabled]){border-color:#fff;background:#0b081c22}#grid button[disabled]{cursor:default;background:#0b081cb0}#grid button.up{border-color:#ffb37a;background:#0b081c22}#grid button.me{border:3px solid #fff;background:#ffb37a44}#grid button.top{border:3px solid #ffd45a;box-shadow:0 0 14px #ffd45a99}
 #grid button b,#grid button em{font:700 14px/18px "Microsoft JhengHei";background:#17142ee0;border-radius:5px;padding:0 6px;font-style:normal;white-space:nowrap}#grid button.up b{color:#ffd45a}#grid button em{color:#a9d4ff;margin-top:1px}
-#grid i.mine{border:2px dashed #ffb37a;background:#c4521e2e}#grid i.mine b{font:900 13px/18px "Microsoft JhengHei";color:#fff;background:#b4471a;border-radius:5px;padding:0 7px}
+#grid i.bl{border:2px solid #ffe9a8!important;background:#ffe9a822!important}#grid button.near{border:3px solid #fff!important;background:#ffe9a855!important}#grid i.mine{border:2px dashed #ffb37a;background:#c4521e2e}#grid i.mine b{font:900 13px/18px "Microsoft JhengHei";color:#fff;background:#b4471a;border-radius:5px;padding:0 7px}
 .loot{position:absolute;left:0;top:0;z-index:45;pointer-events:none;filter:drop-shadow(0 0 8px #ffb37a)}.loot .ic{width:72px;height:72px;object-fit:contain;display:block}
 .pic #ov.split #endk.tf[data-f]{left:10px;bottom:4px;width:640px;height:680px}
-#knight[data-who=thief] .kp-d,#knight .m0 .kp-d{top:0;bottom:0}
+#knight[data-who=thief] .kp-d,#knight[data-who=priest] .kp-d,#knight .m0 .kp-d{top:0;bottom:0}
 /* 招式切入（cut.js）：左欄 428×608，人和武器可以衝出右邊。血條留在外面 */
-#tally{display:none}
+#tally{display:none}#tip{max-width:300px}
 #cut{position:absolute;left:0;top:50px;width:428px;height:608px;z-index:46;display:none;pointer-events:none}#cut.on{display:block}
 #cut .bk{position:absolute;inset:0;background:#0d0a1ee0}
 #cut .pn,#cut .st,#cut .in,#cut .wh{position:absolute;inset:0}#cut .wh{clip-path:inset(-60px -520px 0 -700px)}
@@ -23,7 +23,7 @@
 #cut .in{background:linear-gradient(200deg,color-mix(in srgb,var(--k) 88%,#fff),color-mix(in srgb,var(--k) 72%,#2a1746) 45%,#1b1238 96%);clip-path:polygon(52px 0,421px 0,381px 100%,7px 100%);overflow:hidden}
 #cut u{position:absolute;left:0;background:linear-gradient(90deg,#fff,#fff0);border-radius:9px}
 #cut img{position:absolute;width:1060px;max-width:none;transform-origin:30% 45%}#cut .me{filter:drop-shadow(0 0 7px #17142e)}#cut .g{filter:brightness(0) invert(1);opacity:0}
-#cut .thief img{left:-330px;top:-262px}#cut .knight img{left:-291px;top:-132px}
+#cut .thief img{left:-330px;top:-262px}#cut .knight img{left:-291px;top:-132px}#cut .priest img{left:-330px;top:-262px}
 #cut .n2.p0{clip-path:polygon(-700px -60px,950px -60px,950px 128px,-700px 514px)}#cut .n2.p1{clip-path:polygon(-700px 514px,950px 128px,950px 608px,-700px 608px)}
 #cut .n2.thief img{width:820px;left:-196px;top:-206px}#cut .n2.knight img{width:820px;left:-143px;top:188px}
 #cut .seam{position:absolute;left:0;top:0;width:428px;height:100%;background:#fff;clip-path:polygon(20px 341px,411px 250px,410px 258px,19px 350px);transform-origin:0 50%}
@@ -33,5 +33,38 @@
 /* 守欄：女騎士單人和合作共用 */
 #side{position:absolute;inset:0;pointer-events:none;z-index:3}#stage.cine #side,#stage.cine #posts{opacity:.15}
 #side em{position:absolute;top:244px;width:123px;height:22px;font:900 13px/22px "Microsoft JhengHei";text-align:center;color:#17142e;background:#ffd45a;border-radius:6px;box-shadow:0 0 10px #ffd45a88}#side em.next{background:#a9d4ff;box-shadow:0 0 10px #7fc0ff88}
-#posts{position:absolute;inset:0;pointer-events:none;z-index:3}#posts button{position:absolute;top:277px;width:34px;height:28px;border-radius:5px;pointer-events:auto;cursor:pointer;background:#2f6fb0;color:#fff;border:1px solid #a9d4ff;font:900 15px/26px "Microsoft JhengHei";padding:0}#posts button:hover{background:#4a8fd6}#posts button.on{background:#a9d4ff;color:#17142e}.pic .reel.o1~.x,.holds .hold{transition:none}
+#posts{position:absolute;inset:0;pointer-events:none;z-index:3}#posts button{position:absolute;top:277px;width:34px;height:28px;border-radius:5px;pointer-events:auto;cursor:pointer;background:#2f6fb0;color:#fff;border:1px solid #a9d4ff;font:900 15px/26px "Microsoft JhengHei";padding:0}#posts button:hover{background:#4a8fd6}#posts button.up{border-color:#ffd45a;color:#ffe9a8}#posts button.top{background:#ffd45a;color:#17142e;border-color:#fff;box-shadow:0 0 12px #ffd45acc}#posts button.on{background:#a9d4ff;color:#17142e}.pic .reel.o1~.x,.holds .hold{transition:none}
 #reels.dim .reel.kept .cell{opacity:1}.reel.kept .win{box-shadow:inset 0 0 0 3px #ffd45a!important}
+
+/* 大地圖：地圖佔滿畫面，左欄只留血條、背包、寶物和對話，疊在地圖上面 */
+#ov.atlas{left:0;padding:0;gap:0;justify-content:flex-start;overflow:hidden}#ov.atlas h2{position:absolute;left:0;right:0;top:8px;font-size:30px;line-height:38px;pointer-events:none}#ov.atlas .sv{position:absolute;left:0;right:0;top:46px;font-size:16px;line-height:24px;color:#dbe2ff;pointer-events:none}#ov .near{position:absolute;right:16px;top:12px;height:40px;padding:0 18px;font-size:17px}
+#stage.atlas #kside{z-index:25;width:1280px;background:none!important;border:0;overflow:visible;pointer-events:none}#stage.atlas #knight,#stage.atlas #sidebar,#stage.atlas #coach{display:none}#stage.atlas #khud{right:auto;width:394px}#stage.atlas #bag,#stage.atlas #rl{pointer-events:auto}#stage.atlas #rl{right:auto;width:410px}#stage.atlas #rl .seal{width:34px;height:34px}
+#stage.atlas #ksay{position:absolute;left:424px;bottom:0;width:560px;gap:3px}#stage.atlas #ksay p{font-size:16px;line-height:24px;padding:3px 12px}
+.chart{position:absolute;inset:0;overflow:hidden}.chart.big{cursor:grab}.chart.big:active{cursor:grabbing}.world{position:absolute;left:0;top:0;width:1280px;height:670px;transform-origin:0 0}.world.ease{transition:transform .3s ease-out}.world svg{position:absolute;inset:0;width:1280px;height:670px}
+.world line{stroke:#b9c1dd;stroke-width:5;stroke-dasharray:2 13;stroke-linecap:round;opacity:.7}.world line.gone{stroke:#ffd45a;stroke-dasharray:none;opacity:1}.world line.next{stroke:#ffd45a;opacity:1}.world line.shut{opacity:.15}
+.spot{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;padding:0;border-radius:50%;border:3px solid #b9c1dd;background:#241f4d;color:#fff;cursor:default}.chart.big .spot:not(.now){cursor:inherit}.spot span:not(.num){position:absolute;inset:6px;display:flex;align-items:center;justify-content:center}.spot .ic,.spot .en{width:72px;height:72px;object-fit:contain;position:static}.spot span b{font:900 52px/1 "Microsoft JhengHei";color:#a9d4ff}
+.spot em{position:absolute;left:50%;top:95px;transform:translateX(-50%);font:700 15px/20px "Microsoft JhengHei";font-style:normal;white-space:nowrap;background:#17142ee6;border-radius:6px;padding:1px 8px}.spot em b{display:block;font-size:16px;font-weight:900}.spot em small{display:block;font-size:14px;line-height:18px;color:#ffd45a}
+.spot .num{position:absolute;left:-4px;top:-4px;font:700 15px var(--num);background:#17142e;color:#e6bd62;border:1px solid #d8b36a88;border-radius:5px;padding:2px 8px}
+.spot.k-e{border-color:#ff7a6b;background:#571f33}.spot.k-e em{color:#ffb3a8}.spot.k-rest{border-color:#ffb37a}.spot.k-shop{border-color:#e6bd62}.spot.k-ev{border-color:#7fc0ff}.spot.k-boss{width:124px;height:124px;margin:-62px 0 0 -62px;border:4px solid #ff7a6b;background:#571f33}.spot.k-boss .en{width:104px;height:104px}.spot.k-boss em{top:124px}
+.spot.shut{opacity:.25}.spot.gone{border-color:#ffd45a}.spot.gone span,.spot.gone em{opacity:.4}.spot.now{cursor:pointer;animation:spot 1.4s ease-in-out infinite;box-shadow:0 0 0 5px #ffd45a,0 0 22px #ffd45a}.spot.now:hover{filter:brightness(1.25)}@keyframes spot{50%{box-shadow:0 0 0 8px #ffd45a66,0 0 30px #ffd45a}}
+.walker{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;overflow:hidden;border:4px solid #ffd45a;background:#3a3470;box-sizing:border-box;pointer-events:none;box-shadow:0 4px 14px #000a}.walker img{position:absolute;width:500px;max-width:none;left:-212px;top:-102px}.walker.thief img{top:-109px}.walker.priest img{top:-134px;left:-204px}
+.card.mini small{display:block;font:700 13px/18px "Microsoft JhengHei";color:#cfd6ec;white-space:nowrap}.card.mini small u{text-decoration:none;color:#8df09a}
+#ov.atlas .big~h2,#ov.atlas .big~.sv{display:none}
+/* 商店：卡片多了一行「每滴平均」，離開鈕移到右上角才放得下 */
+.pic #ov.shop{gap:10px;padding:6px 10px}.pic #ov.shop .skip{position:absolute;right:14px;top:10px}.pic #ov.shop .card.sm{min-height:212px;padding-top:6px}.pic #ov.shop .card.sm .df{line-height:1.45}
+.pic #ov .row.tight{margin:-8px 0}
+/* 首飾（試玩，網址加 ?gem）：背包上面一列，耳環的「換」在每欄左下 */
+#gem{display:none}#gem.on{display:flex;align-items:center;gap:10px;min-height:44px;background:#1d1b40f0;border:1px solid #d8b36a88;border-radius:8px;padding:3px 8px;box-sizing:border-box;color:#f3ecdc}#gem.hot{border-color:#ffd45a;box-shadow:0 0 8px #ffd45a66}
+#gem div{display:flex;align-items:center;gap:6px;cursor:help;flex:none}#gem .ic{width:34px;height:34px;object-fit:contain}#gem div b{font:900 15px/20px "Microsoft JhengHei";color:#e6bd62}#gem p{margin:0;flex:1;display:flex;justify-content:flex-end;align-items:center;gap:6px;font:700 15px/20px "Microsoft JhengHei";white-space:nowrap}#gem p b{color:#ffd45a}#gem kbd{margin-left:6px;font:700 13px var(--num);background:#17142e;color:#e6bd62;border:1px solid #d8b36a88;border-radius:5px;padding:1px 7px}
+#gem button{height:36px;border-radius:7px;border:1px solid #d8b36a;background:#3a3470;color:#fff;font:900 14px/16px "Microsoft JhengHei";padding:0 9px;cursor:pointer}#gem button em{display:block;font:700 13px/14px var(--num);font-style:normal;color:#ffd45a}#gem button:hover:not([disabled]){background:#4f479a}#gem button.on{background:#ffd45a;color:#17142e}#gem button.on em{color:#7a3a00}#stage.atlas #gem{position:absolute;left:408px;bottom:0;width:max-content;pointer-events:auto}#stage.atlas #gem p{display:none}
+#sheds{position:absolute;inset:0;pointer-events:none;z-index:3}#stage.cine #sheds{opacity:.15}#sheds button{position:absolute;top:277px;width:34px;height:28px;border-radius:5px;pointer-events:auto;cursor:pointer;background:#1f8a6d;color:#fff;border:1px solid #a8f0d8;font:900 15px/26px "Microsoft JhengHei";padding:0}#sheds button:hover{background:#2fb08c}#sheds.go button{background:#a8f0d8;color:#17142e}
+.pic #ov .gemc .ic{width:104px;height:104px;margin-top:14px}.pic #ov .gemc .tw{color:#ffd45a}.pic #ov .rs .seal .ic{width:100%;height:100%;object-fit:contain}
+.pic #ov .card div.wd p{color:#cfd6ec}.wd b{color:#ffd45a}
+/* 劇情對話（首飾試玩）：三位站一排，下面是對話框 */
+.pic #ov.tale{left:0;z-index:31;padding:0;display:block;overflow:hidden;background-size:cover}.pic #ov.tale.hall{background-image:linear-gradient(#17142e22,#17142e66),var(--pz3)}.pic #ov.tale.yard{background-image:linear-gradient(#17142e00,#17142e99),var(--pz0)}
+.cast{position:absolute;inset:0;display:flex;justify-content:center;pointer-events:none}.role{position:relative;flex:none;width:400px}.cast img{position:absolute;filter:brightness(.5);transition:filter .16s,scale .16s,opacity .16s}.cast img.on{filter:none;z-index:2}
+.her{height:900px;left:50%;top:6px;margin-left:-424px}.him{width:190px;height:190px;object-fit:contain;right:-6px;top:70px;z-index:1}.cast .him.on{scale:1.18;filter:drop-shadow(0 0 14px #c9a4ff)}.cast .him.off{opacity:0}.role[data-h=k] .him{right:-10px}.role[data-h=p] .him{right:-14px;top:110px}
+.cast.n1 .role{width:900px}.cast.n1 .her{height:960px;margin-left:-640px}.cast.n1 .him{width:290px;height:290px;right:150px;top:110px}
+#ov.tale .line{position:absolute;left:190px;right:190px;bottom:26px;min-height:136px;box-sizing:border-box;padding:38px 30px 18px;text-align:left;background:#17142ef2;border:2px solid #d8b36a;border-radius:14px;color:#fff;cursor:pointer;z-index:3}#ov.tale .line.dm{background:#33205cf5;border-color:#b98cff}
+#ov.tale .line b{position:absolute;left:22px;top:-18px;padding:3px 18px;border-radius:9px;background:#d8b36a;color:#17142e;font:900 20px/28px "Microsoft JhengHei"}#ov.tale .line.dm b{background:#b98cff}#ov.tale .line p{margin:0;font:700 28px/1.45 "Microsoft JhengHei";color:#fff}#ov.tale .line kbd{position:absolute;right:16px;bottom:12px;font-size:13px;background:#0d0a1e;color:#e6bd62;border:1px solid #d8b36a88;border-radius:5px;padding:2px 9px}
+#ov.tale .skip{position:absolute;right:18px;top:14px;z-index:3}

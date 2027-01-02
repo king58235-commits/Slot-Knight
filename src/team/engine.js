@@ -5,7 +5,7 @@ const G = (() => {
   const CFG = {
     C: 5, R: 3, maxHp: 70,
     pair: 0.25, bond: 0.75,            // 跨兩人的線：3 連（聯手）、4 連以上（合體技）各讓整盤倍率加多少，只算大的那個
-    teamHp: 130, guard: 1.5, teamSwap: 3,          // 共用的血；穿過守住那欄的線賠率乘多少；盜賊一場能換幾次（不限次數就會每回合都換）
+    teamHp: 130, guard: 2, guardUse: 1, teamSwap: 3,          // 共用的血；穿過守住那欄的線賠率乘多少（當下就算，留到下回合再算一次，和單人一樣）；一場能守幾次；盜賊一場能換幾次（不限次數就會每回合都換）
     thiefBack: 2,                      // 盜賊：換手後，用過的那條線休息幾回合（不會永久消失）
     bets: [[2, 5, 10], [3, 7, 14], [4, 10, 20]],   // 另外永遠有「全押」：押到剩 1 滴。只剩 1 滴時免費丟一把，算押最小
     pay: { 3: 1.6, 4: 5, 5: 16 },      // 連線的基本賠率
@@ -113,7 +113,7 @@ const G = (() => {
     bats:     { name: '蝙蝠群',     hp: 40, moves: [{ atk: 6, drain: 1 }, { atk: 4, weak: 1 }, { atk: 8, drain: 1 }], note: '打中就會吸血，擋住就沒事' },
     knight:   { name: '鏡騎士學長', boss: 1, hp: 100, gate: [0.5], moves: [{ atk: 6 }, { atk: 6, reflect: 0.15 }, { atk: 12 }, { atk: 5, weak: 1 }], rage: { t: '學長擦亮了鏡盾', atk: 2 }, note: '會把一部分傷害彈回來' },
     gargoyle: { name: '石像鬼',     boss: 1, hp: 210, gate: [0.5], moves: [{ atk: 10, jam: 1 }, { atk: 13, guard: 1 }, { atk: 20 }, { atk: 9, weak: 1, jam: 1 }], rage: { t: '石像鬼睜開了眼', atk: 4 }, note: '會把最旁邊的一欄石化' },
-    boss:     { name: '大門的守衛', boss: 1, hp: 1700, gate: [0.67, 0.33], moves: [{ atk: 27 }, { atk: 18, weak: 1 }, { atk: 46 }, { atk: 27, guard: 1 }, { atk: 37 }], rage: { t: ['他握緊了劍', '他拔出了第二把劍'], atk: 6 }, note: '擋在中央大門前' },
+    boss:     { name: '大門的守衛', boss: 1, hp: 2000, gate: [0.67, 0.33], moves: [{ atk: 30 }, { atk: 20, weak: 1 }, { atk: 51 }, { atk: 30, guard: 1 }, { atk: 41 }], rage: { t: ['他握緊了劍', '他拔出了第二把劍'], atk: 6 }, note: '擋在中央大門前' },
   };
   const TRAIT = {
     hard:  { name: '硬皮的', desc: '每回合都有護甲，先扣掉才會受傷。' },
@@ -222,7 +222,10 @@ const G = (() => {
   /* 下注前調整誰多管一欄；守住的欄如果換了主人就放掉 */
   function shift(S) { if (S.B.phase !== 'bet') return false; S.cut = S.cut === 2 ? 3 : 2; if (S.B.keep >= 0 && own(S, S.B.keep) !== 1) S.B.keep = -1; return true; }
   /* 女騎士：守住自己的一欄，下回合第一次丟不會動到它，穿過它的線賠率 ×guard；加注時重丟它就失效。再選一次就取消 */
-  function post(S, col) { const B = S.B; if (B.phase !== 'choose' || own(S, col) !== 1 || col === B.jam) return false; B.post = B.post === col ? -1 : col; return true; }
+  const safe = (B, c) => c === B.post || c === B.keep, guardNo = S => S.B.phase !== 'choose' ? '丟出盤面後才能守' : S.B.posts >= CFG.guardUse ? '這場守過了' : '';
+  /* 守每一欄各會變成什麼：up 表示比不守好。盜賊的欄和石化的欄是 null */
+  function postMap(S) { const B = S.B, p0 = B.post; if (guardNo(S)) return [0, 1, 2, 3, 4].map(() => null); B.post = -1; const v0 = worth(S, resolve(S)), m = [0, 1, 2, 3, 4].map(c => { if (own(S, c) !== 1 || c === B.jam) return null; B.post = c; const r = resolve(S), v = worth(S, r); return { c, r, v, up: v > v0 + .5 }; }); B.post = p0; return m; }
+  function post(S, col) { const B = S.B; if (guardNo(S) || own(S, col) !== 1 || col === B.jam) return false; B.post = B.post === col ? -1 : col; return true; }
   function newRun(seed, who = 'knight') {
     const S = { who, rs: seed | 0, hp: CFG.maxHp, maxHp: CFG.maxHp, pool: [], relics: [], items: ['potion'], gold: 0, power: 0, grudge: 0, step: 0, removed: 0, met: {}, lastN: ['slime'], lastT: '', seenEv: [], hist: [], B: null, stats: { ...ZERO } };
     S.rng = mulberry(S); add(S, WHO[who].start); return S;
@@ -271,7 +274,7 @@ const G = (() => {
   function startFight(S, key = 'slime', trait = '') {
     const d = ENEMY[key], lv = level(S), hp = Math.round(d.hp * (d.boss ? 1 : (1 + lv * CFG.hpGrow[0] + lv * lv * CFG.hpGrow[1]) * CFG.hpZ[zone(S)]) * CFG.foeHp[zone(S)] * (S.team ? 1 / CFG.foeHp[zone(S)] : WHO[S.who].foe) * (trait ? CFG.eliteHp : 1));
     S.met[key] = (S.met[key] || 0) + 1; if (trait) S.lastT = trait; if (!d.boss) S.lastN = [...S.lastN, key].slice(-2);
-    S.B = { key, trait, z: zone(S), name: (trait ? TRAIT[trait].name : '') + d.name, hp, max: hp, gates: (d.gate || CFG[trait ? 'gateE' : 'gateN'][zone(S)]).map(g => Math.round(hp * g)), broke: 0, calmFor: 0, armor: 0, turn: 0, bag: S.pool.slice(), away: [], cells: Array(N).fill(null), phase: 'bet', bet: 0, all: false, paid: 0, spent: 0, sunk: 0, raises: 0, jam: -1, freeUp: false, oil: has(S, 'oil'), mirror: false, guard: 0, lastRule: '', intent: null, kept: 0, last: 0, calm: false };
+    S.B = { key, trait, z: zone(S), name: (trait ? TRAIT[trait].name : '') + d.name, hp, max: hp, gates: (d.gate || CFG[trait ? 'gateE' : 'gateN'][zone(S)]).map(g => Math.round(hp * g)), broke: 0, calmFor: 0, armor: 0, turn: 0, bag: S.pool.slice(), away: [], keep: -1, post: -1, posts: 0, cells: Array(N).fill(null), phase: 'bet', bet: 0, all: false, paid: 0, spent: 0, sunk: 0, raises: 0, jam: -1, freeUp: false, oil: has(S, 'oil'), mirror: false, guard: 0, lastRule: '', intent: null, kept: 0, last: 0, calm: false };
     S.B.calmFor = CFG.tired + S.B.gates.length; nextTurn(S); return S.B;
   }
   function nextTurn(S) {
@@ -324,7 +327,7 @@ const G = (() => {
       let best = null; const ids = L.map(i => cells[i] && cells[i].id);
       for (const id of new Set(ids)) { if (!id || id === 'wild' || SYM[id].t === 'junk' || rule === 'noheal' && id === 'heart') continue;
         for (let i = 0; i < L.length;) { let j = i, real = 0; while (j < L.length && (ids[j] === id || ids[j] === 'wild')) { real += ids[j] === id; j++; }
-          if (j - i >= (rule === 'no3' ? 4 : 3) && real) { const at = L.slice(i, j), o = odds(S, id, j - i, rank(S, id)) * (has(S, 'core') && at.includes(7) ? WAY.core : 1) * (S.B.keep >= 0 && at.some(i => Math.floor(i / 3) === S.B.keep) ? CFG.guard : 1); if (!best || o > best.odds) best = { id, len: j - i, odds: o, at }; } i = Math.max(j, i + 1); } }
+          if (j - i >= (rule === 'no3' ? 4 : 3) && real) { const at = L.slice(i, j), o = odds(S, id, j - i, rank(S, id)) * (has(S, 'core') && at.includes(7) ? WAY.core : 1) * (at.some(i => safe(S.B, Math.floor(i / 3))) ? CFG.guard : 1); if (!best || o > best.odds) best = { id, len: j - i, odds: o, at }; } i = Math.max(j, i + 1); } }
       if (best) out.push(best);
     }
     return out;
@@ -351,9 +354,9 @@ const G = (() => {
   }
   /* 出招，順便記下最近三回合，給結束畫面回顧 */
   function strike(S) {
-    const B = S.B; if (B.phase !== 'choose') return null; const { turn, bet, raises, paid, all, name } = B, hs = hits(S, resolve(S)), at = toll(S), us = at.map(i => B.cells[i].u), used = !!B.swap, o = act(S), sum = (t, k = 'v') => o.log.reduce((a, e) => a + (e.t === t ? e[k] || 0 : 0), 0), i = o.log.findIndex(e => e.t === 'attack'), st = S.stats;
+    const B = S.B; if (B.phase !== 'choose') return null; const { turn, bet, raises, paid, all, name } = B, hs = hits(S, resolve(S)), at = toll(S), us = at.map(i => B.cells[i].u), used = !!B.swap, guarded = B.post >= 0, o = act(S), sum = (t, k = 'v') => o.log.reduce((a, e) => a + (e.t === t ? e[k] || 0 : 0), 0), i = o.log.findIndex(e => e.t === 'attack'), st = S.stats;
     const h = { turn, name, bet, raises, paid, all, top: o.r.top, dmg: o.r.net, block: o.r.block, heal: o.r.heal, back: o.log.reduce((a, e) => a + (e.t === 'back' && !e.foe ? e.v : 0), 0) + sum('gate', 'got'), lost: sum('attack', 'd') + sum('hurt') + sum('reflect'), hp: S.hp, over: o.end === 'lose' ? o.log[i].d - (i ? o.log[i - 1].hp : S.hp0) + 1 : 0 };
-    st.took += h.lost - Math.max(0, h.over - 1); st.back += Math.min(h.heal, S.maxHp) + h.back + sum('win', 'got'); S.hist = [...S.hist, h].slice(-3); delete S.hp0; o.hits = hs; if (used) S.swaps++; o.robAt = at; o.robbed = o.end === 'lose' ? [] : rob(S, us, turn); if (o.robbed.length) { const gone = new Set(us); B.cells = B.cells.map(c => c && gone.has(c.u) ? null : c); } return o;
+    st.took += h.lost - Math.max(0, h.over - 1); st.back += Math.min(h.heal, S.maxHp) + h.back + sum('win', 'got'); S.hist = [...S.hist, h].slice(-3); delete S.hp0; o.hits = hs; if (used) S.swaps++; if (guarded) B.posts++; o.robAt = at; o.robbed = o.end === 'lose' ? [] : rob(S, us, turn); if (o.robbed.length) { const gone = new Set(us); B.cells = B.cells.map(c => c && gone.has(c.u) ? null : c); } return o;
   }
   /* ===== 盜賊的換手 ===== */
   const canSwapCell = (S, i) => { const c = S.B.cells[i]; return !!c && c.id !== 'holy' && Math.floor(i / 3) !== S.B.jam; };
@@ -464,6 +467,6 @@ const G = (() => {
     let n = 0; for (const k in by) n += by[k].n; return { len: top, id: by[top].id, p: by[top].n / tries, any: n / tries, move };
   }
 
-  return { TEAM, newTeam, own, bagOf, cnt, rank, cross, shift, post, stay, WHO, packAdd, thiefNo, canSwapCell, swap, unswap, toll, swapMap, MOVE, need, active, weaker, mults, sure, gain, most, room2, kinds, kindMul, CFG, SYM, ITEM, RELIC, ENEMY, TRAIT, RULE, PLAN, ZONE, PACK, CORE, TWIST, EVENT, LINES, N, itemDesc, place, zone, level, power, has, newRun, save, load, starts, begin, add, count, odds, rate, doors, startFight, foeAtk, room, bets, canBet, allIn, bet, maxRaise, raiseMul, raiseCost, canRaise, raise, kept, WAY, advice, roll, lines, resolve, strike, full, cantUse, use, drop, reward, offer, canAgain, removePrice, canRemove, removeSym, shop, pickItem, pickRelic, evHp, choose, reach };
+  return { TEAM, newTeam, own, bagOf, cnt, rank, cross, shift, post, postMap, guardNo, stay, WHO, packAdd, thiefNo, canSwapCell, swap, unswap, toll, swapMap, MOVE, need, active, weaker, mults, sure, gain, most, room2, kinds, kindMul, CFG, SYM, ITEM, RELIC, ENEMY, TRAIT, RULE, PLAN, ZONE, PACK, CORE, TWIST, EVENT, LINES, N, itemDesc, place, zone, level, power, has, newRun, save, load, starts, begin, add, count, odds, rate, doors, startFight, foeAtk, room, bets, canBet, allIn, bet, maxRaise, raiseMul, raiseCost, canRaise, raise, kept, WAY, advice, roll, lines, resolve, strike, full, cantUse, use, drop, reward, offer, canAgain, removePrice, canRemove, removeSym, shop, pickItem, pickRelic, evHp, choose, reach };
 })();
 if (typeof module !== 'undefined') module.exports = G;

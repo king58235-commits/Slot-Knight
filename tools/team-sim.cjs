@@ -27,8 +27,8 @@ function turn(S, st) {
   }
   if (!G.resolve(S).lines.length) use('magnet'); const r = G.resolve(S); st.turns++; st.miss += !r.lines.length; for (const k of r.moves) st.use[k] = (st.use[k] || 0) + 1; st.hole += S.B.cells.some(c => !c); thief(S, st); guard(S, st); { const q = G.resolve(S), x = q.lines.filter(l => G.cross(S, l)); st.pair += x.length > 0; st.bond += x.some(l => l.len > 3); st.five += q.top === 5; st.best = Math.max(st.best, q.net); } return G.strike(S);
 }
-/* 守欄：留住自己那邊、這回合連線最多的一欄 */
-function guard(S, st) { if (process.env.GD === '0') return; const r = G.resolve(S), gone = new Set(G.toll(S)); let b = -1, v = 1; for (let c = S.cut; c < 5; c++) { const k = [0, 1, 2].filter(j => !gone.has(c * 3 + j) && S.B.cells[c * 3 + j] && (S.B.cells[c * 3 + j].id === 'wild' || r.lines.some(l => l.at.includes(c * 3 + j)))).length; if (k > v) { v = k; b = c; } } if (b >= 0) { G.post(S, b); st.post++; } }
+/* 守欄：smart 能多打倒或多打破一段就守，不然最後一段才用掉；human 有好處時六成會順手守，隨便挑一欄亮著的；GD=0 不守 */
+function guard(S, st) { if (process.env.GD === '0' || G.guardNo(S)) return; const r = G.resolve(S), a = G.postMap(S).filter(m => m && m.up).sort((x, y) => y.v - x.v); if (!a.length || r.kill) return; let m = a[0]; if (TH === 'human') { if (rnd() < .4) return; m = a[Math.floor(rnd() * a.length)]; } else if (!(m.r.kill || m.r.stop && !r.stop || !S.B.gates.length)) return; if (G.post(S, m.c)) st.post++; }
 const st = { turns: 0, miss: 0, up: 0, sure: 0, use: {}, hole: 0, pair: 0, bond: 0, five: 0, best: 0, post: 0 }; let w = 0, hp = 0; const len = [], t0 = Date.now();
 for (let i = 0; i < n; i++) { const S = G.newTeam(i * 7919 + 5); G.startFight(S, 'boss'); let o, t = 0; do { const c = process.env.CUT; if (c && (c === 'mix' ? S.rng() < .5 : S.cut !== +c)) G.shift(S); o = turn(S, st); t++; } while (!o.end && t < 60); len.push(t); if (o.end === 'win') { w++; hp += S.hp / S.maxHp; } }
 const p = x => (x * 100).toFixed(0) + '%', T = st.turns; len.sort((a, b) => a - b);

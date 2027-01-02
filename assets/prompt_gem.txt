@@ -1,0 +1,33 @@
+===== i_g_ear（附 assets/raw/i_thorn.png、i_magnet.png 當畫風參考）=====
+Generate one image. Square 1:1. One single game inventory icon: a small feather earring: one short soft teal-green bird feather with a cream tip, hanging from a small golden ring hook with one tiny golden bead.
+The two attached images are existing icons of the same game: match their drawing style, line thickness, shading, lighting and how large the object sits in the frame. Do not copy their objects.
+STYLE: Japanese fantasy RPG item icon, clean thin warm dark-brown outline, soft matte painterly cel shading, one warm key light from the upper left, clear simple silhouette readable at 40 pixels, few details.
+The whole object is visible and centered, filling about 80% of the picture, nothing cropped.
+BACKGROUND: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no gradient, no glow. No magenta, pink or purple on the object.
+No character, no hand, no text, no watermark, no border.
+
+===== i_g_ring（附 assets/raw/i_thorn.png、i_magnet.png 當畫風參考）=====
+Generate one image. Square 1:1. One single game inventory icon: a plain old gold finger ring, slightly worn, thick smooth band seen in three-quarter view so that the round hole is clearly visible, one thin engraved line around it, no gemstone.
+The two attached images are existing icons of the same game: match their drawing style, line thickness, shading, lighting and how large the object sits in the frame. Do not copy their objects.
+STYLE: Japanese fantasy RPG item icon, clean thin warm dark-brown outline, soft matte painterly cel shading, one warm key light from the upper left, clear simple silhouette readable at 40 pixels, few details.
+The whole object is visible and centered, filling about 80% of the picture, nothing cropped.
+BACKGROUND: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no gradient, no glow. No magenta, pink or purple on the object.
+No character, no hand, no text, no watermark, no border.
+
+===== i_g_coin（附 assets/raw/i_thorn.png、i_magnet.png 當畫風參考）=====
+Generate one image. Square 1:1. One single game inventory icon: a single old silver coin seen almost from the front, thick worn rim, a large simple engraved number 4 in the middle, two small nicks on the edge.
+The two attached images are existing icons of the same game: match their drawing style, line thickness, shading, lighting and how large the object sits in the frame. Do not copy their objects.
+STYLE: Japanese fantasy RPG item icon, clean thin warm dark-brown outline, soft matte painterly cel shading, one warm key light from the upper left, clear simple silhouette readable at 40 pixels, few details.
+The whole object is visible and centered, filling about 80% of the picture, nothing cropped.
+BACKGROUND: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no gradient, no glow. No magenta, pink or purple on the object.
+No character, no hand, no text, no watermark, no border.
+
+===== i_g_drop（附 assets/raw/i_thorn.png、i_magnet.png 當畫風參考）=====
+Generate one image. Square 1:1. One single game inventory icon: a small pendant: one drop-shaped piece of glossy deep red glass in a thin golden setting, hanging from a short loop of thin golden chain.
+The two attached images are existing icons of the same game: match their drawing style, line thickness, shading, lighting and how large the object sits in the frame. Do not copy their objects.
+STYLE: Japanese fantasy RPG item icon, clean thin warm dark-brown outline, soft matte painterly cel shading, one warm key light from the upper left, clear simple silhouette readable at 40 pixels, few details.
+The whole object is visible and centered, filling about 80% of the picture, nothing cropped.
+BACKGROUND: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no gradient, no glow. No magenta, pink or purple on the object.
+No character, no hand, no text, no watermark, no border.
+
+（耳環出圖後順時針轉 38 度，縮小才看得清楚。）

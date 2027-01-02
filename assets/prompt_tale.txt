@@ -1,0 +1,53 @@
+===== lb_n =====
+Generate one image, square. TWO attached images. Image 1 is the first little sealed demon king of a game: a floating mascot made of dark flame with horns, a small tilted gold crown and a flame tail. Draw his SIBLING, another sealed demon king, based on the design in image 2 (style of image 1, body of image 2, without the chain below).
+SUBJECT: a greedy little bat demon king in spirit form: a round, very plump dark charcoal-brown furry body, two short curved reddish horns, big bat ears, two small bat wings with dull red membranes, big round warm orange eyes, a wide hungry grin with two tiny fangs, chubby cheeks. He wears a small tilted old gold crown between the horns with ONE BITE taken out of it, and a white napkin tied around his neck like a bib. Both small paws hug ONE large gold coin with a bite mark against his belly. His lower body fades into a short smoky reddish-brown flame tail. Cute and greedy, not scary.
+Expression: pleased, hungry, eyes open and looking at the viewer.
+Colours: charcoal brown and dull red, clearly different from the purple of image 1. No purple, pink or magenta anywhere on him.
+COMPOSITION: front view, facing the viewer, centred, nothing cropped, generous margin, the same size in the frame as image 1. STYLE: exactly the drawing style of image 1: contemporary Japanese light-novel / Korean gacha game art, thin slightly uneven warm dark-brown line art, soft matte muted colours, gentle painterly cel shading, delicate warm amber rim light along one side. Not 3D, not realistic, no thick black outlines.
+BACKGROUND: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no gradient, no glow, no particles. No text, no watermark, no border.
+
+===== lb_d =====
+Generate one image, square. Image 1 is the approved character. Draw exactly the SAME character again: same body shape, size and position in the frame, same crown, same clothes, same colours, same flame tail, same drawing style and line quality. Change ONLY the facial expression and the arms as described.
+NEW EXPRESSION: very hungry. Big sparkling eyes, tongue licking the corner of the mouth, a tiny drop of drool, blushing cheeks. Both small paws are pressed together in front of the napkin, begging for food. The coin is gone.
+Front view, centred, nothing cropped. BACKGROUND: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no glow, no particles. No purple, pink or magenta on the character. No text, no watermark, no border.
+
+===== lb_l =====
+Generate one image, square. Image 1 is the approved character. Draw exactly the SAME character again: same body shape, size and position in the frame, same crown, same clothes, same colours, same flame tail, same drawing style and line quality. Change ONLY the facial expression and the arms as described.
+NEW EXPRESSION: laughing out loud, eyes happily closed, mouth wide open with two tiny fangs. One paw holds the bitten gold coin up high beside the head, the other paw pats his round belly.
+Front view, centred, nothing cropped. BACKGROUND: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no glow, no particles. No purple, pink or magenta on the character. No text, no watermark, no border.
+
+===== lb_w =====
+Generate one image, square. Image 1 is the approved character. Draw exactly the SAME character again: same body shape, size and position in the frame, same crown, same clothes, same colours, same flame tail, same drawing style and line quality. Change ONLY the facial expression and the arms as described.
+NEW EXPRESSION: caught in the act and nervous. Eyes wide and round looking to the side, small crooked mouth, one sweat drop on the cheek, ears drooping, crown slightly slipping. Both paws try to hide the bitten gold coin behind the napkin, a bit of the coin is still visible.
+Front view, centred, nothing cropped. BACKGROUND: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no glow, no particles. No purple, pink or magenta on the character. No text, no watermark, no border.
+
+===== lw_n =====
+Generate one image, square. TWO attached images. Image 1 is the first little sealed demon king of a game: a floating mascot made of dark flame with horns, a small tilted gold crown and a flame tail. Draw his SIBLING, another sealed demon king, based on the design in image 2 (style of image 1, body of image 2, without the watch below).
+SUBJECT: a very polite little owl demon king in spirit form: a round fluffy pale silver-blue owl body, two small curved horn-like ear tufts, a small pale crescent moon mark on the forehead, large round gentle pale-gold eyes, a tiny beak. He wears a small old gold crown, perfectly straight and neat, and a tiny dark-blue bow tie. Both wings are folded politely in front of his belly like a butler. His lower body fades into a soft pale-blue smoky flame tail. Kind, modest and courteous, not scary, not angry.
+Expression: gentle and a little apologetic, eyes wide open and soft, looking at the viewer.
+Colours: silver blue and cream, clearly different from the purple of image 1. No purple, pink or magenta anywhere on him.
+COMPOSITION: front view, facing the viewer, centred, nothing cropped, generous margin, the same size in the frame as image 1. STYLE: exactly the drawing style of image 1: contemporary Japanese light-novel / Korean gacha game art, thin slightly uneven warm dark-brown line art, soft matte muted colours, gentle painterly cel shading, delicate warm amber rim light along one side. Not 3D, not realistic, no thick black outlines.
+BACKGROUND: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no gradient, no glow, no particles. No text, no watermark, no border.
+
+===== lw_w =====
+Generate one image, square. Image 1 is the approved character. Draw exactly the SAME character again: same body shape, size and position in the frame, same crown, same clothes, same colours, same flame tail, same drawing style and line quality. Change ONLY the facial expression and the arms as described.
+NEW EXPRESSION: startled and flustered because he made a mistake. Eyes wide and round, beak open, eyebrows raised and worried, one sweat drop, crown slightly crooked. Both wings are lifted to the cheeks in shock.
+Front view, centred, nothing cropped. BACKGROUND: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no glow, no particles. No purple, pink or magenta on the character. No text, no watermark, no border.
+
+===== bg3 =====
+Generate one image. Landscape (horizontal) 16:9 BACKGROUND painting for a Japanese / Korean anime mobile RPG. The attached image is another background of the same game: match its painting style, softness and level of detail. No characters, no creatures, no text, no interface.
+SCENE: the treasure room deep inside an old abandoned demon king's castle, medieval western European fantasy. In the centre, on a low round stone platform, stands one big old open treasure chest, clearly lit by a warm golden light from inside and a soft beam of light from a small round window high above. Small heaps of gold coins lie only near the chest. Behind it a tall round stone door with simple carvings. Dark blue-grey stone pillars and arches at the far left and far right, a few burning torches on them, some fallen stones.
+COMPOSITION: straight front view, eye level, calm symmetrical composition. The chest is small, about one sixth of the image height, in the exact centre slightly above the middle, so that characters can stand in front at the left, centre and right. The floor of plain worn stone slabs fills the lower 40 percent and is nearly empty and darker. Details only near the chest and at the far sides.
+LIGHT AND COLOUR: cool dark blue-grey shadows in front and at the sides, warm amber light only around the chest and torches; medium contrast, so that bright characters in front stand out.
+Fills the whole image edge to edge. No Asian architecture, no skulls, no slot machines, no writing, no watermark, no border.
+
+===== lw_d =====
+Generate one image, square. Image 1 is the approved character. Draw exactly the SAME character again: same body shape, size and position in the frame, same neat gold crown, same bow tie, same crescent mark, same colours, same flame tail, same drawing style and line quality. Change ONLY the facial expression and the wings as described.
+NEW EXPRESSION: politely hungry. Big sparkling hopeful eyes, blushing cheeks, tiny drop of drool at the beak. Both wing tips are pressed together in front of the chest, asking nicely.
+Front view, centred, nothing cropped. BACKGROUND: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no glow, no particles. No purple, pink or magenta on the character. No text, no watermark, no border.
+
+===== lw_l =====
+Generate one image, square. Image 1 is the approved character. Draw exactly the SAME character again: same body shape, size and position in the frame, same neat gold crown, same bow tie, same crescent mark, same colours, same flame tail, same drawing style and line quality. Change ONLY the facial expression and the wings as described.
+NEW EXPRESSION: delighted. Eyes happily closed in two gentle arcs, beak open in a modest laugh, one wing held politely in front of the beak, the other wing raised a little in a small cheer.
+Front view, centred, nothing cropped. BACKGROUND: one perfectly flat solid pure magenta #FF00FF everywhere, no shadow, no glow, no particles. No purple, pink or magenta on the character. No text, no watermark, no border.
+
