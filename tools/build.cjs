@@ -22,6 +22,5 @@ page('index.html', '盾裡住著魔王', ['talk.js', 'art.js', 'mix/audio.js', '
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <style id="css-team" media="not all">\n${r('team/style.css')}</style>\n`);
-for (const q of ['gem']) fs.writeFileSync(path.join(__dirname, '..', q + '.html'), `<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<title>盾裡住著魔王</title>\n<script>location.replace('index.html?${q}' + location.search.replace('?', '&') + location.hash)</script>\n</head>\n<body><a href="index.html?${q}">前往遊戲</a></body>\n</html>\n`);      // 首飾試玩的入口
 // 以前的檔名留轉址，讓舊連結還能用
-for (const [old, to] of [['bet.html', ''], ['mix.html', ''], ['trial.html', ''], ['map.html', ''], ['team.html', '#team']]) fs.writeFileSync(path.join(__dirname, '..', old), `<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<title>盾裡住著魔王</title>\n<script>location.replace('index.html' + location.search + ${to ? `'${to}'` : 'location.hash'})</script>\n</head>\n<body><a href="index.html${to}">前往遊戲</a></body>\n</html>\n`);
+for (const [old, to] of [['bet.html', ''], ['mix.html', ''], ['trial.html', ''], ['map.html', ''], ['gem.html', ''], ['team.html', '#team']]) fs.writeFileSync(path.join(__dirname, '..', old), `<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<title>盾裡住著魔王</title>\n<script>location.replace('index.html' + location.search + ${to ? `'${to}'` : 'location.hash'})</script>\n</head>\n<body><a href="index.html${to}">前往遊戲</a></body>\n</html>\n`);

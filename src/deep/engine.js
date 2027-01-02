@@ -45,7 +45,7 @@ const G = (() => {
        eliteHp、eliteAtk 精英的血和攻擊再乘多少（路線可以自己挑，精英要更痛才有取捨）；forge 營火強化一次，那種收藏的賠率加多少；
        odd 走進未知站，遇到埋伏、精英埋伏、寶物、商人的機率（%），其他都是事件；這次沒遇到的，下次機率多 pity 倍，遇到就歸零；flee 從埋伏、精英埋伏逃走要付多少血 */
     map: { shapes: [[1, 2, 3, 2, 3, 2, 3, 1], [1, 3, 2, 3, 2, 3, 2, 1], [1, 2, 2, 3, 2, 3, 2, 1]], trim: 3, rate: { n: 34, ev: 38, e: 16, shop: 10, rest: 6 }, noElite: [2, 1, 1], noShop: [3, 1, 1], odd: { n: 12, e: 4, chest: 5, shop: 5 }, pity: 0.3, flee: [8, 12], eliteHp: 1.5, eliteAtk: 1.1, forge: 0.25 },
-    /* 首飾（試玩，網址加 ?gem）：jar 小墜子最多存幾成血、step 戒指每接上一次加多少倍率、coin 硬幣猜中 3 連／4 連以上加多少、miss 猜錯扣多少、ear 耳環一場能用幾次 */
+    /* 首飾：jar 小墜子最多存幾成血、step 戒指每接上一次加多少倍率、coin 硬幣猜中 3 連／4 連以上加多少、miss 猜錯扣多少、ear 耳環一場能用幾次 */
     gem: { jar: 0.3, step: 0.25, coin: { 3: 0.3, 4: 1 }, miss: 0.5, ear: 1 },
   };
   /* t：效果。r：各連線長度的個別倍率（3／4／5 連） */
@@ -264,7 +264,7 @@ const G = (() => {
   const WHO = {
     thief:  { name: '盜賊', start: { sword: 3, dagger: 3, shield: 3, heart: 3, wild: 2 }, foe: 1.2, extra: 1 },
     knight: { name: '女騎士', start: CFG.start, foe: 1, extra: 0 },
-    priest: { name: '女祭司', start: { sword: 3, dagger: 3, shield: 3, heart: 3, wild: 1 }, foe: 1.25, extra: 1 },     // 目前只在首飾試玩版出現
+    priest: { name: '女祭司', start: { sword: 3, dagger: 3, shield: 3, heart: 3, wild: 1 }, foe: 1.25, extra: 1 },
   };
   const packAdd = (S, id) => { const a = { ...PACK[id].add }; for (const k in a) if (k !== 'wild') a[k] += WHO[S.who].extra; return a; };
   function newRun(seed, who = 'knight', map = false, gem = false) {

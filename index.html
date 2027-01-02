@@ -308,7 +308,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 /* 商店：卡片多了一行「每滴平均」，離開鈕移到右上角才放得下 */
 .pic #ov.shop{gap:10px;padding:6px 10px}.pic #ov.shop .skip{position:absolute;right:14px;top:10px}.pic #ov.shop .card.sm{min-height:212px;padding-top:6px}.pic #ov.shop .card.sm .df{line-height:1.45}
 .pic #ov .row.tight{margin:-8px 0}
-/* 首飾（試玩，網址加 ?gem）：背包上面一列，耳環的「換」在每欄左下 */
+/* 首飾：背包上面一列，耳環的「換」在每欄左下 */
 #gem{display:none}#gem.on{display:flex;align-items:center;gap:10px;min-height:44px;background:#1d1b40f0;border:1px solid #d8b36a88;border-radius:8px;padding:3px 8px;box-sizing:border-box;color:#f3ecdc}#gem.hot{border-color:#ffd45a;box-shadow:0 0 8px #ffd45a66}
 #gem div{display:flex;align-items:center;gap:6px;cursor:help;flex:none}#gem .ic{width:34px;height:34px;object-fit:contain}#gem div b{font:900 15px/20px "Microsoft JhengHei";color:#e6bd62}#gem p{margin:0;flex:1;display:flex;justify-content:flex-end;align-items:center;gap:6px;font:700 15px/20px "Microsoft JhengHei";white-space:nowrap}#gem p b{color:#ffd45a}#gem kbd{margin-left:6px;font:700 13px var(--num);background:#17142e;color:#e6bd62;border:1px solid #d8b36a88;border-radius:5px;padding:1px 7px}
 #gem button{height:36px;border-radius:7px;border:1px solid #d8b36a;background:#3a3470;color:#fff;font:900 14px/16px "Microsoft JhengHei";padding:0 9px;cursor:pointer}#gem button em{display:block;font:700 13px/14px var(--num);font-style:normal;color:#ffd45a}#gem button:hover:not([disabled]){background:#4f479a}#gem button.on{background:#ffd45a;color:#17142e}#gem button.on em{color:#7a3a00}#stage.atlas #gem{position:absolute;left:408px;bottom:0;width:max-content;pointer-events:auto}#stage.atlas #gem p{display:none}
@@ -378,6 +378,7 @@ body.touch,.touch #stage{touch-action:none;-webkit-user-select:none;-webkit-touc
 .pic.small #ov.shop{gap:6px;padding:2px 10px}.pic.small #ov.shop .card.sm{min-height:196px;padding-top:2px}.pic.small #ov.shop .card.sm .df{line-height:1.3;padding-top:2px}.pic.small #ov.shop .card.sm .ic{width:38px;height:38px}.pic.small #ov.shop .card.sm .price .ic{width:22px!important;height:22px!important}
 .small #gem{min-height:54px}.small #gem div b,.small #gem p{font-size:18px}.small #gem button{height:48px;font-size:17px;line-height:19px}.small #gem button em{font-size:16px;line-height:17px}.small #sheds button{width:56px;height:44px;top:274px;font-size:23px;line-height:42px;border-width:2px}.small #sheds:not(:empty)~.holds .hold{padding-left:58px}.small #posts:not(:empty)~#sheds:not(:empty)~.holds .hold{font-size:0}
 .small #ov.tale .line{left:120px;right:120px;min-height:160px;padding-top:42px}.small #ov.tale .line p{font-size:36px}.small #ov.tale .line b{font-size:26px;line-height:34px;top:-24px}.small #ov.tale .skip{height:56px;font-size:22px;padding:0 26px}
+.small .modes.n4 .mode .ds{font-size:17px;padding:0 2px}
 </style>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
 <meta name="mobile-web-app-capable" content="yes">
@@ -694,7 +695,7 @@ const CUT = (() => {
 })();
 </script>
 <script>
-/* 新主線的劇情文字（首飾試玩，網址加 ?gem 才用）。只影響文字和演出，不影響規則。
+/* 新主線的劇情文字。只影響文字和演出，不影響規則。
    寫法：一行一句，「誰：說什麼」。改字直接改冒號後面就好。
    誰：女騎士、盜賊、女祭司；盾、袋子、懷錶（住在裡面的魔王）
    ［］裡是演出，寫在那一句的最後面，玩家看不到：
@@ -919,7 +920,7 @@ const G = (() => {
        eliteHp、eliteAtk 精英的血和攻擊再乘多少（路線可以自己挑，精英要更痛才有取捨）；forge 營火強化一次，那種收藏的賠率加多少；
        odd 走進未知站，遇到埋伏、精英埋伏、寶物、商人的機率（%），其他都是事件；這次沒遇到的，下次機率多 pity 倍，遇到就歸零；flee 從埋伏、精英埋伏逃走要付多少血 */
     map: { shapes: [[1, 2, 3, 2, 3, 2, 3, 1], [1, 3, 2, 3, 2, 3, 2, 1], [1, 2, 2, 3, 2, 3, 2, 1]], trim: 3, rate: { n: 34, ev: 38, e: 16, shop: 10, rest: 6 }, noElite: [2, 1, 1], noShop: [3, 1, 1], odd: { n: 12, e: 4, chest: 5, shop: 5 }, pity: 0.3, flee: [8, 12], eliteHp: 1.5, eliteAtk: 1.1, forge: 0.25 },
-    /* 首飾（試玩，網址加 ?gem）：jar 小墜子最多存幾成血、step 戒指每接上一次加多少倍率、coin 硬幣猜中 3 連／4 連以上加多少、miss 猜錯扣多少、ear 耳環一場能用幾次 */
+    /* 首飾：jar 小墜子最多存幾成血、step 戒指每接上一次加多少倍率、coin 硬幣猜中 3 連／4 連以上加多少、miss 猜錯扣多少、ear 耳環一場能用幾次 */
     gem: { jar: 0.3, step: 0.25, coin: { 3: 0.3, 4: 1 }, miss: 0.5, ear: 1 },
   };
   /* t：效果。r：各連線長度的個別倍率（3／4／5 連） */
@@ -1138,7 +1139,7 @@ const G = (() => {
   const WHO = {
     thief:  { name: '盜賊', start: { sword: 3, dagger: 3, shield: 3, heart: 3, wild: 2 }, foe: 1.2, extra: 1 },
     knight: { name: '女騎士', start: CFG.start, foe: 1, extra: 0 },
-    priest: { name: '女祭司', start: { sword: 3, dagger: 3, shield: 3, heart: 3, wild: 1 }, foe: 1.25, extra: 1 },     // 目前只在首飾試玩版出現
+    priest: { name: '女祭司', start: { sword: 3, dagger: 3, shield: 3, heart: 3, wild: 1 }, foe: 1.25, extra: 1 },
   };
   const packAdd = (S, id) => { const a = { ...PACK[id].add }; for (const k in a) if (k !== 'wild') a[k] += WHO[S.who].extra; return a; };
   function newRun(seed, who = 'knight', map = false, gem = false) {
@@ -2048,13 +2049,13 @@ const GAME = { solo(G, BOOT) {
     clear: { knight: { t: '鏡盾到手了', p: '「裂成這樣，賣不了多少。」<br>「是妳打裂的。」' }, gargoyle: { t: '石像後面有一扇暗門', p: '「我就說這裡有東西。」<br>「妳剛剛明明說是死路。」' } },
     road: {},
   };
-  /* 首飾試玩用新主線：名稱和對不上的舊台詞換掉（文字在 tale.js） */
-  if (GEMS) { G.ZONE.splice(0, 3, ...TALE.zone); for (const k in TALE.name) ENEMY[k].name = TALE.name[k]; for (const k in TALE.rage) ENEMY[k].rage.t = TALE.rage[k]; for (const k in TALE.event) EVENT[k].desc = TALE.event[k]; }
-  const retell = (T, who) => !GEMS ? T : { ...T, road: {}, start: { ...T.start, ...TALE.start[who] }, clear: { ...T.clear, ...TALE.clear[who] } };
+  /* 新主線：名稱和對不上的舊台詞換掉（文字在 tale.js） */
+  { G.ZONE.splice(0, 3, ...TALE.zone); for (const k in TALE.name) ENEMY[k].name = TALE.name[k]; for (const k in TALE.rage) ENEMY[k].rage.t = TALE.rage[k]; for (const k in TALE.event) EVENT[k].desc = TALE.event[k]; }
+  const retell = (T, who) => ({ ...T, road: {}, start: { ...T.start, ...TALE.start[who] }, clear: { ...T.clear, ...TALE.clear[who] } });
   let SAY = SAYK, TK = TALK; const isT = () => !!S && S.who === 'thief', isP = () => !!S && S.who === 'priest', isK = () => !isT() && !isP(), own = t => isK() || scene === 'title' ? t : t.replace(/盾裡/g, isP() ? '懷錶裡' : '袋裡');
   const POSET = { n: 'idle', f: 'idle', l: 'idle', o: 'idle', g: 'idle', t: 'idle', a: 'attack', h: 'hurt', w: 'win', e: 'win', d: 'down' }, HERO = { thief: 't_', priest: 'p_' }, heroPic = (f, who = S && S.who) => HERO[who] ? `<img class="en kn" src="${IMG[HERO[who] + POSET[f]]}" alt="" draggable="false">` : ART.knight(f);
   function setHero() {
-    const w = isT() ? 'thief' : isP() ? 'priest' : 'knight', k = $('#knight'), lord = { thief: 'lb_', priest: 'lw_' }[w]; if (GEMS) $('#lord .lf').innerHTML = lord ? [...'nldw'].map(m => `<img class="en l-${m}" src="${IMG[lord + m]}" alt="" draggable="false">`).join('') : ART.lord();
+    const w = isT() ? 'thief' : isP() ? 'priest' : 'knight', k = $('#knight'), lord = { thief: 'lb_', priest: 'lw_' }[w]; $('#lord .lf').innerHTML = lord ? [...'nldw'].map(m => `<img class="en l-${m}" src="${IMG[lord + m]}" alt="" draggable="false">`).join('') : ART.lord();
     if (isP()) { const P = sayings(TALE.priestSay); SAY = P.say; TK = retell({ ...TALKT, start: P.start, elite: P.elite, clear: TALE.clear.priest }, 'priest'); } else { SAY = isT() ? SAYT : SAYK; TK = isT() ? retell(TALKT, 'thief') : retell(TALK, 'knight'); }
     if (k.dataset.who === w) return; k.dataset.who = w; k.innerHTML = HERO[w] ? [...'nflaghwod'].map(p => `<img class="en kn kp-${p}" src="${IMG[HERO[w] + POSET[p]]}" alt="" draggable="false">`).join('') : ART.knight();
   }
@@ -2707,7 +2708,7 @@ const GAME = { solo(G, BOOT) {
   const relCard = (id, i, extra = '', cls = '') => `<button class="card pick ${cls}">${num(i)}<span class="tag r3">${RELIC[id].boon ? '魔王之力' : '寶物'}</span><div class="seal">${ART.seal(id, RELIC[id].ch)}</div><h4>${RELIC[id].name}</h4><div class="d">${RELIC[id].desc}</div>${extra}</button>`;
   function resume(o) { seq++; busy = false; mode = null; S = o; setHero(); doorsUI(); }
   /* 起手：主力 × 附加，隨機三組 */
-  function begin(who = S && S.who || BOOT.who) { seq++; busy = false; mode = null; S = G.newRun(TEST && !window.SEED ? 7 : window.SEED || (Date.now() ^ Math.random() * 1e9) >>> 0, who, true, GEMS); setHero(); hush(); face('n'); $('#knight').classList.remove('low'); S.gem === undefined ? startUI(G.starts(S)) : room(); }
+  function begin(who = S && S.who || BOOT.who) { seq++; busy = false; mode = null; S = G.newRun(TEST && !window.SEED ? 7 : window.SEED || (Date.now() ^ Math.random() * 1e9) >>> 0, who, true, true); setHero(); hush(); face('n'); $('#knight').classList.remove('low'); S.gem === undefined ? startUI(G.starts(S)) : room(); }
   /* 劇情對話：一句一句點過去。說話的人亮起來，其他人變暗。魔王飄在拿著他的人旁邊，寫了［出現］才跑出來 */
   const CAST = { 女騎士: 'k', 盜賊: 't', 女祭司: 'p', 盾: 'k', 袋子: 't', 懷錶: 'p' }, LORDS = { 盾: 'l', 袋子: 'lb', 懷錶: 'lw' }, MOOD = { 笑: 'l', 想吃: 'd', 慌張: 'w' };
   const script = txt => txt.trim().split('\n').map(s => { const m = s.match(/^(.+?)：(.*?)(?:［(.+)］)?$/); return { who: m[1], t: m[2], fx: m[3] || '' }; });
@@ -2834,7 +2835,7 @@ const GAME = { solo(G, BOOT) {
   /* 輸了：最後三回合的帳，加一句建議 */
   const recap = () => `<div class="rc"><h3>最後 ${S.hist.length} 回合</h3><table><tr><th>回合</th><th>付出的血</th><th>連線</th><th>傷害</th><th>被打</th><th>剩下</th></tr>${S.hist.map(h => `<tr><td>${h.name === S.B.name ? '' : `<small>${h.name}</small>`}第 ${h.turn}</td><td class="r">${h.paid || '免費'}${h.paid > h.bet ? `<small>加注 ${h.paid - h.bet}</small>` : h.all ? '<small>全押</small>' : ''}</td><td>${h.top ? `${h.top} 連` : '沒連線'}</td><td>${h.dmg}</td><td class="r">${h.lost || '－'}</td><td>${h.hp}</td></tr>`).join('')}</table><p class="tip">${G.advice(S)}</p><p class="sum">整趟的血：押掉 <b>${S.stats.bet}</b>（加注占 ${S.stats.up}）　被打掉 <b>${S.stats.took}</b>　賺回 <b class="g">${S.stats.back}</b></p></div>`;
   function over(win) {
-    scene = 'over'; redraw = null; saved.set(''); hush(); P = []; A = []; const s = S.stats, at = G.place(S.step); ov(`<div class="hero${isK() ? '' : ' tf'}" data-f="${win ? 'w' : 'h'}" id="endk">${heroPic(win ? 'e' : 'd')}</div><div class="txt"><h1 style="font-size:60px">${win ? GEMS ? TALE.win[S.who].t : isT() ? '全部到手' : '契約解開了' : '血輸光了'}</h1><p>${win ? GEMS ? TALE.win[S.who].p : isT() ? '袋子快滿出來了，只剩一個麻煩賣不掉。<br>「……你怎麼還在？」「住習慣了。」' : '盾牌空了，輕得有點不習慣。<br>「……你怎麼還在？」「本王行李多，搬家要時間。」' : `倒在${CHAP(at.z)}第 ${at.i + 1} 站，${S.B.name}面前。<br>${isP() ? '「對不起，我走不動了……」「沒關係，先休息一下。」' : isT() ? '「東西散了一地……」「先撿本王。」' : '「就差一把……」「你每次都這樣說。」'}`}</p><div class="stats"><div><b>${s.hit}</b>最大一擊</div><div><b>${x(s.odds)}</b>最高賠率</div><div><b>${s.jack}</b>五連次數</div>${win ? `<div><b>${s.bet}</b>總共押了</div>` : ''}<div><b>${s.all}</b>全押次數</div>${isP() ? `<div><b>${S.blesses || 0}</b>感化次數</div>` : isT() ? `<div><b>${S.swaps || 0}</b>換手次數</div>` : `<div><b>${S.posts || 0}</b>守欄次數</div>`}</div>${win ? '' : recap()}<div class="row rs">${S.gem ? `<div class="seal" data-tip="j:${S.gem}">${ART.icon(GEM[S.gem].ic)}</div>` : ''}${S.relics.map(r => `<div class="seal" data-tip="r:${r}">${ART.seal(r, RELIC[r].ch)}</div>`).join('')}</div>${goBtn(win ? '再走一趟' : '再來一輪')}<button class="btn" id="bHome" style="height:40px;font-size:17px">換人玩</button></div>`, 1); onPick(() => begin()); $('#bHome').onclick = HOME.back;
+    scene = 'over'; redraw = null; saved.set(''); hush(); P = []; A = []; const s = S.stats, at = G.place(S.step); ov(`<div class="hero${isK() ? '' : ' tf'}" data-f="${win ? 'w' : 'h'}" id="endk">${heroPic(win ? 'e' : 'd')}</div><div class="txt"><h1 style="font-size:60px">${win ? TALE.win[S.who].t : '血輸光了'}</h1><p>${win ? TALE.win[S.who].p : `倒在${CHAP(at.z)}第 ${at.i + 1} 站，${S.B.name}面前。<br>${isP() ? '「對不起，我走不動了……」「沒關係，先休息一下。」' : isT() ? '「東西散了一地……」「先撿本王。」' : '「就差一把……」「你每次都這樣說。」'}`}</p><div class="stats"><div><b>${s.hit}</b>最大一擊</div><div><b>${x(s.odds)}</b>最高賠率</div><div><b>${s.jack}</b>五連次數</div>${win ? `<div><b>${s.bet}</b>總共押了</div>` : ''}<div><b>${s.all}</b>全押次數</div>${isP() ? `<div><b>${S.blesses || 0}</b>感化次數</div>` : isT() ? `<div><b>${S.swaps || 0}</b>換手次數</div>` : `<div><b>${S.posts || 0}</b>守欄次數</div>`}</div>${win ? '' : recap()}<div class="row rs">${S.gem ? `<div class="seal" data-tip="j:${S.gem}">${ART.icon(GEM[S.gem].ic)}</div>` : ''}${S.relics.map(r => `<div class="seal" data-tip="r:${r}">${ART.seal(r, RELIC[r].ch)}</div>`).join('')}</div>${goBtn(win ? '再走一趟' : '再來一輪')}<button class="btn" id="bHome" style="height:40px;font-size:17px">換人玩</button></div>`, 1); onPick(() => begin()); $('#bHome').onclick = HOME.back;
   }
 
   /* ===== 輸入 ===== */
@@ -3629,19 +3630,21 @@ const GAME = { solo(G, BOOT) {
 } };
 </script>
 <script>
-/* 首頁：三個入口直接進遊戲。女騎士、盜賊各有自己的存檔，合作打一場頭目、不存檔。
-   RULES、GAME 由 tools/build.cjs 組好；網址加 #knight、#thief、#team 可以直接進去 */
-const GEMS = /[?&]gem\b/.test(location.search);      // 首飾試玩：網址加 ?gem（gem.html 會轉過來）
-const SLOT = (k => ({ knight: k, thief: k + '_thief', priest: k + '_priest' }))('bet_run' + (GEMS ? '_gem' : ''));      // 試玩版的進度都另外存。女騎士沿用舊的存檔位置，線上玩家的進度才接得上
-/* 大地圖還是試玩時，進度另外存在 _map。換成正式版後搬過來接著玩；原本那格有進度就留一份在 _old */
-if (!/[?&](test|quiet)\b/.test(location.search)) try { for (const g of ['', '_gem']) for (const w of ['', '_thief', '_priest']) { const a = 'slot3mix_bet_run_map' + g + w, b = 'slot3mix_bet_run' + g + w, v = localStorage.getItem(a); if (v === null) continue; if (v) { const o = localStorage.getItem(b); if (o) localStorage.setItem(b + '_old', o); localStorage.setItem(b, v); } localStorage.removeItem(a); } } catch (e) {}
+/* 首頁：四個入口直接進遊戲。三位角色各有自己的存檔，合作打一場頭目、不存檔。
+   RULES、GAME 由 tools/build.cjs 組好；網址加 #knight、#thief、#priest、#team 可以直接進去 */
+const SLOT = { knight: 'bet_run', thief: 'bet_run_thief', priest: 'bet_run_priest' };      // 女騎士沿用舊的存檔位置，線上玩家的進度才接得上
+/* 以前試玩版的進度另外存（大地圖 _map、首飾 _gem），換成正式版後搬過來。兩邊都有進度就接走得比較遠的，另一份留在 _old */
+if (!/[?&](test|quiet)\b/.test(location.search)) try {
+  const P = 'slot3mix_bet_run', far = v => { const S = RULES.solo.load(v || ''); return S ? S.step : -1; };
+  for (const t of ['_map', '_map_gem', '_gem']) for (const w of ['', '_thief', '_priest']) { const a = P + t + w, b = P + w, v = localStorage.getItem(a); if (v === null) continue; const o = localStorage.getItem(b), use = far(v) >= far(o); if (v && o) localStorage.setItem(b + '_old', use ? o : v); if (v && use) localStorage.setItem(b, v); localStorage.removeItem(a); }
+} catch (e) {}
 const HOME = (() => {
   const $ = s => document.querySelector(s), QUIET = /[?&](test|quiet)\b/.test(location.search), read = k => { try { return localStorage.getItem('slot3mix_' + k) || ''; } catch (e) { return ''; } };
   const old = who => { const S = QUIET ? null : RULES.solo.load(read(SLOT[who])); return S && RULES.solo.adopt(S); }, at = S => { const p = RULES.solo.place(S.step); return `第${'一二三'[p.z]}章　第 ${p.i + 1} 站`; }, pic = n => `<img src="${IMG[n]}" alt="" draggable="false">`;
   const MODES = [
     { id: 'knight', name: '女騎士', tag: '守欄', art: pic('k_idle'), desc: '每場戰鬥一次，讓一欄的連線加倍。<br>第一次玩，從這裡開始。' },
     { id: 'thief', name: '盜賊', tag: '換手', art: pic('t_idle'), desc: '每場戰鬥一次，交換任意兩格。<br>敵人的血比較多。' },
-    ...(GEMS ? [{ id: 'priest', name: '女祭司', tag: '感化', art: pic('p_idle'), desc: '每場戰鬥一次，點一格，上下左右都變一樣。<br>敵人的血更多。' }] : []),
+    { id: 'priest', name: '女祭司', tag: '感化', art: pic('p_idle'), desc: '每場一次，點一格，周圍都變一樣。<br>敵人的血更多。' },
     { id: 'team', name: '合作', tag: '合體技', art: pic('k_idle') + pic('t_idle'), desc: '兩人同場，打一場頭目。<br>連線跨過兩人，就能發動合體技。' },
   ];
   let gone = false;

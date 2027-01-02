@@ -53,7 +53,7 @@
 /* 商店：卡片多了一行「每滴平均」，離開鈕移到右上角才放得下 */
 .pic #ov.shop{gap:10px;padding:6px 10px}.pic #ov.shop .skip{position:absolute;right:14px;top:10px}.pic #ov.shop .card.sm{min-height:212px;padding-top:6px}.pic #ov.shop .card.sm .df{line-height:1.45}
 .pic #ov .row.tight{margin:-8px 0}
-/* 首飾（試玩，網址加 ?gem）：背包上面一列，耳環的「換」在每欄左下 */
+/* 首飾：背包上面一列，耳環的「換」在每欄左下 */
 #gem{display:none}#gem.on{display:flex;align-items:center;gap:10px;min-height:44px;background:#1d1b40f0;border:1px solid #d8b36a88;border-radius:8px;padding:3px 8px;box-sizing:border-box;color:#f3ecdc}#gem.hot{border-color:#ffd45a;box-shadow:0 0 8px #ffd45a66}
 #gem div{display:flex;align-items:center;gap:6px;cursor:help;flex:none}#gem .ic{width:34px;height:34px;object-fit:contain}#gem div b{font:900 15px/20px "Microsoft JhengHei";color:#e6bd62}#gem p{margin:0;flex:1;display:flex;justify-content:flex-end;align-items:center;gap:6px;font:700 15px/20px "Microsoft JhengHei";white-space:nowrap}#gem p b{color:#ffd45a}#gem kbd{margin-left:6px;font:700 13px var(--num);background:#17142e;color:#e6bd62;border:1px solid #d8b36a88;border-radius:5px;padding:1px 7px}
 #gem button{height:36px;border-radius:7px;border:1px solid #d8b36a;background:#3a3470;color:#fff;font:900 14px/16px "Microsoft JhengHei";padding:0 9px;cursor:pointer}#gem button em{display:block;font:700 13px/14px var(--num);font-style:normal;color:#ffd45a}#gem button:hover:not([disabled]){background:#4f479a}#gem button.on{background:#ffd45a;color:#17142e}#gem button.on em{color:#7a3a00}#stage.atlas #gem{position:absolute;left:408px;bottom:0;width:max-content;pointer-events:auto}#stage.atlas #gem p{display:none}

@@ -4,10 +4,10 @@
 
 目前是驗證手感的原型。單檔 HTML，直接雙擊 `index.html` 就能玩，或開[公開網頁](https://king58235-commits.github.io/Slot-Knight/)。
 
-- `index.html`：正式版。首頁三個入口：女騎士、盜賊、合作（網址加 `#knight`、`#thief`、`#team` 可以直接進去）
+- `index.html`：正式版。首頁四個入口：女騎士、盜賊、女祭司、合作（網址加 `#knight`、`#thief`、`#priest`、`#team` 可以直接進去）
 - `bet-classic.html`：上一版首頁，下注三章版（`src/bet/`），規則和存檔都獨立
 - `classic.html`：更早的五格舊版，規則和存檔都獨立
-- `bet.html`、`mix.html`、`trial.html`、`team.html`：以前的檔名，只會轉到 `index.html`
+- `bet.html`、`mix.html`、`trial.html`、`map.html`、`gem.html`、`team.html`：以前的檔名，只會轉到 `index.html`
 
 程式怎麼分：首頁 `src/home/`，單人（女騎士、盜賊）`src/deep/`，合作 `src/team/`，切入演出 `src/deep/cut.js`、聲音和部分樣式 `src/mix/` 共用。`node tools/build.cjs` 把它們合成一頁：兩套規則各自包在 `RULES`，畫面包在 `GAME`，選好入口才啟動；回首頁是整頁重開（`HOME.back`）。女騎士和盜賊各存一份進度（`SLOT`），女騎士沿用舊位置，以前的存檔接得上。
 
@@ -56,8 +56,8 @@
 - 精英血 ×1.5、攻擊 ×1.1（再乘各章的 `foeAtk`；不然一直打精英最好）；營火的「複製」換成「強化」，選一種收藏，這一趟賠率 +25%（`forge`）。
 - 測試 `node tools/map-test.cjs`、模擬 `WHO=knight ROUTE=smart node tools/deep-sim.cjs 160`（`ROUTE`＝smart／elite／avoid／rand，`CAMP`＝smart／sleep／forge，`MP='eliteAtk=1.5'` 試參數）。目標：看狀況選路不輸給一直打精英，一直躲明顯比較低（`MAP=0` 是以前的二選一，可以對照）。改了角色能力要重跑。
 
-## 首飾（試玩，還沒換成正式版）
-開 `gem.html`，或網址加 `?gem`（一樣走大地圖）。進度另外存，正式版規則不變。開局順序：寶物房劇情 → 選首飾（`gems`、`wear`）→ 她的個人開場 → 選武器（沒有附加）。劇情各播一次，看過就直接選。
+## 首飾
+開局順序：寶物房劇情 → 選首飾（`gems`、`wear`）→ 她的個人開場 → 選武器（沒有附加）。劇情各播一次，看過就直接選。
 
 - 劇情文字全部在 `src/deep/tale.js`，一行一句「誰：說什麼」，改字只要改這個檔再重新建置。魔王的圖是 `assets/raw/l_*`（盾）、`lb_*`（袋子）、`lw_*`（懷錶），提示詞在 `assets/prompt_tale.txt`。取代舊台詞的敵人名稱、章節名、結局也在裡面；路上的對話還沒重寫，先不顯示。畫面是 `ui.js` 的 `tale`、`room`、`gemUI`、`garden`。
 - 規則在 `src/deep/engine.js` 的 `GEM` 和 `CFG.gem`：`shed` 羽毛耳環、`gemRing` 戒指、`guess` 舊硬幣、`jar` 小墜子。畫面是 `ui.js` 的 `gemBar`（背包上面那一列）。圖示 `assets/raw/i_g_*.png`，用 `python tools/deep-art.py i_g_ear` 轉檔。
@@ -65,7 +65,7 @@
 - 首飾只放小東西，立繪不畫。
 - 測試 `node tools/gem-test.cjs`、模擬 `GEM=ear WHO=knight node tools/deep-sim.cjs 200`（`GEM`＝ear／ring／coin／drop／none，`USE=bad` 亂用，`GP='step=0.3'` 試參數）。目標：會用比亂用高 3 個百分點以上，`BET=small` 和 `BET=allin` 都要明顯比較低。
 
-### 女祭司（只在首飾試玩版）
+### 女祭司
 - 感化：一場一次，點一格，上下左右都變成跟它一樣，只有這回合（`bless`、`unbless`、`blessMap`，次數 `CFG.blessUse`）。幸運草、聖光封印、石化的格子不會變。按 T，每一格先顯示變完的傷害；重丟前可以反悔。
 - 強度：敵人血 ×1.25（`WHO.priest.foe`）。賠率改過的話要重調：`WHO=priest TH=human node tools/deep-sim.cjs 200`，和盜賊、女騎士比，平均差距在 5 個百分點內。
 - 圖是 `assets/raw/p_*.png`，提示詞 `assets/prompt_priest.txt`。戰鬥台詞在 `tale.js` 的 `priestSay`，一行一組「時機：她說的／魔王說的」。
@@ -78,7 +78,7 @@
 - 測試 `node tools/team-test.cjs`、模擬 `TH=human node tools/team-sim.cjs 500`（`GD=0` 不守欄、`CUT=3` 盜賊管三欄、`BET=small`、`ATK=1.2` 攻擊倍數）。
 
 ## 手機和平板
-`src/home/view.js`（轉向、全螢幕、長按、教學用字）和 `src/home/view.css`（放大），三個入口共用。電腦不受影響；網址加 `?phone` 可以在電腦上當成手機看。
+`src/home/view.js`（轉向、全螢幕、長按、教學用字）和 `src/home/view.css`（放大），四個入口共用。電腦不受影響；網址加 `?phone` 可以在電腦上當成手機看。
 
 - 一律橫向：Android 點入口時進全螢幕並鎖橫向；iPhone 不能鎖，直拿時把整個畫面轉 90 度。算位置一律用 `VIEW.rect`，不要直接用 `getBoundingClientRect`，轉向後會錯。
 - `body.touch` 是觸控裝置，`body.small` 是畫面縮到八成以下的手機，放大只寫在 `.small`。盤面和敵人的位置不要動，特效座標寫死在 1280×720。

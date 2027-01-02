@@ -10,8 +10,8 @@ function walk(S, ds) {
   if (ROUTE === 'rand') return ds[Math.floor(S.rng() * ds.length)]; const m = S.map, hp = S.hp / S.maxHp, y0 = m.path.length, pt = (t, y) => t === 'e' ? ROUTE === 'elite' ? 20 : ROUTE === 'avoid' ? -20 : y > y0 || hp > .6 ? 3 : -4 : t === 'shop' ? S.gold + (y - y0) * 1.5 >= 4 ? 2.5 : 0 : t === 'rest' ? hp < .6 ? 3 : 1.5 : t === 'ev' ? 1.2 : 1;
   const go = (y, c) => pt(m.rows[y][c], y) + Math.max(0, ...((m.to[y] || {})[c] || []).map(t => go(y + 1, t)).concat(m.to[y] ? [] : 0)); return ds.slice().sort((a, b) => go(y0, b.c) - go(y0, a.c))[0];
 }
-// 首飾：GEM=ear／ring／coin／drop 固定帶那一件，GEM=none 什麼都不帶（也沒有附加）。USE=bad 亂用：耳環隨便換一欄、戒指照平常押、硬幣亂猜；參數 GP='step=0.3;ear=2'
-kv(process.env.GP, (k, v) => G.CFG.gem[k] = v); const GEM = process.env.GEM || '', GOOD = process.env.USE !== 'bad', ri = n => Math.floor(Math.random() * n);
+// 首飾：預設每局隨機帶一件，GEM=ear／ring／coin／drop 固定帶那一件，GEM=none 什麼都不帶（也沒有附加），GEM=off 以前的附加規則。USE=bad 亂用：耳環隨便換一欄、戒指照平常押、硬幣亂猜；參數 GP='step=0.3;ear=2'
+kv(process.env.GP, (k, v) => G.CFG.gem[k] = v); const GEM = { off: '' }[process.env.GEM] ?? (process.env.GEM || 'any'), GOOD = process.env.USE !== 'bad', ri = n => Math.floor(Math.random() * n);
 const WEAPON = ['sword', 'dagger', 'bomb', 'skull', 'diamond'], n = +process.argv[2] || 300, only = process.argv[3], off = +process.argv[4] || 0;
 const C = (S, k) => G.count(S, k), arms = S => WEAPON.reduce((a, k) => a + C(S, k), 0), main = S => WEAPON.slice().sort((a, b) => C(S, b) - C(S, a))[0], kinds = S => WEAPON.filter(k => C(S, k)).length;
 /* start：起手偏好（主力）。want：這件收藏有多想要，0 以下不拿。trim：想丟的順序 */
@@ -80,7 +80,7 @@ function turn(S, st) {
   if (!G.resolve(S).lines.length) use('magnet'); const r = G.resolve(S); st.turns++; st.miss += !r.lines.length; for (const k of r.moves) st.use[k] = (st.use[k] || 0) + 1; { const z = zs[S.B.z], h = S.B.cells.filter((c, i) => !c && Math.floor(i / 3) !== S.B.jam).length; z[0]++; z[1] += h > 0; z[2] += h; z[3] += !G.thiefNo(S); } thief(S, st); guard(S, st); pray(S, st); if (process.env.BET === 'allin') { const q = G.resolve(S); if (!q.kill && !q.stop && S.hp + q.heal <= G.foeAtk(S) - q.block) use('potion'); } return G.strike(S);
 }
 function run(seed, p, st) {
-  const S = G.newRun(seed, process.env.WHO || 'thief', process.env.MAP !== '0', !!GEM); { const o = G.starts(S), at = x => { const i = (p.start || []).indexOf(x.core); return i < 0 ? 99 : i; }, c = p.start ? o.slice().sort((a, b) => at(a) - at(b))[0] : o[Math.floor(S.rng() * 3)]; if (GEM) G.wear(S, GEM === 'none' ? 'ring' : GEM); G.begin(S, c); if (GEM === 'none') S.gem = 'x'; }
+  const S = G.newRun(seed, process.env.WHO || 'thief', process.env.MAP !== '0', !!GEM); { const o = G.starts(S), at = x => { const i = (p.start || []).indexOf(x.core); return i < 0 ? 99 : i; }, c = p.start ? o.slice().sort((a, b) => at(a) - at(b))[0] : o[Math.floor(S.rng() * 3)]; if (GEM) G.wear(S, GEM === 'none' ? 'ring' : GEM === 'any' ? G.gems(S)[0] : GEM); G.begin(S, c); if (GEM === 'none') S.gem = 'x'; }
   const best = a => a.map(k => [p.want(S, k), k]).filter(x => x[0] > 0 && G.room2(S, x[1])).sort((x, y) => y[0] - x[0])[0], trim = () => { const k = p.trim.find(k => C(S, k) > (k === 'heart' ? 1 : 0)); if (k) G.removeSym(S, k); }, item = id => { if (!G.full(S)) S.items.push(id); };
   for (;;) {
     const ds = G.doors(S); let d = ds[Math.floor(S.rng() * ds.length)]; if (ds[0].type === 'shop') d = S.gold >= 4 && S.hp > S.maxHp * .45 ? ds[0] : ds[1]; if (ds.some(x => x.elite) && S.hp < S.maxHp * .6) d = ds.find(x => !x.elite); if (S.map) { d = walk(S, ds); d = G.walk(S, d); st.ev += d.type === 'event'; if (d.ambush) { st.amb++; if (S.hp < S.maxHp * .4 && G.flee(S, d)) { G.advance(S); continue; } } const k = d.elite ? 'e' : d.key && d.type === 'fight' ? d.boss ? 'b' : 'n' : d.type; st.seen[k] = (st.seen[k] || 0) + 1; } drink(S, .45);
