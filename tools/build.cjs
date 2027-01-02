@@ -12,7 +12,15 @@ page('bet-classic.html', '盾裡住著魔王', ['bet/engine.js', 'talk.js', 'art
 /* 正式版：首頁三個入口（src/home）＋單人（src/deep，女騎士和盜賊）＋合作（src/team），合成一頁。
    兩套規則各自包起來，畫面等選好才啟動；合作專用的樣式平常關著，進合作才打開 */
 const rules = d => `(() => {\n${r(d + '/engine.js')}\nreturn G; })()`, ui = d => `(G, BOOT) {\n${r(d + '/ui.js')}\n}`;
-page('index.html', '盾裡住著魔王', ['talk.js', 'art.js', 'mix/audio.js', 'deep/cut.js', { code: `const RULES = { solo: ${rules('deep')}, team: ${rules('team')} };\nconst GAME = { solo${ui('deep')}, team${ui('team')} };\n` }, 'home/home.js'],
-  [...css, 'bet/style.css', 'mix/style.css', 'deep/style.css', 'home/style.css'], null, pics('deep/img'), `<style id="css-team" media="not all">\n${r('team/style.css')}</style>\n`);
+page('index.html', '盾裡住著魔王', ['talk.js', 'art.js', 'mix/audio.js', 'deep/cut.js', 'home/view.js', { code: `const RULES = { solo: ${rules('deep')}, team: ${rules('team')} };\nconst GAME = { solo${ui('deep')}, team${ui('team')} };\n` }, 'home/home.js'],
+  [...css, 'bet/style.css', 'mix/style.css', 'deep/style.css', 'home/style.css', 'home/view.css'], null, pics('deep/img'), `<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="盾裡住著魔王">
+<meta name="theme-color" content="#1b1a30">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style id="css-team" media="not all">\n${r('team/style.css')}</style>\n`);
 // 以前的檔名留轉址，讓舊連結還能用
 for (const [old, to] of [['bet.html', ''], ['mix.html', ''], ['trial.html', ''], ['team.html', '#team']]) fs.writeFileSync(path.join(__dirname, '..', old), `<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n<meta charset="utf-8">\n<title>盾裡住著魔王</title>\n<script>location.replace('index.html' + location.search + ${to ? `'${to}'` : 'location.hash'})</script>\n</head>\n<body><a href="index.html${to}">前往遊戲</a></body>\n</html>\n`);

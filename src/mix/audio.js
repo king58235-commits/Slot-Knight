@@ -4,7 +4,7 @@ const Snd = (() => {
   let ac = null, out = null, noise = null, on = true, rise = null;
   const silent = /[?&](test|quiet)\b/.test(location.search);
   function init() {
-    if (silent || ac) { if (ac && ac.state === 'suspended') ac.resume(); return; }
+    if (silent || ac) { if (ac && ac.state !== 'running') ac.resume(); return; }
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 6;
@@ -12,6 +12,7 @@ const Snd = (() => {
       noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     } catch (e) { ac = null; }
   }
+  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });      // 手機切到別的程式時不要繼續出聲
   const ok = () => ac && on;
   /* 左右方位：停輪從左排到右，pan 為 −1～1，只影響接下來這一個音效 */
   let pan = 0; const dest = () => { if (!pan || !ac.createStereoPanner) return out; const p = ac.createStereoPanner(); p.pan.value = pan; p.connect(out); return p; };

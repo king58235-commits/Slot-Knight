@@ -46,6 +46,15 @@
 - 合體技切入畫面是 `ui.js` 的 `bond`。
 - 測試 `node tools/team-test.cjs`、模擬 `TH=human node tools/team-sim.cjs 500`（`GD=0` 不守欄、`CUT=3` 盜賊管三欄、`BET=small`、`ATK=1.2` 攻擊倍數）。
 
+## 手機和平板
+`src/home/view.js`（轉向、全螢幕、長按、教學用字）和 `src/home/view.css`（放大），三個入口共用。電腦不受影響；網址加 `?phone` 可以在電腦上當成手機看。
+
+- 一律橫向：Android 點入口時進全螢幕並鎖橫向；iPhone 不能鎖，直拿時把整個畫面轉 90 度。算位置一律用 `VIEW.rect`，不要直接用 `getBoundingClientRect`，轉向後會錯。
+- `body.touch` 是觸控裝置，`body.small` 是畫面縮到八成以下的手機，放大只寫在 `.small`。盤面和敵人的位置不要動，特效座標寫死在 1280×720。
+- 長按有 `data-tip` 的東西看說明，放開不算按下。上排小按鈕收進「選單」（`home.js` 的 `menu`）。
+- 教學文字提到按鍵時，要在 `VIEW` 的 `WORDS` 補手機的說法，`node tools/view-test.cjs` 會抓漏。
+- iPhone 要全螢幕得「加入主畫面」，用 `app.webmanifest`、`icon.png`；那裡的進度和瀏覽器分開存。
+
 ## 上一版首頁：下注三章版（`bet-classic.html`）
 用血當籌碼的版本，三章 24 站，和 `classic.html` 各自獨立。
 
@@ -109,4 +118,4 @@ node tools/sim.cjs 60 smart 0   # 勝率模擬；局數、玩家類型、起始�
 網址參數：`?test` 靜音＋跳過演出、`?quiet` 靜音＋正常演出，兩者都不會寫入設定，也不讀寫存檔。
 
 ## 刻意沒做
-局外成長、多種起始配置、消耗品、格子背包、BGM、手把、手機版面。手感過關再加。
+局外成長、多種起始配置、消耗品、格子背包、BGM、手把。手感過關再加。

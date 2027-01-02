@@ -1,0 +1,1 @@
+{ "name": "盾裡住著魔王", "short_name": "盾裡住著魔王", "start_url": "index.html", "display": "fullscreen", "orientation": "landscape", "background_color": "#1b1a30", "theme_color": "#1b1a30", "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }] }

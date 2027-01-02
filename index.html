@@ -303,7 +303,50 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 .mode h2{margin:4px 0 4px;font:900 30px/1.3 "Microsoft JhengHei"}.mode h2 em{font-style:normal;font-size:19px;color:#ffd45a}.mode .ds{font:400 17px/1.55 "Microsoft JhengHei";color:#dcd8ef}
 .mode .in>b{margin-top:auto;min-width:220px;padding:0 20px;font:700 20px/42px "Microsoft JhengHei";border-radius:8px;background:#2f2a63;border:1px solid #d8b36a}.mode .in:hover>b{background:#a3182f}
 .mode .re{border:0;background:none;color:#cfc8ea;font:400 16px/24px "Microsoft JhengHei";text-decoration:underline;cursor:pointer}.mode .re:hover{color:#fff}
+/* ===== 手機和平板（src/home/view.js）。touch：觸控裝置，small：畫面縮得很小的手機，字和按鈕要放大 ===== */
+body{position:fixed;inset:0}
+body.touch,.touch #stage{touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.pic.touch kbd,.pic.touch .card .num,.touch #home .mode .in>i,.touch #top>b,.touch #tSpd,.touch #tShk,.touch #tSnd{display:none}
+.touch #tHome{font-size:21px;height:44px;padding:0 24px;border-radius:10px;border:1px solid #d8b36a88;position:relative}.touch #tHome::after{content:"";position:absolute;inset:-4px -20px -16px -24px}
+/* 選單 */
+#pad{position:absolute;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:#0b081ccc}#pad.on{display:flex}
+#pad .in{width:760px;padding:26px 30px 24px;border:2px solid #d8b36a;border-radius:14px;background:#1b1840;color:#fff;text-align:center}
+#pad h2{font-size:32px;margin-bottom:18px}#pad .gs{display:grid;grid-template-columns:1fr 1fr;gap:14px}#pad button{height:84px;border-radius:10px;background:#2f2a63;border:1px solid #d8b36a88;font:700 27px "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:#fff}#pad button b{color:#ffd45a;margin-left:12px}#pad button.w{grid-column:1/-1}#pad button.r{background:#5b1c30}
+#pad p{margin-top:16px;font-size:21px;line-height:1.5;color:#dcd8ef}
+/* 小螢幕：字放大、按鈕加高。位置盡量不動，特效的座標才對得上 */
+.small #top{height:54px}.small #path i{width:32px;height:32px;font-size:17px;line-height:28px}.small #path b{font-size:22px}.small #pow{font-size:20px}.small #gold{font-size:28px}
+.small .holds .hold{height:44px;margin-top:-3px;font-size:21px}.small #posts:not(:empty)~.holds .hold{padding-right:52px}
+.small #posts button{width:56px;height:44px;top:274px;margin-left:-22px;font-size:23px;line-height:42px;border-width:2px}
+.small #side em{height:26px;top:240px;font-size:17px;line-height:26px}
+.small #hand{top:606px}.small #hand p{font-size:17px;line-height:26px}.small #bHand{height:74px;font-size:22px}
+.small #act{top:645px;height:66px}.small #act button{height:66px;font-size:20px}.small #act .stake b{font-size:30px}.small #act #bSpin,.small #act #bGo,.small #act #bUp{font-size:22px}
+.small #lord>i{font-size:17px}.small #rage{height:26px}.small #rage b{font-size:16px;line-height:24px}.small #lsay{font-size:16.5px;line-height:1.3;margin-top:5px;padding:4px 6px}
+.small #sidebar{transform:scale(1.18);transform-origin:100% 0}.small #pay{transform:scale(1.15);transform-origin:0 0}
+.small #coach{font-size:21px;padding:8px 14px;line-height:1.42}.small #ksay p{font-size:21px}.small #bag .slot{height:62px}.small #bag .slot i{font-size:18px}
+.small #ehp .bar em,.small #fname h2{font-size:21px}.small #intent,.small #note{font-size:20px}
+.small #pre span{font-size:23px}.small #pre small{font-size:17px}.small #pre .hint{font-size:19px}
+.small #tip{max-width:380px;font-size:21px;padding:12px 16px}.small #tip b{font-size:23px}
+.small #grid button b,.small #grid button em{font-size:18px;line-height:22px}
+/* 選卡、商店、事件、結算 */
+.small #ov h2{font-size:38px}.small #ov p{font-size:22px;line-height:1.5}.small .card h4{font-size:26px}.small .card div.d{font-size:20px;line-height:1.4}.small .card.sm h4{font-size:21px}.small .card.sm div.d{font-size:17px}
+.pic.small #ov .card div.d p.cap{font-size:18px}.small #ov .btn{min-height:60px;font-size:23px}
+.small #home h1{margin-top:14px}.small #home>p{font-size:22px;margin:2px 0 10px}.small #home>small{display:block;margin:-8px 0 8px;font-size:19px;color:#ffe08a}.small .mode .ds{font-size:20px;line-height:1.4}.small .mode h2{font-size:33px}.small .mode h2 em{font-size:22px}.small .mode .in>b{font-size:24px;line-height:50px}.small .mode .re{font-size:21px;line-height:34px;padding:0 20px}
+.small #pay{left:432px}.small #ehp{left:676px;width:274px}.small #fname{left:688px}.small .ev #fname{left:640px}
+.small #note{left:972px;width:296px}.small #note .ln,.small #note .rule{font-size:18px;line-height:1.42}.small #bHome{height:60px!important;font-size:22px!important}
+.small #hand p{white-space:nowrap}.small .stats div{font-size:20px}.small .whos .d p{font-size:19px!important}
+.small #ov{gap:12px}.small #ov .dfn{display:none}.small .card.mid div.d{font-size:18px}.small .card .df{font-size:15.5px}.small .card .tw{font-size:18px}.small .card .tw b{font-size:20px}.small .card .cost{font-size:19px}.small .card .tag{font-size:16px}
+.pic.small #ov .card.sm div.d p.cap,.pic.small #ov .card.mid div.d p.cap{font-size:16px;line-height:1.3}.small .card.sm .df{font-size:14px}
+.small #ov.shop{gap:8px;padding:4px 10px}.small #ov.shop .skip{position:absolute;right:14px;top:8px;min-height:46px;height:46px;padding:0 30px}.small #ov.shop h2{font-size:32px;line-height:50px}.small #ov.shop .card.sm .ic{width:42px;height:42px}.small #ov.shop .card.sm .seal{width:46px;height:46px}.small #ov.shop .card.sm{min-height:200px;padding-top:4px;gap:3px}.small #ov.shop .card.sm div.d{font-size:16px;line-height:1.28}
+.pic.small #ov.split .txt{gap:14px}
 </style>
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="盾裡住著魔王">
+<meta name="theme-color" content="#1b1a30">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <style id="css-team" media="not all">
 
 /* ===== 組隊終局樣張：接在 deep/style.css 後面 ===== */
@@ -490,7 +533,7 @@ const Snd = (() => {
   let ac = null, out = null, noise = null, on = true, rise = null;
   const silent = /[?&](test|quiet)\b/.test(location.search);
   function init() {
-    if (silent || ac) { if (ac && ac.state === 'suspended') ac.resume(); return; }
+    if (silent || ac) { if (ac && ac.state !== 'running') ac.resume(); return; }
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)();
       const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 6;
@@ -498,6 +541,7 @@ const Snd = (() => {
       noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     } catch (e) { ac = null; }
   }
+  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });      // 手機切到別的程式時不要繼續出聲
   const ok = () => ac && on;
   /* 左右方位：停輪從左排到右，pan 為 −1～1，只影響接下來這一個音效 */
   let pan = 0; const dest = () => { if (!pan || !ac.createStereoPanner) return out; const p = ac.createStereoPanner(); p.pan.value = pan; p.connect(out); return p; };
@@ -607,6 +651,46 @@ const CUT = (() => {
     setTimeout(() => { if (me === id) { el.classList.remove('on'); el.innerHTML = ''; } }, T / rate());
   }
   return { show };
+})();
+</script>
+<script>
+/* 手機和平板：一律橫向、全螢幕、長按看說明、選單。首頁、單人、合作共用。
+   橫向分兩層：能鎖方向的（Android）進全螢幕後鎖橫向；不能鎖的（iPhone）直拿時把整個畫面轉 90 度。
+   網址加 ?phone 可以在電腦上當成手機看 */
+const VIEW = (() => {
+  const ask = q => { try { return matchMedia(q).matches; } catch (e) { return false; } };
+  const touch = /[?&]phone\b/.test(location.search) || ask('(hover:none) and (pointer:coarse)') || (navigator.maxTouchPoints > 0 && /Android|iPhone|iPad|iPod|Mobile/.test(navigator.userAgent));
+  const root = document.documentElement, stage = () => document.querySelector('#stage'), W = 1280, H = 720; let scale = 1, turned = false;
+  function fit() {
+    const b = document.body.getBoundingClientRect(), w = b.width, h = b.height; turned = touch && h > w; scale = turned ? Math.min(h / W, w / H) : Math.min(w / W, h / H);
+    stage().style.transform = `${turned ? 'rotate(90deg) ' : ''}scale(${scale}) translate(-50%,-50%)`; document.body.classList.toggle('touch', touch); document.body.classList.toggle('small', touch && scale < .8);
+  }
+  /* 元件在 1280×720 畫面裡的位置；畫面轉了 90 度也對得上 */
+  function rect(el) {
+    const q = el.getBoundingClientRect(), b = document.body.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    const [x, y, w, h] = turned ? [q.top - cy, cx - q.right, q.height, q.width] : [q.left - cx, q.top - cy, q.width, q.height]; return { x: x / scale + W / 2, y: y / scale + H / 2, w: w / scale, h: h / scale };
+  }
+  function place(tip, el) { const r = rect(el), w = tip.offsetWidth, h = tip.offsetHeight, up = r.y - h - 8; tip.style.left = Math.min(W - 8 - w, Math.max(8, r.x)) + 'px'; tip.style.top = Math.max(8, Math.min(H - 8 - h, up >= 50 ? up : r.y + r.h + 8)) + 'px'; }
+  /* 說明框：滑鼠移過去就顯示；手指長按顯示（放開不算按下），不是按鈕的東西點一下也行 */
+  function tips(show, hide) {
+    let last = -1e4, timer = 0, held = false, from = null; const now = () => performance.now(), box = e => e.target.closest && e.target.closest('[data-tip]');
+    document.addEventListener('mouseover', e => { if (now() - last > 1200) show(e.target); });
+    addEventListener('pointerdown', e => { held = false; clearTimeout(timer); if (e.pointerType === 'mouse') return; last = now(); hide(); from = [e.clientX, e.clientY]; if (box(e)) timer = setTimeout(() => { held = true; show(e.target); }, 380); }, true);
+    addEventListener('pointermove', e => { if (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 12) clearTimeout(timer); }, true);
+    for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { clearTimeout(timer); from = null; if (e.pointerType === 'mouse') return; last = now(); if (n === 'pointerup' && !held && box(e) && !e.target.closest('button,.reel')) show(e.target); }, true);
+    addEventListener('click', e => { if (held) { held = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  }
+  /* 全螢幕：要在手指按下的當下呼叫才有用 */
+  const canFull = () => !!(root.requestFullscreen && document.fullscreenEnabled), isFull = () => !!document.fullscreenElement;
+  async function full(on = true) { try { if (!on) return await document.exitFullscreen(); if (!isFull()) await root.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch (e) {} }
+  const installed = () => navigator.standalone === true || ask('(display-mode:standalone)') || ask('(display-mode:fullscreen)') && !isFull();
+  /* 教學裡的按鍵，在手機上換成螢幕上的按鈕 */
+  const WORDS = [['按 <b>1～4</b> 選要押幾滴血，再按<b>空白鍵</b>', '先選要押幾滴血，再按<b>丟出力量</b>'], ['按 <b>1～5</b> 留住整欄，再按 <b>R</b> 加注重丟；或按 <b>Enter</b> 收手', '點一下<b>欄位</b>就能留住，再按<b>重丟</b>；或直接<b>收手</b>'], ['按 <b>Enter</b> 收手', '按<b>收手</b>'],
+    ['還能按 <b>T</b> 反悔', '還能按右下角的<b>反悔</b>'], ['按 <b>T</b> 可以交換', '按右下角的<b>換兩格</b>，可以交換'], ['<b>T</b>：盜賊', '<b>換兩格</b>：盜賊'], ['按 <b>G</b>，或點欄位', '點欄位'], ['<b>G</b>：女騎士', '<b>守</b>：女騎士'], ['按 <b>S</b> 決定', '按右下角的<b>換位</b>，決定'], [/按 <b>[QWE]<\/b> 喝藥水/, '點下面的<b>藥水</b>來喝']];
+  const say = t => touch ? WORDS.reduce((s, [a, b]) => s.replace(a, b), t) : t;
+  addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit); document.addEventListener('fullscreenchange', fit);
+  if (touch) document.addEventListener('contextmenu', e => e.preventDefault());
+  return { touch, fit, rect, place, tips, full, canFull, isFull, installed, say, get turned() { return turned; }, get scale() { return scale; } };
 })();
 </script>
 <script>
@@ -1626,7 +1710,7 @@ const GAME = { solo(G, BOOT) {
     <div id="ov"></div><div id="heat"></div><div id="red"></div><div id="flash"></div><div id="big"></div><div id="ban"></div><div id="cut"></div><canvas id="fx" width="1280" height="720"></canvas><div id="tip"></div>`;
   const reels = [...document.querySelectorAll('.reel')], holds = [...document.querySelectorAll('.hold')], strip = i => reels[i].querySelector('.strip');
   setHero(); document.body.classList.add('pic'); for (const k in IMG) if (/^(u_|bg)/.test(k)) document.documentElement.style.setProperty('--' + k.replace('bg', 'pz'), `url(${IMG[k]})`);
-  let scale = 1; const fit = () => { scale = Math.min(innerWidth / 1280, innerHeight / 720); $('#stage').style.transform = `scale(${scale}) translate(-50%,-50%)`; }; addEventListener('resize', fit); fit();
+  VIEW.fit();
 
   /* ===== 粒子、震動、飛字（和三章版相同） ===== */
   const cx = $('#fx').getContext('2d'); let P = [], A = [], raf = 0, last = 0;
@@ -1792,7 +1876,7 @@ const GAME = { solo(G, BOOT) {
   const stakes = () => [...G.bets(S).map(n => ({ n, ok: G.canBet(S, n) })), { n: G.allIn(S), all: 1, ok: S.hp > 1 }];
   function controls() {
     const B = S.B, a = $('#act'), ch = B.phase === 'choose' && !busy; hand();
-    holds.forEach((h, i) => { h.disabled = !ch || i === B.jam; h.classList.toggle('on', held[i]); h.textContent = i === B.jam ? '石化' : held[i] ? `${i + 1} 已留` : `${i + 1} 留著`; reels[i].classList.toggle('held', held[i]); });
+    holds.forEach((h, i) => { h.disabled = !ch || i === B.jam; h.classList.toggle('on', held[i]); h.textContent = i === B.jam ? '石化' : (VIEW.touch ? '' : `${i + 1} `) + (held[i] ? '已留' : '留著'); reels[i].classList.toggle('held', held[i]); });
     $('#pot').innerHTML = B.spent ? `這場押了 <b>${B.spent}</b>` : ''; $('#stage').classList.toggle('allin', S.hp <= 1 && B.phase === 'choose');
     if (B.phase === 'choose') {
       const c = G.raiseCost(S), why = B.raises >= G.maxRaise(S) ? '這回合不能再加注' : c && !B.paid ? '免費的一把不能加注' : c && S.hp <= c ? '血不夠加注' : allHeld() ? '至少要重丟一欄' : '';
@@ -1804,7 +1888,7 @@ const GAME = { solo(G, BOOT) {
     a.innerHTML = st.map((s, i) => `<button class="stake ${i === pick ? 'on' : ''} ${s.all ? 'all' : ''}" ${s.ok && !busy ? '' : 'disabled'}><kbd>${i + 1}</kbd>${s.all ? '全押' : '押'}${S.relics.includes('ladder') && B.last && s.n > B.last ? '<i>貪杯</i>' : ''} <b>${s.n}</b></button>`).join('') + `<button class="btn" id="bSpin" ${busy ? 'disabled' : ''}>丟出力量 <kbd>空白</kbd></button>`;
     a.querySelectorAll('.stake').forEach((b, i) => b.onclick = () => choose(i)); $('#bSpin').onclick = spinBet;
   }
-  function coach(t) { $('#coach').innerHTML = own(t || ''); }
+  function coach(t) { $('#coach').innerHTML = VIEW.say(own(t || '')); }
   function teach() {
     const B = S.B; let t = ''; if (mode) return coach(mode.a < 0 ? '先點<b>第一格</b>。發亮的格子，換了會更好。' : '再點要<b>交換的另一格</b>。數字是換完後的結果。');
     if (B.phase === 'choose' && G.toll(S).length) return coach(`出招後，<b>${names(G.toll(S).map(i => B.cells[i].id))}</b> 會休息 ${CFG.thiefBack} 回合再回來。${B.swap.lock ? '' : '現在還能按 <b>T</b> 反悔。'}`);
@@ -2242,7 +2326,7 @@ const GAME = { solo(G, BOOT) {
     const svc = (ic, t, d, p) => i => `<button class="card pick sm">${num(i)}${ART.icon(ic)}<h4>${t}</h4><div class="d">${d}</div>${price(p)}</button>`;
     it.push({ h: svc('bomb', '移除收藏', '丟掉一件不要的，每間店一次。', rp), off: sh.removed || S.gold < rp || !G.canRemove(S), buy: () => pickSym('移除哪一件？', k => { G.removeSym(S, k); S.gold -= rp; S.removed++; sh.removed = 1; Snd.coin(); back(); }, back) });
     it.push({ h: svc('heart', '喝杯熱的', `回復 ${h} 滴血，每間店一次。`, P.heal), off: sh.healed || S.gold < P.heal || S.hp >= S.maxHp, buy: pay(P.heal, () => { sh.healed = 1; S.hp = Math.min(S.maxHp, S.hp + h); Snd.heal(); back(); }) });
-    const row = (a, k) => `<div class="row" style="gap:12px;max-width:832px">${a.map((o, i) => o.h(i + k)).join('')}</div>`; ov(`<h2>商店　還有 ${S.gold} 金幣</h2>${row(it.slice(0, 4), 0)}${row(it.slice(4), 4)}${skipBtn('離開')}`); document.querySelectorAll('#ov .pick').forEach((b, i) => { b.disabled = !!it[i].off; }); onPick(i => it[i].buy()); $('.skip').onclick = next;
+    const row = (a, k) => `<div class="row" style="gap:12px;max-width:832px">${a.map((o, i) => o.h(i + k)).join('')}</div>`; ov(`<h2>商店　還有 ${S.gold} 金幣</h2>${row(it.slice(0, 4), 0)}${row(it.slice(4), 4)}${skipBtn('離開')}`); $('#ov').classList.add('shop'); document.querySelectorAll('#ov .pick').forEach((b, i) => { b.disabled = !!it[i].off; }); onPick(i => it[i].buy()); $('.skip').onclick = next;
   }
   /* 事件：每個選項先付血，再照寫出來的機率開獎 */
   const gets = g => [g.gold && `${g.gold} 金幣`, g.hp && `${g.hp > 0 ? '回' : '扣'} ${G.evHp(S, Math.abs(g.hp))} 滴血`, g.max && `生命上限 +${g.max}`, g.item && '道具三選一', g.relic && '寶物三選一', g.remove && '移除一件收藏', g.copy && '複製一件收藏', g.add && Object.keys(g.add).map(k => `${SYM[k].name} ＋${g.add[k]}`).join('')].filter(Boolean).join('、');
@@ -2288,10 +2372,10 @@ const GAME = { solo(G, BOOT) {
   addEventListener('pointerdown', () => Snd.init(), true); document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.blur(); });
   reels.forEach((r, i) => r.onclick = () => scene === 'battle' && (busy ? skip = true : toggle(i))); holds.forEach((h, i) => h.onclick = () => toggle(i));
   HOME.button($('#tHome'), () => scene === 'battle'); $('#tSnd').onclick = () => { Snd.on = !Snd.on; store.set('snd', Snd.on ? 1 : 0); opts(); }; $('#tShk').onclick = () => { opt.shake = !opt.shake; store.set('shake', opt.shake ? 1 : 0); opts(); }; $('#tSpd').onclick = () => { opt.spd = opt.spd === 1 ? 1.5 : opt.spd === 1.5 ? 2 : 1; store.set('spd', opt.spd); opts(); };
-  document.addEventListener('mouseover', e => {
-    const t = e.target.closest('[data-tip]'), tip = $('#tip'); if (!t || busy && t.closest('#mach')) return hideTip(); const [a, b] = t.dataset.tip.split(':'), d = b ? a === 'k' ? b === 'calc' ? { name: '傷害怎麼算', desc: calcTip() } : { name: '整盤倍率', desc: mulTip() } : b === 'loot' ? { name: '休息中', desc: S.B.away.map(x => x.t).filter((t, i, a) => a.indexOf(t) === i).map(t => `${names(S.B.away.filter(x => x.t === t).map(x => x.c.id))}<br>再等 ${Math.max(1, t - S.B.turn + 1)} 回合`).join('<br>') } : a === 'g' ? { name: '不甘心', desc: '沒發動招式就會累積，完全沒中加得更多，重丟也算。滿了之後，下一次下注必中大的：發動招式，武器帶 4 件以上還會 4 連。' } : (a === 'i' ? ITEM : a === 'r' ? RELIC : a === 'm' ? MIX : SYM)[b] : SYM[a]; tip.innerHTML = `<b>${d.name}</b>${a === 'i' ? G.itemDesc(b, S ? G.zone(S) : 0) : a === 'm' ? d.desc() : d.desc}`; tip.style.display = 'block';
-    const q = t.getBoundingClientRect(), z = $('#stage').getBoundingClientRect(), px = (q.left - z.left) / scale, y = (q.top - z.top) / scale; tip.style.left = Math.min(1018, Math.max(8, px)) + 'px'; tip.style.top = (y > 130 ? y - tip.offsetHeight - 8 : y + q.height / scale + 8) + 'px';
-  });
+  VIEW.tips(el => {
+    const t = el.closest('[data-tip]'), tip = $('#tip'); if (!t || busy && t.closest('#mach')) return hideTip(); const [a, b] = t.dataset.tip.split(':'), d = b ? a === 'k' ? b === 'calc' ? { name: '傷害怎麼算', desc: calcTip() } : { name: '整盤倍率', desc: mulTip() } : b === 'loot' ? { name: '休息中', desc: S.B.away.map(x => x.t).filter((t, i, a) => a.indexOf(t) === i).map(t => `${names(S.B.away.filter(x => x.t === t).map(x => x.c.id))}<br>再等 ${Math.max(1, t - S.B.turn + 1)} 回合`).join('<br>') } : a === 'g' ? { name: '不甘心', desc: '沒發動招式就會累積，完全沒中加得更多，重丟也算。滿了之後，下一次下注必中大的：發動招式，武器帶 4 件以上還會 4 連。' } : (a === 'i' ? ITEM : a === 'r' ? RELIC : a === 'm' ? MIX : SYM)[b] : SYM[a]; tip.innerHTML = `<b>${d.name}</b>${a === 'i' ? G.itemDesc(b, S ? G.zone(S) : 0) : a === 'm' ? d.desc() : d.desc}`; tip.style.display = 'block';
+    VIEW.place(tip, t);
+  }, hideTip);
   if (QUIET) window.G = G, window.T = { guardCol, nextGuard, swapMode, pickCell, get mode() { return mode; }, get S() { return S; }, get scene() { return scene; }, get busy() { return busy; }, get held() { return held; }, all, begin, enter, doorsUI, over, won, useItem, spinBet, up, go, resume, shop, rest, event, mem, setS: v => S = v };
   opts(); BOOT.run ? resume(BOOT.run) : begin(BOOT.who);
 })();
@@ -2369,7 +2453,7 @@ const GAME = { solo(G, BOOT) {
     <div id="ov"></div><div id="heat"></div><div id="red"></div><div id="flash"></div><div id="cut"></div><div id="big"></div><div id="ban"></div><canvas id="fx" width="1280" height="720"></canvas><div id="tip"></div>`;
   const reels = [...document.querySelectorAll('.reel')], holds = [...document.querySelectorAll('.hold')], strip = i => reels[i].querySelector('.strip');
   setHero(); document.body.classList.add('pic'); for (const k in IMG) if (/^(u_|bg)/.test(k)) document.documentElement.style.setProperty('--' + k.replace('bg', 'pz'), `url(${IMG[k]})`);
-  let scale = 1; const fit = () => { scale = Math.min(innerWidth / 1280, innerHeight / 720); $('#stage').style.transform = `scale(${scale}) translate(-50%,-50%)`; }; addEventListener('resize', fit); fit();
+  VIEW.fit();
 
   /* ===== 粒子、震動、飛字（和三章版相同） ===== */
   const cx = $('#fx').getContext('2d'); let P = [], A = [], raf = 0, last = 0;
@@ -2536,7 +2620,7 @@ const GAME = { solo(G, BOOT) {
   const stakes = () => [...G.bets(S).map(n => ({ n, ok: G.canBet(S, n) })), { n: G.allIn(S), all: 1, ok: S.hp > 1 }];
   function controls() {
     const B = S.B, a = $('#act'), ch = B.phase === 'choose' && !busy; hand();
-    holds.forEach((h, i) => { h.disabled = !ch || i === B.jam; h.classList.toggle('on', held[i]); h.textContent = i === B.jam ? '石化' : held[i] ? `${i + 1} 已留` : `${i + 1} 留著`; reels[i].classList.toggle('held', held[i]); });
+    holds.forEach((h, i) => { h.disabled = !ch || i === B.jam; h.classList.toggle('on', held[i]); h.textContent = i === B.jam ? '石化' : (VIEW.touch ? '' : `${i + 1} `) + (held[i] ? '已留' : '留著'); reels[i].classList.toggle('held', held[i]); });
     $('#pot').innerHTML = B.spent ? `這場押了 <b>${B.spent}</b>` : ''; $('#stage').classList.toggle('allin', S.hp <= 1 && B.phase === 'choose');
     if (B.phase === 'choose') {
       const c = G.raiseCost(S), why = B.raises >= G.maxRaise(S) ? '這回合不能再加注' : c && !B.paid ? '免費的一把不能加注' : c && S.hp <= c ? '血不夠加注' : allHeld() ? '至少要重丟一欄' : '';
@@ -2548,7 +2632,7 @@ const GAME = { solo(G, BOOT) {
     a.innerHTML = st.map((s, i) => `<button class="stake ${i === pick ? 'on' : ''} ${s.all ? 'all' : ''}" ${s.ok && !busy ? '' : 'disabled'}><kbd>${i + 1}</kbd>${s.all ? '全押' : '押'}${S.relics.includes('ladder') && B.last && s.n > B.last ? '<i>貪杯</i>' : ''} <b>${s.n}</b></button>`).join('') + `<button class="btn" id="bSpin" ${busy ? 'disabled' : ''}>丟出力量 <kbd>空白</kbd></button>`;
     a.querySelectorAll('.stake').forEach((b, i) => b.onclick = () => choose(i)); $('#bSpin').onclick = spinBet;
   }
-  function coach(t) { $('#coach').innerHTML = own(t || ''); }
+  function coach(t) { $('#coach').innerHTML = VIEW.say(own(t || '')); }
   function teach() {
     const B = S.B; let t = ''; if (mode) return coach(mode.a < 0 ? '先點<b>第一格</b>。發亮的格子，換了會更好。' : '再點要<b>交換的另一格</b>。數字是換完後的結果。');
     if (B.phase === 'choose' && G.toll(S).length) return coach(`出招後，<b>${names(G.toll(S).map(i => B.cells[i].id))}</b> 會休息 ${CFG.thiefBack} 回合再回來。${B.swap.lock ? '' : '現在還能按 <b>T</b> 反悔。'}`);
@@ -2581,7 +2665,7 @@ const GAME = { solo(G, BOOT) {
   function hand() {
     const B = S.B, on = scene === 'battle' && B; $('#hand').classList.toggle('on', !!on); side(); if (!on) return; const b = $('#bHand'), note = $('#hand p');
     if (B.phase === 'bet') { note.textContent = '誰多管一欄'; b.disabled = busy; b.className = 'btn'; resting(); b.innerHTML = '換位 <kbd>S</kbd>'; b.onclick = swapSide; return; }
-    const why = G.thiefNo(S), back = !busy && B.swap && !B.swap.lock, left = CFG.teamSwap - S.swaps - (B.swap ? 1 : 0); resting(); note.textContent = `盜賊　還能換 ${Math.max(0, left)} 次`; b.onclick = swapMode;
+    const why = G.thiefNo(S), back = !busy && B.swap && !B.swap.lock, left = CFG.teamSwap - S.swaps - (B.swap ? 1 : 0); resting(); note.textContent = `${VIEW.touch ? '' : '盜賊　'}還能換 ${Math.max(0, left)} 次`; b.onclick = swapMode;
     b.disabled = busy || !!why && !back; b.classList.toggle('go', !!mode); b.innerHTML = back ? '反悔 <kbd>T</kbd>' : mode ? '不換了 <kbd>T</kbd>' : B.swap ? '換過了' : why && B.phase === 'choose' ? '次數用完' : '換兩格 <kbd>T</kbd>';
   }
   /* 每欄是誰的；守住的欄 */
@@ -2993,7 +3077,7 @@ const GAME = { solo(G, BOOT) {
     const svc = (ic, t, d, p) => i => `<button class="card pick sm">${num(i)}${ART.icon(ic)}<h4>${t}</h4><div class="d">${d}</div>${price(p)}</button>`;
     it.push({ h: svc('bomb', '移除收藏', '丟掉一件不要的，每間店一次。', rp), off: sh.removed || S.gold < rp || !G.canRemove(S), buy: () => pickSym('移除哪一件？', k => { G.removeSym(S, k); S.gold -= rp; S.removed++; sh.removed = 1; Snd.coin(); back(); }, back) });
     it.push({ h: svc('heart', '喝杯熱的', `回復 ${h} 滴血，每間店一次。`, P.heal), off: sh.healed || S.gold < P.heal || S.hp >= S.maxHp, buy: pay(P.heal, () => { sh.healed = 1; S.hp = Math.min(S.maxHp, S.hp + h); Snd.heal(); back(); }) });
-    const row = (a, k) => `<div class="row" style="gap:12px;max-width:832px">${a.map((o, i) => o.h(i + k)).join('')}</div>`; ov(`<h2>商店　還有 ${S.gold} 金幣</h2>${row(it.slice(0, 4), 0)}${row(it.slice(4), 4)}${skipBtn('離開')}`); document.querySelectorAll('#ov .pick').forEach((b, i) => { b.disabled = !!it[i].off; }); onPick(i => it[i].buy()); $('.skip').onclick = next;
+    const row = (a, k) => `<div class="row" style="gap:12px;max-width:832px">${a.map((o, i) => o.h(i + k)).join('')}</div>`; ov(`<h2>商店　還有 ${S.gold} 金幣</h2>${row(it.slice(0, 4), 0)}${row(it.slice(4), 4)}${skipBtn('離開')}`); $('#ov').classList.add('shop'); document.querySelectorAll('#ov .pick').forEach((b, i) => { b.disabled = !!it[i].off; }); onPick(i => it[i].buy()); $('.skip').onclick = next;
   }
   /* 事件：每個選項先付血，再照寫出來的機率開獎 */
   const gets = g => [g.gold && `${g.gold} 金幣`, g.hp && `${g.hp > 0 ? '回' : '扣'} ${G.evHp(S, Math.abs(g.hp))} 滴血`, g.max && `生命上限 +${g.max}`, g.item && '道具三選一', g.relic && '寶物三選一', g.remove && '移除一件收藏', g.copy && '複製一件收藏', g.add && Object.keys(g.add).map(k => `${SYM[k].name} ＋${g.add[k]}`).join('')].filter(Boolean).join('、');
@@ -3039,10 +3123,10 @@ const GAME = { solo(G, BOOT) {
   addEventListener('pointerdown', () => Snd.init(), true); document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.blur(); });
  reels.forEach((r, i) => r.onclick = () => scene === 'battle' && (busy ? skip = true : toggle(i))); holds.forEach((h, i) => h.onclick = () => toggle(i));
   HOME.button($('#tHome'), () => scene === 'battle'); $('#tSnd').onclick = () => { Snd.on = !Snd.on; store.set('snd', Snd.on ? 1 : 0); opts(); }; $('#tShk').onclick = () => { opt.shake = !opt.shake; store.set('shake', opt.shake ? 1 : 0); opts(); }; $('#tSpd').onclick = () => { opt.spd = opt.spd === 1 ? 1.5 : opt.spd === 1.5 ? 2 : 1; store.set('spd', opt.spd); opts(); };
-  document.addEventListener('mouseover', e => {
-    const t = e.target.closest('[data-tip]'), tip = $('#tip'); if (!t || busy && t.closest('#mach')) return hideTip(); const [a, b] = t.dataset.tip.split(':'), d = b ? a === 'k' ? b === 'calc' ? { name: '傷害怎麼算', desc: calcTip() } : { name: '整盤倍率', desc: mulTip() } : b === 'loot' ? { name: '休息中', desc: S.B.away.map(x => x.t).filter((t, i, a) => a.indexOf(t) === i).map(t => `${names(S.B.away.filter(x => x.t === t).map(x => x.c.id))}<br>再等 ${Math.max(1, t - S.B.turn + 1)} 回合`).join('<br>') } : a === 'g' ? { name: '不甘心', desc: '沒發動招式就會累積，完全沒中加得更多，重丟也算。滿了之後，下一次下注必中合體技。' } : (a === 'i' ? ITEM : a === 'r' ? RELIC : a === 'm' ? MIX : SYM)[b] : SYM[a]; tip.innerHTML = `<b>${d.name}</b>${a === 'i' ? G.itemDesc(b, S ? G.zone(S) : 0) : a === 'm' ? d.desc() : d.desc}`; tip.style.display = 'block';
-    const q = t.getBoundingClientRect(), z = $('#stage').getBoundingClientRect(), px = (q.left - z.left) / scale, y = (q.top - z.top) / scale; tip.style.left = Math.min(1018, Math.max(8, px)) + 'px'; tip.style.top = (y > 130 ? y - tip.offsetHeight - 8 : y + q.height / scale + 8) + 'px';
-  });
+  VIEW.tips(el => {
+    const t = el.closest('[data-tip]'), tip = $('#tip'); if (!t || busy && t.closest('#mach')) return hideTip(); const [a, b] = t.dataset.tip.split(':'), d = b ? a === 'k' ? b === 'calc' ? { name: '傷害怎麼算', desc: calcTip() } : { name: '整盤倍率', desc: mulTip() } : b === 'loot' ? { name: '休息中', desc: S.B.away.map(x => x.t).filter((t, i, a) => a.indexOf(t) === i).map(t => `${names(S.B.away.filter(x => x.t === t).map(x => x.c.id))}<br>再等 ${Math.max(1, t - S.B.turn + 1)} 回合`).join('<br>') } : a === 'g' ? { name: '不甘心', desc: '沒發動招式就會累積，完全沒中加得更多，重丟也算。滿了之後，下一次下注必中合體技。' } : (a === 'i' ? ITEM : a === 'r' ? RELIC : a === 'm' ? MIX : SYM)[b] : SYM[a]; tip.innerHTML = `<b>${d.name}</b>${a === 'i' ? G.itemDesc(b, S ? G.zone(S) : 0) : a === 'm' ? d.desc() : d.desc}`; tip.style.display = 'block';
+    VIEW.place(tip, t);
+  }, hideTip);
   if (QUIET) window.G = G, window.T = { guardCol, swapSide, bond, get bonds() { return bonds; }, swapMode, pickCell, get mode() { return mode; }, get S() { return S; }, get scene() { return scene; }, get busy() { return busy; }, get held() { return held; }, all, begin, enter, doorsUI, over, won, useItem, spinBet, up, go, title, shop, rest, event, mem, setS: v => S = v };
   title();
 })();
@@ -3065,15 +3149,21 @@ const HOME = (() => {
   function enter(id, fresh) { if (gone) return; gone = true; removeEventListener('keydown', key); const team = id === 'team'; if (team) $('#css-team').media = 'all'; $('#stage').className = ''; GAME[team ? 'team' : 'solo'](RULES[team ? 'team' : 'solo'], { who: id, run: team || fresh ? null : old(id) }); }
   function key(e) { const k = +e.key; if (k >= 1 && k <= MODES.length && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { Snd.init(); Snd.click(); enter(MODES[k - 1].id); } }
   function show() {
-    const fit = () => { $('#stage').style.transform = `scale(${Math.min(innerWidth / 1280, innerHeight / 720)}) translate(-50%,-50%)`; }; addEventListener('resize', fit); fit(); document.body.classList.add('pic');
-    $('#stage').innerHTML = `<div id="home" style="background-image:linear-gradient(#17142e99,#17142ed9),url(${IMG.bg0})"><h1>盾裡住著魔王</h1><p>魔王要喝血才有力量。先決定餵多少，一樣的圖案連成線就能打。</p><div class="modes">${MODES.map((m, i) => { const s = m.id !== 'team' && old(m.id); return `<div class="mode ${m.id}"><button class="in" data-id="${m.id}"><i>${i + 1}</i><div class="art">${m.art}</div><h2>${m.name}　<em>${m.tag}</em></h2><div class="ds">${m.desc}</div><b>${s ? `繼續　${at(s)}` : '開始'}</b></button>${s ? `<button class="re" data-id="${m.id}">從頭開始</button>` : ''}</div>`; }).join('')}</div></div>`;
-    $('#home').onclick = e => { const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.click(); enter(b.dataset.id, b.className === 're'); }; addEventListener('keydown', key);
+    VIEW.fit(); document.body.classList.add('pic');
+    $('#stage').innerHTML = `<div id="home" style="background-image:linear-gradient(#17142e99,#17142ed9),url(${IMG.bg0})"><h1>盾裡住著魔王</h1><p>魔王要喝血才有力量。先決定餵多少，一樣的圖案連成線就能打。</p>${VIEW.touch && !VIEW.canFull() && !VIEW.installed() ? '<small>按瀏覽器的「分享」→「加入主畫面」，就能全螢幕玩（進度會分開存）</small>' : ''}<div class="modes">${MODES.map((m, i) => { const s = m.id !== 'team' && old(m.id); return `<div class="mode ${m.id}"><button class="in" data-id="${m.id}"><i>${i + 1}</i><div class="art">${m.art}</div><h2>${m.name}　<em>${m.tag}</em></h2><div class="ds">${m.desc}</div><b>${s ? `繼續　${at(s)}` : '開始'}</b></button>${s ? `<button class="re" data-id="${m.id}">從頭開始</button>` : ''}</div>`; }).join('')}</div></div>`;
+    $('#home').onclick = e => { const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.click(); if (VIEW.touch && !QUIET) VIEW.full(); enter(b.dataset.id, b.className === 're'); }; addEventListener('keydown', key);
     const h = location.hash.slice(1); if (MODES.some(m => m.id === h)) enter(h);
   }
   /* 回首頁：整頁重開最乾淨，闖關進度每一站都存過了 */
   function back() { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } location.reload(); }
   /* 遊戲裡的「選單」鈕。戰鬥中離開會回到這一站開頭，所以要按兩次 */
-  function button(b, fighting) { let t = 0; b.onclick = () => { if (!fighting() || Date.now() - t < 2500) return back(); t = Date.now(); b.textContent = '再按一次離開'; setTimeout(() => b.textContent = '選單', 2500); }; }
+  function button(b, fighting) { if (VIEW.touch) return b.onclick = () => menu(fighting); let t = 0; b.onclick = () => { if (!fighting() || Date.now() - t < 2500) return back(); t = Date.now(); b.textContent = '再按一次離開'; setTimeout(() => b.textContent = '選單', 2500); }; }
+  /* 手機的選單：上面那排小按鈕手指按不準，全部收進來放大 */
+  function menu(fighting) {
+    let p = $('#pad'), sure = false; if (!p) { p = document.createElement('div'); p.id = 'pad'; $('#stage').append(p); } const on = id => $(id).classList.contains('off') ? '關' : '開';
+    const draw = () => { p.innerHTML = `<div class="in"><h2>選單</h2><div class="gs"><button data-k="tSpd">速度<b>${$('#tSpd').textContent.replace('速度', '').trim()}</b></button><button data-k="tSnd">音效<b>${on('#tSnd')}</b></button><button data-k="tShk">畫面震動<b>${on('#tShk')}</b></button>${VIEW.canFull() ? `<button data-k="full">全螢幕<b>${VIEW.isFull() ? '開' : '關'}</b></button>` : ''}<button data-k="home" class="r">${sure ? '再按一次離開' : '回首頁'}</button><button data-k="close" class="${VIEW.canFull() ? '' : 'w'}">繼續玩</button></div><p>${sure ? '這場戰鬥會從頭打。' : '長按圖案、道具或寶物，可以看說明。'}</p></div>`; }; draw(); p.className = 'on';
+    p.onclick = async e => { const b = e.target.closest('button'), k = b && b.dataset.k; if (e.target !== p && !k) return; if (!k || k === 'close') { p.className = ''; return; } if (k === 'home') { if (!fighting() || sure) return back(); sure = true; } else if (k === 'full') await VIEW.full(!VIEW.isFull()); else $('#' + k).click(); draw(); };
+  }
   return { show, back, button };
 })();
 HOME.show();

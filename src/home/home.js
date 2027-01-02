@@ -13,15 +13,21 @@ const HOME = (() => {
   function enter(id, fresh) { if (gone) return; gone = true; removeEventListener('keydown', key); const team = id === 'team'; if (team) $('#css-team').media = 'all'; $('#stage').className = ''; GAME[team ? 'team' : 'solo'](RULES[team ? 'team' : 'solo'], { who: id, run: team || fresh ? null : old(id) }); }
   function key(e) { const k = +e.key; if (k >= 1 && k <= MODES.length && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { Snd.init(); Snd.click(); enter(MODES[k - 1].id); } }
   function show() {
-    const fit = () => { $('#stage').style.transform = `scale(${Math.min(innerWidth / 1280, innerHeight / 720)}) translate(-50%,-50%)`; }; addEventListener('resize', fit); fit(); document.body.classList.add('pic');
-    $('#stage').innerHTML = `<div id="home" style="background-image:linear-gradient(#17142e99,#17142ed9),url(${IMG.bg0})"><h1>盾裡住著魔王</h1><p>魔王要喝血才有力量。先決定餵多少，一樣的圖案連成線就能打。</p><div class="modes">${MODES.map((m, i) => { const s = m.id !== 'team' && old(m.id); return `<div class="mode ${m.id}"><button class="in" data-id="${m.id}"><i>${i + 1}</i><div class="art">${m.art}</div><h2>${m.name}　<em>${m.tag}</em></h2><div class="ds">${m.desc}</div><b>${s ? `繼續　${at(s)}` : '開始'}</b></button>${s ? `<button class="re" data-id="${m.id}">從頭開始</button>` : ''}</div>`; }).join('')}</div></div>`;
-    $('#home').onclick = e => { const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.click(); enter(b.dataset.id, b.className === 're'); }; addEventListener('keydown', key);
+    VIEW.fit(); document.body.classList.add('pic');
+    $('#stage').innerHTML = `<div id="home" style="background-image:linear-gradient(#17142e99,#17142ed9),url(${IMG.bg0})"><h1>盾裡住著魔王</h1><p>魔王要喝血才有力量。先決定餵多少，一樣的圖案連成線就能打。</p>${VIEW.touch && !VIEW.canFull() && !VIEW.installed() ? '<small>按瀏覽器的「分享」→「加入主畫面」，就能全螢幕玩（進度會分開存）</small>' : ''}<div class="modes">${MODES.map((m, i) => { const s = m.id !== 'team' && old(m.id); return `<div class="mode ${m.id}"><button class="in" data-id="${m.id}"><i>${i + 1}</i><div class="art">${m.art}</div><h2>${m.name}　<em>${m.tag}</em></h2><div class="ds">${m.desc}</div><b>${s ? `繼續　${at(s)}` : '開始'}</b></button>${s ? `<button class="re" data-id="${m.id}">從頭開始</button>` : ''}</div>`; }).join('')}</div></div>`;
+    $('#home').onclick = e => { const b = e.target.closest('button'); if (!b) return; Snd.init(); Snd.click(); if (VIEW.touch && !QUIET) VIEW.full(); enter(b.dataset.id, b.className === 're'); }; addEventListener('keydown', key);
     const h = location.hash.slice(1); if (MODES.some(m => m.id === h)) enter(h);
   }
   /* 回首頁：整頁重開最乾淨，闖關進度每一站都存過了 */
   function back() { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } location.reload(); }
   /* 遊戲裡的「選單」鈕。戰鬥中離開會回到這一站開頭，所以要按兩次 */
-  function button(b, fighting) { let t = 0; b.onclick = () => { if (!fighting() || Date.now() - t < 2500) return back(); t = Date.now(); b.textContent = '再按一次離開'; setTimeout(() => b.textContent = '選單', 2500); }; }
+  function button(b, fighting) { if (VIEW.touch) return b.onclick = () => menu(fighting); let t = 0; b.onclick = () => { if (!fighting() || Date.now() - t < 2500) return back(); t = Date.now(); b.textContent = '再按一次離開'; setTimeout(() => b.textContent = '選單', 2500); }; }
+  /* 手機的選單：上面那排小按鈕手指按不準，全部收進來放大 */
+  function menu(fighting) {
+    let p = $('#pad'), sure = false; if (!p) { p = document.createElement('div'); p.id = 'pad'; $('#stage').append(p); } const on = id => $(id).classList.contains('off') ? '關' : '開';
+    const draw = () => { p.innerHTML = `<div class="in"><h2>選單</h2><div class="gs"><button data-k="tSpd">速度<b>${$('#tSpd').textContent.replace('速度', '').trim()}</b></button><button data-k="tSnd">音效<b>${on('#tSnd')}</b></button><button data-k="tShk">畫面震動<b>${on('#tShk')}</b></button>${VIEW.canFull() ? `<button data-k="full">全螢幕<b>${VIEW.isFull() ? '開' : '關'}</b></button>` : ''}<button data-k="home" class="r">${sure ? '再按一次離開' : '回首頁'}</button><button data-k="close" class="${VIEW.canFull() ? '' : 'w'}">繼續玩</button></div><p>${sure ? '這場戰鬥會從頭打。' : '長按圖案、道具或寶物，可以看說明。'}</p></div>`; }; draw(); p.className = 'on';
+    p.onclick = async e => { const b = e.target.closest('button'), k = b && b.dataset.k; if (e.target !== p && !k) return; if (!k || k === 'close') { p.className = ''; return; } if (k === 'home') { if (!fighting() || sure) return back(); sure = true; } else if (k === 'full') await VIEW.full(!VIEW.isFull()); else $('#' + k).click(); draw(); };
+  }
   return { show, back, button };
 })();
 HOME.show();

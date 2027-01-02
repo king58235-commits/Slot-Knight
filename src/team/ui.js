@@ -70,7 +70,7 @@
     <div id="ov"></div><div id="heat"></div><div id="red"></div><div id="flash"></div><div id="cut"></div><div id="big"></div><div id="ban"></div><canvas id="fx" width="1280" height="720"></canvas><div id="tip"></div>`;
   const reels = [...document.querySelectorAll('.reel')], holds = [...document.querySelectorAll('.hold')], strip = i => reels[i].querySelector('.strip');
   setHero(); document.body.classList.add('pic'); for (const k in IMG) if (/^(u_|bg)/.test(k)) document.documentElement.style.setProperty('--' + k.replace('bg', 'pz'), `url(${IMG[k]})`);
-  let scale = 1; const fit = () => { scale = Math.min(innerWidth / 1280, innerHeight / 720); $('#stage').style.transform = `scale(${scale}) translate(-50%,-50%)`; }; addEventListener('resize', fit); fit();
+  VIEW.fit();
 
   /* ===== 粒子、震動、飛字（和三章版相同） ===== */
   const cx = $('#fx').getContext('2d'); let P = [], A = [], raf = 0, last = 0;
@@ -237,7 +237,7 @@
   const stakes = () => [...G.bets(S).map(n => ({ n, ok: G.canBet(S, n) })), { n: G.allIn(S), all: 1, ok: S.hp > 1 }];
   function controls() {
     const B = S.B, a = $('#act'), ch = B.phase === 'choose' && !busy; hand();
-    holds.forEach((h, i) => { h.disabled = !ch || i === B.jam; h.classList.toggle('on', held[i]); h.textContent = i === B.jam ? '石化' : held[i] ? `${i + 1} 已留` : `${i + 1} 留著`; reels[i].classList.toggle('held', held[i]); });
+    holds.forEach((h, i) => { h.disabled = !ch || i === B.jam; h.classList.toggle('on', held[i]); h.textContent = i === B.jam ? '石化' : (VIEW.touch ? '' : `${i + 1} `) + (held[i] ? '已留' : '留著'); reels[i].classList.toggle('held', held[i]); });
     $('#pot').innerHTML = B.spent ? `這場押了 <b>${B.spent}</b>` : ''; $('#stage').classList.toggle('allin', S.hp <= 1 && B.phase === 'choose');
     if (B.phase === 'choose') {
       const c = G.raiseCost(S), why = B.raises >= G.maxRaise(S) ? '這回合不能再加注' : c && !B.paid ? '免費的一把不能加注' : c && S.hp <= c ? '血不夠加注' : allHeld() ? '至少要重丟一欄' : '';
@@ -249,7 +249,7 @@
     a.innerHTML = st.map((s, i) => `<button class="stake ${i === pick ? 'on' : ''} ${s.all ? 'all' : ''}" ${s.ok && !busy ? '' : 'disabled'}><kbd>${i + 1}</kbd>${s.all ? '全押' : '押'}${S.relics.includes('ladder') && B.last && s.n > B.last ? '<i>貪杯</i>' : ''} <b>${s.n}</b></button>`).join('') + `<button class="btn" id="bSpin" ${busy ? 'disabled' : ''}>丟出力量 <kbd>空白</kbd></button>`;
     a.querySelectorAll('.stake').forEach((b, i) => b.onclick = () => choose(i)); $('#bSpin').onclick = spinBet;
   }
-  function coach(t) { $('#coach').innerHTML = own(t || ''); }
+  function coach(t) { $('#coach').innerHTML = VIEW.say(own(t || '')); }
   function teach() {
     const B = S.B; let t = ''; if (mode) return coach(mode.a < 0 ? '先點<b>第一格</b>。發亮的格子，換了會更好。' : '再點要<b>交換的另一格</b>。數字是換完後的結果。');
     if (B.phase === 'choose' && G.toll(S).length) return coach(`出招後，<b>${names(G.toll(S).map(i => B.cells[i].id))}</b> 會休息 ${CFG.thiefBack} 回合再回來。${B.swap.lock ? '' : '現在還能按 <b>T</b> 反悔。'}`);
@@ -282,7 +282,7 @@
   function hand() {
     const B = S.B, on = scene === 'battle' && B; $('#hand').classList.toggle('on', !!on); side(); if (!on) return; const b = $('#bHand'), note = $('#hand p');
     if (B.phase === 'bet') { note.textContent = '誰多管一欄'; b.disabled = busy; b.className = 'btn'; resting(); b.innerHTML = '換位 <kbd>S</kbd>'; b.onclick = swapSide; return; }
-    const why = G.thiefNo(S), back = !busy && B.swap && !B.swap.lock, left = CFG.teamSwap - S.swaps - (B.swap ? 1 : 0); resting(); note.textContent = `盜賊　還能換 ${Math.max(0, left)} 次`; b.onclick = swapMode;
+    const why = G.thiefNo(S), back = !busy && B.swap && !B.swap.lock, left = CFG.teamSwap - S.swaps - (B.swap ? 1 : 0); resting(); note.textContent = `${VIEW.touch ? '' : '盜賊　'}還能換 ${Math.max(0, left)} 次`; b.onclick = swapMode;
     b.disabled = busy || !!why && !back; b.classList.toggle('go', !!mode); b.innerHTML = back ? '反悔 <kbd>T</kbd>' : mode ? '不換了 <kbd>T</kbd>' : B.swap ? '換過了' : why && B.phase === 'choose' ? '次數用完' : '換兩格 <kbd>T</kbd>';
   }
   /* 每欄是誰的；守住的欄 */
@@ -694,7 +694,7 @@
     const svc = (ic, t, d, p) => i => `<button class="card pick sm">${num(i)}${ART.icon(ic)}<h4>${t}</h4><div class="d">${d}</div>${price(p)}</button>`;
     it.push({ h: svc('bomb', '移除收藏', '丟掉一件不要的，每間店一次。', rp), off: sh.removed || S.gold < rp || !G.canRemove(S), buy: () => pickSym('移除哪一件？', k => { G.removeSym(S, k); S.gold -= rp; S.removed++; sh.removed = 1; Snd.coin(); back(); }, back) });
     it.push({ h: svc('heart', '喝杯熱的', `回復 ${h} 滴血，每間店一次。`, P.heal), off: sh.healed || S.gold < P.heal || S.hp >= S.maxHp, buy: pay(P.heal, () => { sh.healed = 1; S.hp = Math.min(S.maxHp, S.hp + h); Snd.heal(); back(); }) });
-    const row = (a, k) => `<div class="row" style="gap:12px;max-width:832px">${a.map((o, i) => o.h(i + k)).join('')}</div>`; ov(`<h2>商店　還有 ${S.gold} 金幣</h2>${row(it.slice(0, 4), 0)}${row(it.slice(4), 4)}${skipBtn('離開')}`); document.querySelectorAll('#ov .pick').forEach((b, i) => { b.disabled = !!it[i].off; }); onPick(i => it[i].buy()); $('.skip').onclick = next;
+    const row = (a, k) => `<div class="row" style="gap:12px;max-width:832px">${a.map((o, i) => o.h(i + k)).join('')}</div>`; ov(`<h2>商店　還有 ${S.gold} 金幣</h2>${row(it.slice(0, 4), 0)}${row(it.slice(4), 4)}${skipBtn('離開')}`); $('#ov').classList.add('shop'); document.querySelectorAll('#ov .pick').forEach((b, i) => { b.disabled = !!it[i].off; }); onPick(i => it[i].buy()); $('.skip').onclick = next;
   }
   /* 事件：每個選項先付血，再照寫出來的機率開獎 */
   const gets = g => [g.gold && `${g.gold} 金幣`, g.hp && `${g.hp > 0 ? '回' : '扣'} ${G.evHp(S, Math.abs(g.hp))} 滴血`, g.max && `生命上限 +${g.max}`, g.item && '道具三選一', g.relic && '寶物三選一', g.remove && '移除一件收藏', g.copy && '複製一件收藏', g.add && Object.keys(g.add).map(k => `${SYM[k].name} ＋${g.add[k]}`).join('')].filter(Boolean).join('、');
@@ -740,10 +740,10 @@
   addEventListener('pointerdown', () => Snd.init(), true); document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.blur(); });
  reels.forEach((r, i) => r.onclick = () => scene === 'battle' && (busy ? skip = true : toggle(i))); holds.forEach((h, i) => h.onclick = () => toggle(i));
   HOME.button($('#tHome'), () => scene === 'battle'); $('#tSnd').onclick = () => { Snd.on = !Snd.on; store.set('snd', Snd.on ? 1 : 0); opts(); }; $('#tShk').onclick = () => { opt.shake = !opt.shake; store.set('shake', opt.shake ? 1 : 0); opts(); }; $('#tSpd').onclick = () => { opt.spd = opt.spd === 1 ? 1.5 : opt.spd === 1.5 ? 2 : 1; store.set('spd', opt.spd); opts(); };
-  document.addEventListener('mouseover', e => {
-    const t = e.target.closest('[data-tip]'), tip = $('#tip'); if (!t || busy && t.closest('#mach')) return hideTip(); const [a, b] = t.dataset.tip.split(':'), d = b ? a === 'k' ? b === 'calc' ? { name: '傷害怎麼算', desc: calcTip() } : { name: '整盤倍率', desc: mulTip() } : b === 'loot' ? { name: '休息中', desc: S.B.away.map(x => x.t).filter((t, i, a) => a.indexOf(t) === i).map(t => `${names(S.B.away.filter(x => x.t === t).map(x => x.c.id))}<br>再等 ${Math.max(1, t - S.B.turn + 1)} 回合`).join('<br>') } : a === 'g' ? { name: '不甘心', desc: '沒發動招式就會累積，完全沒中加得更多，重丟也算。滿了之後，下一次下注必中合體技。' } : (a === 'i' ? ITEM : a === 'r' ? RELIC : a === 'm' ? MIX : SYM)[b] : SYM[a]; tip.innerHTML = `<b>${d.name}</b>${a === 'i' ? G.itemDesc(b, S ? G.zone(S) : 0) : a === 'm' ? d.desc() : d.desc}`; tip.style.display = 'block';
-    const q = t.getBoundingClientRect(), z = $('#stage').getBoundingClientRect(), px = (q.left - z.left) / scale, y = (q.top - z.top) / scale; tip.style.left = Math.min(1018, Math.max(8, px)) + 'px'; tip.style.top = (y > 130 ? y - tip.offsetHeight - 8 : y + q.height / scale + 8) + 'px';
-  });
+  VIEW.tips(el => {
+    const t = el.closest('[data-tip]'), tip = $('#tip'); if (!t || busy && t.closest('#mach')) return hideTip(); const [a, b] = t.dataset.tip.split(':'), d = b ? a === 'k' ? b === 'calc' ? { name: '傷害怎麼算', desc: calcTip() } : { name: '整盤倍率', desc: mulTip() } : b === 'loot' ? { name: '休息中', desc: S.B.away.map(x => x.t).filter((t, i, a) => a.indexOf(t) === i).map(t => `${names(S.B.away.filter(x => x.t === t).map(x => x.c.id))}<br>再等 ${Math.max(1, t - S.B.turn + 1)} 回合`).join('<br>') } : a === 'g' ? { name: '不甘心', desc: '沒發動招式就會累積，完全沒中加得更多，重丟也算。滿了之後，下一次下注必中合體技。' } : (a === 'i' ? ITEM : a === 'r' ? RELIC : a === 'm' ? MIX : SYM)[b] : SYM[a]; tip.innerHTML = `<b>${d.name}</b>${a === 'i' ? G.itemDesc(b, S ? G.zone(S) : 0) : a === 'm' ? d.desc() : d.desc}`; tip.style.display = 'block';
+    VIEW.place(tip, t);
+  }, hideTip);
   if (QUIET) window.G = G, window.T = { guardCol, swapSide, bond, get bonds() { return bonds; }, swapMode, pickCell, get mode() { return mode; }, get S() { return S; }, get scene() { return scene; }, get busy() { return busy; }, get held() { return held; }, all, begin, enter, doorsUI, over, won, useItem, spinBet, up, go, title, shop, rest, event, mem, setS: v => S = v };
   title();
 })();
