@@ -1,6 +1,6 @@
 // 雙線招式版模擬：node tools/mix-sim.cjs [局數] [策略,策略] [起始編號]。不給策略就全跑
 // 每種策略都照自己的打法挑起手和收藏，不合的收藏就不拿；戰鬥中的玩法全部相同。目標是各策略的通關率差距在 15 個百分點內
-// 試參數：CFG='slope=1.2'  MV='counter.back=3;duo.more=0.6;shield.r=[1,1,1]'  HP='boss=600'　BET=small 每次押最小（檢查能不能慢慢磨贏）　FULL=all 不甘心滿了就全押　V=1 看每站
+// 試參數：CFG='slope=1.2'  MV='counter.back=3;duo.more=0.6;shield.r=[1,1,1]'  HP='boss=600'　BET=small 每次押最小（檢查能不能慢慢磨贏）、BET=all 從頭全押到尾、BET=allin 像真人那樣全押（分段血沒藥水就不全押，會死的那下先喝）　FULL=all 不甘心滿了就全押、FULL=end 血不到六成又遇到破綻才全押　V=1 看每站
 const G = require('../src/deep/engine.js'), kv = (s, f) => (s || '').split(';').filter(Boolean).forEach(x => { const i = x.indexOf('='); f(x.slice(0, i), JSON.parse(x.slice(i + 1))); });
 if (process.env.FOE) G.WHO.thief.foe = +process.env.FOE; kv(process.env.CFG, (k, v) => G.CFG[k] = v); kv(process.env.HP, (k, v) => G.ENEMY[k].hp = v); kv(process.env.MV, (k, v) => { const [a, b] = k.split('.'); (G.MOVE[a] || G.SYM[a])[b] = v; });
 const WEAPON = ['sword', 'dagger', 'bomb', 'skull', 'diamond'], n = +process.argv[2] || 300, only = process.argv[3], off = +process.argv[4] || 0;
@@ -38,13 +38,13 @@ let seen = 0, hole = 0, zs = [0, 1, 2].map(() => [0, 0, 0, 0]);
 function turn(S, st) {
   const B = S.B, use = id => { const i = S.items.indexOf(id); return i >= 0 && !G.cantUse(S, i) && G.use(S, i); }; drink(S, .35);
   if (G.foeAtk(S) >= S.hp * .3 || B.turn > 3) use('mirror') || use('thorn'); if (B.hp > B.max * .4 && !B.intent.weak && B.max > 90) use('stone');
-  const [a, m, c] = G.bets(S), it = B.intent, full = S.grudge >= 100, b0 = process.env.BET === 'small' ? a : full && process.env.FULL === 'all' ? G.allIn(S) : it.weak || full ? c : it.guard ? a : S.hp > S.maxHp * .4 ? m : a; let b = b0; for (const x of [b0, c, m, a, 1]) if (x <= b0 && G.canBet(S, x)) { b = x; break; } G.bet(S, b); st.sure += B.sure; use('clock');
+  const [a, m, c] = G.bets(S), it = B.intent, full = S.grudge >= 100, b0 = process.env.BET === 'small' ? a : process.env.BET === 'all' || process.env.BET === 'allin' && (!B.gates.length || S.items.includes('potion')) ? G.allIn(S) : (full && process.env.FULL === 'all' || process.env.FULL === 'end' && it.weak && !B.gates.length && S.hp < S.maxHp * .6) ? G.allIn(S) : it.weak || full ? c : it.guard ? a : S.hp > S.maxHp * .4 ? m : a; let b = b0; for (const x of [b0, c, m, a, 1]) if (x <= b0 && G.canBet(S, x)) { b = x; break; } G.bet(S, b); st.sure += B.sure; use('clock');
   for (let k = 0; k < 2 && G.canRaise(S); k++) {      // 加注：兩種留法各想像 12 次，划算才加
     const r = G.resolve(S), now = val(S, r), cost = G.raiseCost(S); let best = null;
     for (const h of [near(S), r.lines.length ? cols(r.lines.flatMap(l => l.at)) : null]) { if (!h || h.every((x, i) => x || i === B.jam)) continue; let e = 0; for (let j = 0; j < 12; j++) { const X = { ...S, hp: S.hp - cost, B: { ...B, raises: B.raises + 1, kept: G.kept(S, h), paid: B.paid + cost, spent: B.spent + cost } }; e += val(X, G.resolve(X, G.roll(S, B.cells, h, Math.random))); } e = e / 12 - cost; if (!best || e > best.e) best = { e, h }; }
     if (!best || best.e <= now) break; G.raise(S, best.h); st.up++;
   }
-  if (!G.resolve(S).lines.length) use('magnet'); const r = G.resolve(S); st.turns++; st.miss += !r.lines.length; for (const k of r.moves) st.use[k] = (st.use[k] || 0) + 1; { const z = zs[S.B.z], h = S.B.cells.filter((c, i) => !c && Math.floor(i / 3) !== S.B.jam).length; z[0]++; z[1] += h > 0; z[2] += h; z[3] += !G.thiefNo(S); } thief(S, st); guard(S, st); return G.strike(S);
+  if (!G.resolve(S).lines.length) use('magnet'); const r = G.resolve(S); st.turns++; st.miss += !r.lines.length; for (const k of r.moves) st.use[k] = (st.use[k] || 0) + 1; { const z = zs[S.B.z], h = S.B.cells.filter((c, i) => !c && Math.floor(i / 3) !== S.B.jam).length; z[0]++; z[1] += h > 0; z[2] += h; z[3] += !G.thiefNo(S); } thief(S, st); guard(S, st); if (process.env.BET === 'allin') { const q = G.resolve(S); if (!q.kill && !q.stop && S.hp + q.heal <= G.foeAtk(S) - q.block) use('potion'); } return G.strike(S);
 }
 function run(seed, p, st) {
   const S = G.newRun(seed, process.env.WHO || 'thief'); { const o = G.starts(S), at = x => { const i = (p.start || []).indexOf(x.core); return i < 0 ? 99 : i; }, c = p.start ? o.slice().sort((a, b) => at(a) - at(b))[0] : o[Math.floor(S.rng() * 3)]; G.begin(S, c); }

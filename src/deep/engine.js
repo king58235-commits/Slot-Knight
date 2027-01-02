@@ -14,10 +14,10 @@ const G = (() => {
     steep: { 3: 1, 4: 1.5, 5: 2.1 },    // 同一種帶超過 normal 件時，連線越長賠率降得越快（件數比再乘幾次方）。不然堆一種就能一直刷 5 連
     minRate: 0.02, maxRate: 2,
     grow: 0.08, soft: 0.3,             // 每走一站，武器賠率 +8%；盾和紅心只長三成（不然後面一條紅心就補滿）
-    chip: [1, 2, 3], chipBet: 0.4,     // 擦傷：沒連線的武器每件打幾點 = 固定值 ＋ 押的血 × chipBet（無條件捨去）。固定值不能太高，不然每次押最小慢慢磨反而最好；盾、紅心不算
+    chip: [1, 2, 3], chipBet: 0.4,     // 擦傷：沒連線的武器每件打幾點 = 固定值 ＋ 押的血 × chipBet（無條件捨去），押的血最多只算到最大的固定押法，全押不會更重。固定值不能太高，不然每次押最小慢慢磨反而最好；盾、紅心不算
     raise: 0.5, maxRaise: 3,          // 每次加注：再付一次同樣的血、重丟、整盤倍率 +50%
-    danger: 0.3, dangerMul: 1.5,      // 生命在三成以下：賠率 ×1.5
-    refund: 0.4, spill: 0.25, spillMax: [10, 12, 14],   // 打倒敵人：拿回這場押掉的四成；打超過的傷害四分之一變成血（有上限）
+    danger: 0.3, dangerMul: 1.5,      // 生命在三成以下：賠率 ×1.5。全押看押之前的血，不然每次全押都會觸發
+    refund: 0.4, spill: 0.25, spillMax: [10, 12, 14],   // 打倒敵人：拿回這場押掉的四成（全押時，超過最大固定押法的部分不退，sunk）；打超過的傷害四分之一變成血（有上限）
     rest: [13, 20, 30],               // 每場打完的休息
     tired: 4, tiredAtk: [2, 3, 4],    // 超過 4 回合（血每多一段多給 1 回合），敵人每回合攻擊再加這麼多（押最小慢慢磨會被打死）
     hpGrow: [0.3, 0.03], atkGrow: [0.2, 0.006], // 一般敵人的血、攻擊 × (1 + lv×前 + lv²×後)
@@ -99,7 +99,7 @@ const G = (() => {
     drunk:   { ch: '醉', name: '海量',       boon: 1, desc: '每回合第一次加注不用付血。' },
     echo:    { ch: '迴', name: '安慰獎',     boon: 1, desc: '沒連線時，拿回這回合押的血的一半。' },
     edge:    { ch: '刺', name: '盾擊',       boon: 1, desc: '得到多少格擋，就同時造成多少傷害。' },
-    greed:   { ch: '貪', name: '孤注一擲',   boon: 1, desc: '全押的時候，整盤倍率 +50%。' },
+    greed:   { ch: '貪', name: '孤注一擲',   boon: 1, desc: '全押的時候，整盤倍率 +50%，而且打倒敵人照樣退血。' },
     first:   { ch: '先', name: '先聲奪人',   boon: 1, desc: '每場戰鬥的第一回合，整盤倍率 +50%。' },
   };
   const WAY = { hollow: .1, nail: .12, calm: 1.5, ladder: 1.4, core: 2, feast: 1.4, kinds: 5 };      // 上面那些寶物的數值，改了要連說明一起改
@@ -258,7 +258,7 @@ const G = (() => {
   function startFight(S, key = 'slime', trait = '') {
     const d = ENEMY[key], lv = level(S), hp = Math.round(d.hp * (d.boss ? 1 : (1 + lv * CFG.hpGrow[0] + lv * lv * CFG.hpGrow[1]) * CFG.hpZ[zone(S)]) * CFG.foeHp[zone(S)] * WHO[S.who].foe * (trait ? CFG.eliteHp : 1));
     S.met[key] = (S.met[key] || 0) + 1; if (trait) S.lastT = trait; if (!d.boss) S.lastN = [...S.lastN, key].slice(-2);
-    S.B = { key, trait, z: zone(S), name: (trait ? TRAIT[trait].name : '') + d.name, hp, max: hp, gates: (d.gate || CFG[trait ? 'gateE' : 'gateN'][zone(S)]).map(g => Math.round(hp * g)), broke: 0, calmFor: 0, armor: 0, turn: 0, bag: S.pool.slice(), away: [], swaps: 0, keep: -1, post: -1, posts: 0, cells: Array(N).fill(null), phase: 'bet', bet: 0, all: false, paid: 0, spent: 0, raises: 0, jam: -1, freeUp: false, oil: has(S, 'oil'), mirror: false, guard: 0, lastRule: '', intent: null, kept: 0, last: 0, calm: false };
+    S.B = { key, trait, z: zone(S), name: (trait ? TRAIT[trait].name : '') + d.name, hp, max: hp, gates: (d.gate || CFG[trait ? 'gateE' : 'gateN'][zone(S)]).map(g => Math.round(hp * g)), broke: 0, calmFor: 0, armor: 0, turn: 0, bag: S.pool.slice(), away: [], swaps: 0, keep: -1, post: -1, posts: 0, cells: Array(N).fill(null), phase: 'bet', bet: 0, all: false, paid: 0, spent: 0, sunk: 0, raises: 0, jam: -1, freeUp: false, oil: has(S, 'oil'), mirror: false, guard: 0, lastRule: '', intent: null, kept: 0, last: 0, calm: false };
     S.B.calmFor = CFG.tired + S.B.gates.length; nextTurn(S); return S.B;
   }
   function nextTurn(S) {
@@ -302,7 +302,7 @@ const G = (() => {
   function bet(S, n) {                                              // n = 押幾滴；只剩 1 滴時 n 傳 0
     const B = S.B; if (B.phase !== 'bet') return false;
     if (S.hp <= 1) B.bet = bets(S)[0];
-    else { if (!canBet(S, n)) return false; B.all = n === allIn(S); if (B.all) S.stats.all++; B.bet = n; S.hp -= n; B.paid = n; B.spent += n; S.stats.bet += n; }
+    else { if (!canBet(S, n)) return false; B.all = n === allIn(S); if (B.all) S.stats.all++; B.bet = n; S.hp -= n; B.paid = n; B.spent += n; if (!has(S, 'greed')) B.sunk += Math.max(0, n - bets(S)[2]); S.stats.bet += n; }
     const big = S.grudge >= 100 ? sure(S) : null; B.sure = !!big; B.phase = 'choose'; if (big) { B.seal = {}; B.cells = big; S.grudge = 0; B.sulk = 0; } else { B.cells = roll(S, B.cells, stay(S)); sulk(S); } return true;
   }
   const raiseMul = (S, n) => 1 + (CFG.raise + (has(S, 'blood') ? .25 : 0)) * n;
@@ -329,11 +329,11 @@ const G = (() => {
   /* 帶了幾種武器、換成多少倍率 */
   const kinds = (S, o = {}) => Object.keys(SYM).filter(k => SYM[k].t === 'dmg' && count(S, k) + (o[k] || 0) >= CFG.kindNeed).length, kindMul = n => 1 + CFG.kindAdd * Math.max(0, n - 1);
   /* 整盤倍率：[名稱, 倍率] */
-  const mults = (S, ls, cells) => { const B = S.B, gap = has(S, 'hollow') ? cells.filter((c, i) => (!c || c.id === 'holy') && Math.floor(i / 3) !== B.jam).length : 0; return [['武器種類', kindMul(kinds(S))], ['加注', raiseMul(S, B.raises)], ['殘血', S.hp <= S.maxHp * CFG.danger ? CFG.dangerMul : 1], ['孤注一擲', B.all && has(S, 'greed') ? 1.5 : 1], ['先聲奪人', B.turn === 1 && has(S, 'first') ? 1.5 : 1], ['小丑帽', ls.length >= 3 && has(S, 'juggler') ? 1.5 : 1], ['空酒瓶', 1 + gap * WAY.hollow], ['長釘', has(S, 'nail') ? 1 + (B.kept || 0) * WAY.nail : 1], ['深呼吸', has(S, 'calm') && B.calm ? WAY.calm : 1], ['貪杯', has(S, 'ladder') && B.last && B.bet > B.last ? WAY.ladder : 1], ['大雜燴', has(S, 'feast') && new Set(cells.filter(c => c && SYM[c.id].t !== 'junk').map(c => c.id)).size >= WAY.kinds ? WAY.feast : 1]].filter(m => m[1] !== 1); };
+  const mults = (S, ls, cells) => { const B = S.B, gap = has(S, 'hollow') ? cells.filter((c, i) => (!c || c.id === 'holy') && Math.floor(i / 3) !== B.jam).length : 0; return [['武器種類', kindMul(kinds(S))], ['加注', raiseMul(S, B.raises)], ['殘血', S.hp + (B.all ? B.paid : 0) <= S.maxHp * CFG.danger ? CFG.dangerMul : 1], ['孤注一擲', B.all && has(S, 'greed') ? 1.5 : 1], ['先聲奪人', B.turn === 1 && has(S, 'first') ? 1.5 : 1], ['小丑帽', ls.length >= 3 && has(S, 'juggler') ? 1.5 : 1], ['空酒瓶', 1 + gap * WAY.hollow], ['長釘', has(S, 'nail') ? 1 + (B.kept || 0) * WAY.nail : 1], ['深呼吸', has(S, 'calm') && B.calm ? WAY.calm : 1], ['貪杯', has(S, 'ladder') && B.last && B.bet > B.last ? WAY.ladder : 1], ['大雜燴', has(S, 'feast') && new Set(cells.filter(c => c && SYM[c.id].t !== 'junk').map(c => c.id)).size >= WAY.kinds ? WAY.feast : 1]].filter(m => m[1] !== 1); };
   function resolve(S, cells = S.B.cells) {
     const B = S.B, ls = lines(S, cells), m = mults(S, ls, cells), all = CFG.addMul ? 1 + m.reduce((a, x) => a + x[1] - 1, 0) : m.reduce((a, x) => a * x[1], 1), k = B.bet * all, foe = B.intent.weak ? 2 : B.intent.guard ? .5 : 1, sum = { dmg: 0, block: 0, heal: 0 }, mv = active(ls), on2 = k => mv.includes(k); let hurt = 0, top = 0;
     for (const l of ls) { sum[SYM[l.id].t] += l.odds; hurt += Math.ceil(B.bet * (SYM[l.id].hurt || 0)); top = Math.max(top, l.len); }
-    const on = new Set(ls.flatMap(l => l.at)), off = t => [...cells.keys()].filter(i => cells[i] && !on.has(i) && SYM[cells[i].id].t === t), loose = off('dmg'), each = (CFG.chip[B.z] + Math.floor(B.bet * CFG.chipBet)) * (has(S, 'whet') ? 2 : 1), chip = loose.length * each;
+    const on = new Set(ls.flatMap(l => l.at)), off = t => [...cells.keys()].filter(i => cells[i] && !on.has(i) && SYM[cells[i].id].t === t), loose = off('dmg'), each = (CFG.chip[B.z] + Math.floor(Math.min(B.bet, bets(S)[2]) * CFG.chipBet)) * (has(S, 'whet') ? 2 : 1), chip = loose.length * each;
     const block = Math.round(sum.block * k) + B.guard + (has(S, 'plate') ? off('block').length * CFG.chip[B.z] : 0), more = on2('duo') ? weaker(ls) * k * MOVE.duo.more : 0, dmg = Math.round((sum.dmg * k + more + chip + (has(S, 'edge') ? block : 0) + (has(S, 'ember') ? sum.heal * k : 0)) * foe), net = Math.max(0, dmg - B.armor);
     const back = on2('counter') && !B.mirror ? Math.round(Math.min(block, foeAtk(S)) * MOVE.counter.back) : 0, suck = on2('drain') ? Math.round(Math.min(net, room(B)) * MOVE.drain.suck) : 0; if (on2('drain')) hurt = 0;
     return { lines: ls, moves: mv, more: Math.round(more * foe), back, suck, m, sum, loose, each, chip, top, hurt, all, odds: (sum.dmg + sum.block + sum.heal) * all, dmg, net, kill: !B.gates.length && net >= B.hp, stop: B.gates.length > 0 && net >= room(B), block, heal: Math.round(sum.heal * k) + suck };
@@ -385,7 +385,7 @@ const G = (() => {
   function act(S) {
     const B = S.B; S.hp0 = S.hp;
     const r = resolve(S), it = B.intent, atk = foeAtk(S), log = [], push = (t, o = {}) => log.push({ t, ...o, hp: S.hp, ehp: B.hp }), st = S.stats, heal = v => { const h = S.hp; S.hp = Math.min(S.maxHp, S.hp + v); return S.hp - h; };
-    const win = over => { const back = Math.floor(B.spent * CFG.refund), sp = Math.min(CFG.spillMax[B.z], Math.floor(over * CFG.spill)), got = heal(back + sp); B.phase = 'won'; st.kills++; push('win', { back, spill: sp, got }); return { r, log, end: 'win' }; };
+    const win = over => { const back = Math.floor((B.spent - B.sunk) * CFG.refund), sp = Math.min(CFG.spillMax[B.z], Math.floor(over * CFG.spill)), got = heal(back + sp); B.phase = 'won'; st.kills++; push('win', { back, spill: sp, got }); return { r, log, end: 'win' }; };
     B.phase = 'busy'; st.hit = Math.max(st.hit, r.net); st.odds = Math.max(st.odds, r.odds); st.jack += r.lines.filter(l => l.len === 5).length;
     if (!r.lines.length) { push('miss'); if (has(S, 'echo') && B.paid) { const v = heal(Math.floor(B.paid / 2)); if (v) push('back', { v }); } }
     if (r.top >= 4 && has(S, 'vamp') && B.paid) { const v = heal(Math.floor(B.paid / 2)); if (v) push('back', { v }); }
@@ -396,7 +396,7 @@ const G = (() => {
     if (it.reflect && r.net) { const v = Math.min(S.hp - 1, Math.round(r.net * it.reflect), 12); if (v > 0) { S.hp -= v; push('reflect', { v }); } }
     if (it.sip && !r.lines.length && B.paid) { const v = Math.min(B.paid, B.max - B.hp); B.hp += v; if (v) push('sip', { v }); }
     if (it.goo) { for (let i = 0; i < it.goo; i++) B.bag.push(mk('slime')); push('goo', { v: it.goo }); }
-    const gate = () => { const got = heal(Math.floor(B.spent * CFG.refund)); B.spent = 0; push('gate', { got, left: B.gates.length + 1 }); };
+    const gate = () => { const got = heal(Math.floor((B.spent - B.sunk) * CFG.refund)); B.spent = B.sunk = 0; push('gate', { got, left: B.gates.length + 1 }); };
     if (B.broke > b0) gate();
     if (B.mirror) { wound(B, atk); push('mirror', { v: atk }); if (!B.hp) return win(0); }
     else if (atk) {

@@ -234,6 +234,8 @@
   const pc = p => p < .01 ? '不到 1%' : `${Math.round(p * 100)}%`;
   const allHeld = () => held.every((h, i) => h || i === S.B.jam);
   /* 可以選的押法：三種固定，加上全押。錢不夠的會變灰 */
+  /* 全押超過最大固定押法的部分，打倒敵人也不退血 */
+  const sunk = () => G.allIn(S) > G.bets(S)[2] && !S.relics.includes('greed');
   const stakes = () => [...G.bets(S).map(n => ({ n, ok: G.canBet(S, n) })), { n: G.allIn(S), all: 1, ok: S.hp > 1 }];
   function controls() {
     const B = S.B, a = $('#act'), ch = B.phase === 'choose' && !busy; hand();
@@ -246,12 +248,13 @@
     }
     if (S.hp <= 1) { a.innerHTML = `<button class="btn over" id="bSpin" ${busy ? 'disabled' : ''}>最後一滴，這把免費（算押 ${G.bets(S)[0]}）<kbd>空白</kbd></button>`; $('#bSpin').onclick = spinBet; return; }
     const st = stakes(); if (!st[pick].ok) { pick = 2; while (pick > 0 && !st[pick].ok) pick--; if (!st[pick].ok) pick = 3; }
-    a.innerHTML = st.map((s, i) => `<button class="stake ${i === pick ? 'on' : ''} ${s.all ? 'all' : ''}" ${s.ok && !busy ? '' : 'disabled'}><kbd>${i + 1}</kbd>${s.all ? '全押' : '押'}${S.relics.includes('ladder') && B.last && s.n > B.last ? '<i>貪杯</i>' : ''} <b>${s.n}</b></button>`).join('') + `<button class="btn" id="bSpin" ${busy ? 'disabled' : ''}>丟出力量 <kbd>空白</kbd></button>`;
+    a.innerHTML = st.map((s, i) => `<button class="stake ${i === pick ? 'on' : ''} ${s.all ? 'all' : ''}" ${s.ok && !busy ? '' : 'disabled'}><kbd>${i + 1}</kbd>${s.all ? '全押' : '押'}${s.all && sunk() ? '<i>不退血</i>' : ''}${S.relics.includes('ladder') && B.last && s.n > B.last ? '<i>貪杯</i>' : ''} <b>${s.n}</b></button>`).join('') + `<button class="btn" id="bSpin" ${busy ? 'disabled' : ''}>丟出力量 <kbd>空白</kbd></button>`;
     a.querySelectorAll('.stake').forEach((b, i) => b.onclick = () => choose(i)); $('#bSpin').onclick = spinBet;
   }
   function coach(t) { $('#coach').innerHTML = VIEW.say(own(t || '')); }
   function teach() {
     const B = S.B; let t = ''; if (mode) return coach(mode.a < 0 ? '先點<b>第一格</b>。發亮的格子，換了會更好。' : '再點要<b>交換的另一格</b>。數字是換完後的結果。');
+    if (B.phase === 'bet' && pick === 3 && S.hp > 1 && sunk()) return coach(`<b>全押</b>會把血押到剩 1 滴。打倒敵人時，超過 ${G.bets(S)[2]} 滴的部分<b>不退血</b>，擦傷也不會更重。`);
     if (B.phase === 'choose' && G.toll(S).length) return coach(`出招後，<b>${names(G.toll(S).map(i => B.cells[i].id))}</b> 會休息 ${CFG.thiefBack} 回合再回來。${B.swap.lock ? '' : '現在還能按 <b>T</b> 反悔。'}`);
     if (B.phase === 'bet' && B.turn === 1) return coach('左邊幾欄用<b>盜賊</b>的收藏，右邊用<b>女騎士</b>的。連線<b>跨過兩個人</b>就是聯手，<b>4 連以上</b>是合體技。按 <b>S</b> 決定誰多管一欄。');
     if (B.phase === 'choose' && B.post >= 0) return coach('這一欄<b>下回合原封不動</b>，穿過它的線賠率 ×' + CFG.guard + '。');
@@ -259,7 +262,7 @@
     if (B.phase === 'bet' && B.keep >= 0 && B.turn < 4) return coach('守住的那欄已經在了。這回合穿過它的線，賠率 ×<b>' + CFG.guard + '</b>。');
     if (S.hp < S.maxHp * .4 && S.items.includes('potion') && !store.get('bet_drunk')) return coach(`血不夠押了？按 <b>${KEY[S.items.indexOf('potion')]}</b> 喝藥水，不花回合。`); if (B.phase === 'bet' && Object.keys(B.seal).length) return coach(S.grudge >= 100 ? '<b>不甘心</b>滿了，這一把會<b>衝破聖光</b>，必中大的。要押多少？' : '牠用<b>聖光</b>封住了幾格，這回合比較難中。看清楚位置再決定押多少。'); if (B.phase === 'bet' && S.grudge >= 100) return coach('<b>不甘心</b>滿了，這一把<b>必中合體技</b>。要押多少？'); if (S.step || store.get('bet_seen')) { if (B.intent.weak && B.phase === 'bet' && B.turn < 4) t = '牠露出<b>破綻</b>，現在正是押大的時候。'; return coach(t); }
     if (B.phase === 'bet' && S.grudge >= 100) return coach('魔王<b>不甘心</b>滿了，這一把<b>必中合體技</b>。要押多少？');
-    if (B.turn === 1) t = B.phase === 'bet' ? '按 <b>1～4</b> 選要押幾滴血，再按<b>空白鍵</b>。傷害＝押的血 × 賠率。' : B.raises ? '覺得夠了就按 <b>Enter</b> 收手。沒連線的武器只會擦傷，押越多擦得越重。' : '橫的或斜的連 3 個就中。按 <b>1～5</b> 留住整欄，再按 <b>R</b> 加注重丟；或按 <b>Enter</b> 收手。';
+    if (B.turn === 1) t = B.phase === 'bet' ? '按 <b>1～4</b> 選要押幾滴血，再按<b>空白鍵</b>。傷害＝押的血 × 賠率。' : B.raises ? '覺得夠了就按 <b>Enter</b> 收手。沒連線的武器只會擦傷，打不痛。' : '橫的或斜的連 3 個就中。按 <b>1～5</b> 留住整欄，再按 <b>R</b> 加注重丟；或按 <b>Enter</b> 收手。';
     else if (B.phase === 'choose' && G.resolve(S).lines.length && !G.resolve(S).moves.length && G.canRaise(S) && B.turn < 5) t = '中一種線了。留住它再加注，湊到<b>第二種線</b>就會發動招式。';
     else if (B.turn === 2 && B.phase === 'bet') t = '牠露出<b>破綻</b>，這回合傷害加倍。想押大就趁現在。';
     else if (B.turn === 3 && B.phase === 'bet') t = '牠在<b>防備</b>，傷害減半。可以先押小的。';
@@ -426,7 +429,7 @@
 
   /* ===== 操作 ===== */
   async function guard(f) { if (busy) { skip = true; return; } busy = true; skip = false; mode = null; $('#grid').innerHTML = ''; $('#grid').className = ''; const my = seq; controls(); try { await f(); } finally { if (my === seq) { busy = false; skip = false; if (scene === 'battle') all(); } } }
-  function choose(i) { if (busy || S.B.phase !== 'bet' || S.hp <= 1 || !stakes()[i].ok) return; pick = i; i === 3 ? Snd.warn() : Snd.click(); controls(); lit(null); }
+  function choose(i) { if (busy || S.B.phase !== 'bet' || S.hp <= 1 || !stakes()[i].ok) return; pick = i; i === 3 ? Snd.warn() : Snd.click(); controls(); lit(null); teach(); }
   function paid(n, bet) { Snd.over(); mine(); blood(n); mood('d'); fly(KN.x, KN.y - 60, `−${n}`, '#ff8a7d', 34 + Math.min(30, n)); anim($('#red'), [{ opacity: Math.min(.5, n / 40) }, { opacity: 0 }], { duration: 300 }); shake(Math.min(14, 2 + n / 3)); face('o'); }
   function spinBet() {
     if (busy) { skip = true; return; } if (S.B.phase !== 'bet') return;

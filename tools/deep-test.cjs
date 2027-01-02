@@ -48,6 +48,11 @@ t('上限：同種 10 件、幸運草 3 片，不管從哪裡拿都一樣；滿�
   let gold = 0; for (let k = 0; k < 200; k++) { const U = G.newRun(k); G.add(U, { wild: 2, skull: 10 }); const g0 = U.gold, o = G.choose(U, 'statue', 2); A.equal(G.count(U, 'wild'), 3); A.equal(G.count(U, 'skull'), 10); if (o.good) { A.equal(U.gold, g0 + 3); gold++; } } A(gold > 50);
   for (const c in G.CORE) for (const w in G.TWIST) { const U = G.newRun(5); G.begin(U, { core: c, twist: w }); for (const k in G.SYM) A(G.count(U, k) <= G.most(k)); } });
 t('擦傷跟著押的血變重，押最小只有固定值', () => { const R = ['s.d.b', '.h.e.', 'k....'], f = (bet, z) => D(R, { bet, z }).chip; const c = G.CFG; for (const [b, z] of [[1, 0], [10, 0], [20, 2]]) A.equal(f(b, z), 4 * (c.chip[z] + Math.floor(b * c.chipBet))); A.equal(f(2, 0), 4 * c.chip[0]); });
+t('全押：擦傷最多算到最大固定押法，不白送殘血倍率，超過的部分不退血；孤注一擲照退', () => {
+  const R = ['s.d.b', '.h.e.', 'k....'], c = G.CFG, low = S => G.resolve(S).m.some(m => m[0] === '殘血'); A.equal(D(R, { bet: 69 }).chip, 4 * (c.chip[0] + Math.floor(10 * c.chipBet)));
+  const all = (hp, relics = []) => { const S = S0(); S.hp = hp; S.relics = relics; G.bet(S, G.allIn(S)); put(S, ['sss..', E, E], { bet: S.B.bet }); return S; }; A(!low(all(70))); A(low(all(20)));
+  const back = S => { S.B.hp = 1; return G.strike(S).log.find(e => e.t === 'win').back; }; A.equal(back(all(70)), Math.floor(10 * c.refund)); A.equal(back(all(9)), Math.floor(8 * c.refund)); A.equal(back(all(70, ['greed'])), Math.floor(69 * c.refund));
+  const S = S0({ key: 'boss' }); S.hp = S.maxHp; G.bet(S, G.allIn(S)); put(S, ['sssss', 'sssss', E], { bet: S.B.bet, intent: { atk: 0 } }); S.power = 99; const g = G.strike(S).log.find(e => e.t === 'gate'); A(g && g.got >= 0 && S.B.spent === 0 && S.B.sunk === 0); });
 t('武器種類：3 件才算一種，每多一種整盤 +20%；盾、紅心、幸運草不算，看盾裡帶的不看盤面', () => {
   const S = G.newRun(1); S.pool = []; A.equal(G.kinds(S), 0); A.equal(G.kindMul(0), 1); G.add(S, { shield: 5, heart: 5, wild: 3 }); A.equal(G.kinds(S), 0); G.add(S, { sword: 2 }); A.equal(G.kinds(S), 0); A.equal(G.kinds(S, { sword: 1 }), 1); G.add(S, { sword: 1 }); A.equal(G.kinds(S), 1); A.equal(G.kindMul(1), 1);
   G.add(S, { dagger: 3, bomb: 3, skull: 3, diamond: 3 }); A.equal(G.kinds(S), 5); A(Math.abs(G.kindMul(5) - 1.8) < 1e-9);
